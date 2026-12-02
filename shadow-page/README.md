@@ -9,7 +9,7 @@ The page is `shadow.html`, in the repo root. Everything that belongs only to thi
 | `shadow.html` (repo root) | The page |
 | `shadow-page/shadow.css` | Page styles. Uses the site tokens only. |
 | `shadow-page/story.js` | Animation storyboard: steps, timings, captions |
-| `shadow-page/scene.js` | Animation scene: "the record and its shadow" (Three.js) |
+| `shadow-page/scene.js` | Animation scene: "the record and its shadow" (Three.js). Its action icons come from the icon sprite at the top of `shadow.html`, the same ones the hero card uses. |
 | `shadow-page/player.js` | Shared animation player: chapters, captions, pause, reduced-motion still list |
 | `shadow-page/player.css` | Player styles (agents/section.css + agents/r2.css from this repo) |
 
@@ -32,8 +32,14 @@ External resources the page loads:
    - Empty (today): the buttons read "Start free on testnet" (Quickstart) and "Talk to the team" (the site's contact form).
    - Set: the buttons read "Book a demo" and "Start free".
 2. **Review-only piece.** Remove `<meta name="robots" content="noindex">`.
-3. **MCP docs link.** In the "Built on Clockchain" section, the link goes to `app/docs/mcp.html` (this preview's copy of the docs). On the live site, point it at the real MCP docs.
-4. **Cache tags.** Bump the `?v=` numbers if the files change after upload.
+3. **Cache tags.** Bump the `?v=` numbers if the files change after upload.
+
+## Changed 2026-12-02 (team notes)
+
+- Hero card: the mandate on top (You → Codex, the task), then what Codex did, each action with its icon, with the Shadow record beside each step.
+- The "Built on Clockchain" section is removed. The hero runs straight into "How it works".
+- Animation: Clockchain is no longer a light above the record. It is the dial around the ledger, named at its rim, and brightens only at a checkpoint or a check. Codex walks its own path past the record without stopping; each step leaves the path on a thin line and lands in the ring. The step labels carry the action icons.
+- `shadow.css` is now `?v=4` and `scene.js` is `?v=4`.
 
 ## Review material (not uploaded)
 

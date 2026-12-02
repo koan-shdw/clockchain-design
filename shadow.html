@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="styles.css?v=5" />
   <link rel="stylesheet" href="site.css?v=20" />
   <link rel="stylesheet" href="shadow-page/player.css?v=1" />
-  <link rel="stylesheet" href="shadow-page/shadow.css?v=3" />
+  <link rel="stylesheet" href="shadow-page/shadow.css?v=4" />
   <script type="importmap">{ "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
@@ -37,6 +37,13 @@
 </head>
 
 <body class="sp">
+  <!-- action icons: one set for the page, used by the hero card and by the how-it-works graphic (scene.js) -->
+  <svg class="sp-sprite" aria-hidden="true" focusable="false">
+    <symbol id="ic-tool_call" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></symbol>
+    <symbol id="ic-grep" viewBox="0 0 24 24"><path d="M3.5 5.5h12M3.5 10h7M3.5 14.5h4.5"/><circle cx="15.5" cy="15" r="3.6"/><path d="M18.2 17.7 21 20.5"/></symbol>
+    <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3 20.5 20.5"/></symbol>
+    <symbol id="ic-message" viewBox="0 0 24 24"><path d="M4.5 4.5h15a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17h-1A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5z"/></symbol>
+  </svg>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <div id="site-nav"></div>
@@ -84,11 +91,19 @@
           </div>
           <div class="sp-rec-t">Changelog draft</div>
           <div class="sp-rec-sub">codex · synthetic task · own key</div>
+          <!-- the mandate: the job Codex was given (step 04, the task) -->
+          <div class="sp-man" data-rec-row>
+            <div class="sp-man-k"><span>Mandate</span><span class="sp-man-who">You <i aria-hidden="true">→</i> Codex</span></div>
+            <p class="sp-man-p">Turn these three testnet release notes into a two-line changelog.</p>
+            <span class="sp-man-h"><em>04</em>701b6153</span>
+          </div>
+          <!-- what Codex did as a result; Shadow records each step alongside, without stopping it -->
+          <div class="sp-cols" aria-hidden="true"><span>What Codex did</span><span>Shadow</span></div>
           <ol class="sp-steps">
-            <li class="sp-step"><i></i><span>04</span><span>task</span><span class="h">701b6153</span></li>
-            <li class="sp-step"><i></i><span>05</span><span>tool_call</span><span class="h">3eaed678</span></li>
-            <li class="sp-step"><i></i><span>06</span><span>tool_result</span><span class="h">a8cb9a96</span></li>
-            <li class="sp-step"><i></i><span>07</span><span>message</span><span class="h">be62ef5d</span></li>
+            <li class="sp-step" data-rec-row><svg class="sp-ic" aria-hidden="true"><use href="#ic-tool_call" /></svg><span class="sp-t">tool_call</span><span class="sp-d">read_file</span><span class="h"><em>05</em>3eaed678</span></li>
+            <li class="sp-step" data-rec-row><span class="sp-ret" aria-hidden="true"></span><span class="sp-t">tool_result</span><span class="h"><em>06</em>a8cb9a96</span></li>
+            <li class="sp-step sp-msg" data-rec-row><svg class="sp-ic" aria-hidden="true"><use href="#ic-message" /></svg><span class="sp-t">message</span><span class="h"><em>07</em>be62ef5d</span>
+              <p class="sp-out"><small>The changelog, back to you</small>Faster receipt lookups and clearer pending states. Fixed a retry loop when the network is slow.</p></li>
           </ol>
           <div class="sp-axis" aria-hidden="true">
             <span class="sp-blk" style="left:14%">313,491</span>
@@ -103,39 +118,6 @@
           <div class="cw-foot">From the real run on testnet. Only fingerprints go to the ledger.</div>
         </div>
       </div>
-    </section>
-
-    <!-- ===== BUILT ON CLOCKCHAIN ===== -->
-    <section class="sp-built reveal" id="built" data-screen-label="02 Built on Clockchain">
-      <div class="sp-head">
-        <span class="tag"><span class="sp-k">Shadow ·</span> Built on Clockchain</span>
-        <h2 class="h2">One product, <em>three Clockchain services.</em></h2>
-        <p class="body-lg">Clockchain runs five services for AI agents behind one MCP endpoint. Shadow is the first finished
-          product made from them, so you can use it without learning the tools.</p>
-      </div>
-      <div class="sp-svc">
-        <div class="sp-svc-c">
-          <span class="sp-svc-k"><i><svg viewBox="0 0 16 16"><path d="M8 2.2a5.8 5.8 0 0 1 5.8 5.8M4.4 3.5A5.8 5.8 0 0 0 2.2 8c0 1.6.4 3.1 1.1 4.4M8 5a3 3 0 0 1 3 3c0 2-.5 3.9-1.4 5.6M5 8a3 3 0 0 1 .6-1.8M8 8c0 2.2-.6 4.3-1.7 6"/></svg></i>Proof</span>
-          <h3>Fingerprints on the ledger</h3>
-          <p>Each recorded step is hashed and anchored on Clockchain. The ledger holds the fingerprint, never the step's content.</p>
-          <span class="sp-in">In the real run: <b>steps 1–7 · block 313,492</b></span>
-        </div>
-        <div class="sp-svc-c">
-          <span class="sp-svc-k"><i><svg viewBox="0 0 16 16"><path d="M4 3h8M4 8h8M4 13h5"/><circle cx="1.8" cy="3" r=".6"/><circle cx="1.8" cy="8" r=".6"/><circle cx="1.8" cy="13" r=".6"/></svg></i>Commitments &amp; Audit</span>
-          <h3>An ordered trail you can hand over</h3>
-          <p>Steps are numbered, chained and signed, so a missing, reordered or changed step shows up for whoever checks.</p>
-          <span class="sp-in">In the real run: <b>10 steps · one link · one pin</b></span>
-        </div>
-        <div class="sp-svc-c">
-          <span class="sp-svc-k"><i><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.4 1.5"/></svg></i>Trusted Time</span>
-          <h3>A time window for every step</h3>
-          <p>Each step's time comes from ledger receipts: a window between two blocks, not the agent's own clock.</p>
-          <span class="sp-in">In the real run: <b>after block 313,491 · before 313,492</b></span>
-        </div>
-      </div>
-      <p class="sp-toolbox">Agent Handshake and Agent Identity are the other two, in the same toolbox.
-        <a href="services.html">All five services<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
-        <a href="app/docs/mcp.html">MCP docs<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a></p>
     </section>
 
     <!-- ===== HOW IT WORKS: the infographic animation (shared player) ===== -->
@@ -318,19 +300,20 @@
   <script src="shadow-page/story.js?v=2"></script>
   <script type="module">
     import { mount } from './shadow-page/player.js?v=1';
-    mount(document.querySelector('[data-ag-player]'), { scene: './scene.js?v=3', ui: 'tabs', story: window.CC_STORY_SHADOW });
+    mount(document.querySelector('[data-ag-player]'), { scene: './scene.js?v=4', ui: 'tabs', story: window.CC_STORY_SHADOW });
   </script>
   <script>
     (function () {
       var STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      /* hero card: a session recording, on a 14 s loop (all steps shown when motion is off) */
-      var card = document.getElementById('sp-rec'), rows = card.querySelectorAll('.sp-step'), blks = card.querySelectorAll('.sp-blk');
+      /* hero card: the mandate, then what Codex did, each step recorded as it happens; 14 s loop (all shown when motion is off) */
+      var card = document.getElementById('sp-rec'), rows = card.querySelectorAll('[data-rec-row]'), blks = card.querySelectorAll('.sp-blk');
       var steps = card.querySelector('[data-rec-steps]'), block = card.querySelector('[data-rec-block]'), link = card.querySelector('[data-rec-link]'), state = card.querySelector('[data-rec-state]');
       function paint(t) {
-        rows.forEach(function (r, i) { var on = t >= 1 + i * 1.4; r.classList.toggle('on', on); r.classList.toggle('wait', !on); });
+        var n = 0;
+        rows.forEach(function (r, i) { var on = t >= 1 + i * 1.4; if (on) n++; r.classList.toggle('on', on); r.classList.toggle('wait', !on); });
         blks.forEach(function (b, i) { b.classList.toggle('on', t >= [0, 7, 9][i]); });
         var closed = t >= 9;
-        steps.textContent = closed ? '10' : String(3 + rows.length - card.querySelectorAll('.sp-step.wait').length);
+        steps.textContent = closed ? '10' : String(3 + n);
         block.textContent = '#' + (t >= 9 ? '313,493' : t >= 7 ? '313,492' : '313,491');
         link.textContent = closed ? 'ready' : 'after close';
         state.textContent = closed ? 'Session closed · succeeded' : t >= 7 ? 'Checkpoint · steps 1–7' : 'Recording';

@@ -1,8 +1,12 @@
 /* CLOCKCHAIN SHADOW · "the record and its shadow" (scene for the shared player, agents/player.js).
-   Not a timeline. The record is a ring of step tiles around Clockchain's light; every tile casts its shadow onto the
-   ledger, and that shadow is its fingerprint. Checking moves the record along the light onto its shadow: every tile fits.
-   One changed character moves one notch of tile 07, and it no longer fits.
+   The agent's work is the main line: Codex gets its task from the person it works for, walks one straight path without
+   stopping, and hands the result back. Beside that path sits the record: a ring of step tiles. Each step leaves the path
+   on a thin line and lands in the ring while Codex keeps walking. Every tile casts its shadow onto the ledger, and that
+   shadow is its fingerprint. Clockchain is the dial around the ledger, named at its rim: it is quiet until a checkpoint
+   or a check needs it. Checking moves the record down onto its shadow: every tile fits. One changed character moves one
+   notch of tile 07, and it no longer fits.
    Each tile's notched edge is drawn from its step's hash, so "fits" and "doesn't fit" are literal.
+   The action icons come from the sprite in shadow.html (#ic-tool_call, #ic-message), the same ones the hero card uses.
    Every value comes from BRIEF.md (the film and the kit page). Everything is a pure function of story time t. */
 import * as THREE from 'three';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -24,9 +28,10 @@ const win = (t, a, b, fi = 0.4, fo = 0.4) => Math.min(ramp(t, a, a + fi), 1 - ra
 const RAD = THREE.MathUtils.degToRad;
 
 /* ---------- facts (BRIEF.md) ---------- */
+/* number, name, fingerprint, glyph (an action icon from the page's sprite; a tool result hangs off its tool call) */
 const STEPS = [
   ['01', '', ''], ['02', '', ''], ['03', '', ''],
-  ['04', 'Task', '701b6153'], ['05', 'Tool call', '3eaed678'], ['06', 'Tool result', 'a8cb9a96'], ['07', 'Message', 'be62ef5d'],
+  ['04', 'Task', '701b6153', ''], ['05', 'Tool call', '3eaed678', 'tool_call'], ['06', 'Tool result', 'a8cb9a96', 'ret'], ['07', 'Message', 'be62ef5d', 'message'],
   ['08', '', ''], ['09', '', ''], ['10', '', ''],
 ];
 const CHECKS = [['format', 'pass'], ['content', 'fail'], ['sequence', 'pass'], ['membership', 'pass'], ['signature', 'pass'], ['trust', 'pass'], ['identity', 'not applicable'],
@@ -36,11 +41,18 @@ const VIEW_LINK = 'mcp.clockchain.network/shadow/s/••••••';
 
 /* ---------- world ---------- */
 const N = 10, RR = 2.55, TW = 0.98, TD = 0.62, TH = 0.07, H0 = 1.05;
-const ANG = (i) => RAD(30 + i * 31);              /* clockwise from 12 o'clock, seen from above; the gap at the top is where Codex works */
-const DX = 0.36, DZ = 0.36;                        /* the light's slant: a tile at height h casts its shadow h·(DX, DZ) away */
-const LIGHT = new V3(-DX * 3.6, 3.6, -DZ * 3.6);   /* Clockchain, the light above the record */
-const AG = new V3(0, 0, -4.9), PP = new V3(0.2, 0, 5.0);   /* Codex (12 o'clock) and the second person (6 o'clock) */
+const ANG = (i) => RAD(30 + i * 31);              /* clockwise from 12 o'clock, seen from above; Codex's path runs past the gap at the top */
+const DX = 0.36, DZ = 0.36;                        /* the slant of the light: a tile at height h casts its shadow h·(DX, DZ) away */
+/* the work: one straight path past the clock at 12 o'clock, from the person Codex works for (left) onward. Codex never stops on it. */
+const PZ = -5.4, PX0 = -2.4, PX1 = 3.6;
+const YOU = new V3(PX0 - 2, 0, PZ), PP = new V3(0.2, 0, 5.0);   /* the person who gave the job, and the second person (6 o'clock) */
+let W0 = 0, W1 = 1;                                /* the walk: from the start of Record to the close of the session, one steady pace */
+const agX = (T) => lerp(PX0, PX1, ramp(T, W0, W1));
+const agP = (T, y = 0.9) => new V3(agX(T), y, PZ);
 const RIM = 3.75;
+/* where Clockchain is named: at the side of its dial, clear of the block marks. The camera goes round the back for the
+   check, so the name has a second spot on the opposite side and is always on the left of the picture. */
+const CLK = [RAD(276), RAD(100)];
 const BLOCKS = [[RAD(12), '313,491', 'Start'], [RAD(30 + 6 * 31 + 15.5), '313,492', 'Checkpoint · steps 1–7'], [RAD(30 + 9 * 31 + 16), '313,493', 'Signed']];
 const slot = (i, r = RR) => { const a = ANG(i); return new V3(r * Math.sin(a), 0, -r * Math.cos(a)); };
 const prof = (i, changed) => {
@@ -65,7 +77,14 @@ let ST = {}, TOTAL = 63.5;
 const hooks = [], lineMats = [], ACT = [];
 const fogU = { near: 10, far: 30 };
 const at = (id, line = 0, f = 0) => { const s = ST[id]; return s.s + (line + f) * s.d / s.n; };
-const F = { T: 0 };
+const F = { T: 0, LIT: 0, AZ: 0 };
+/* when Clockchain is needed: the start mark, the checkpoint, the signed checkpoint, and each check. Quiet otherwise. */
+const litAt = (T) => Math.max(
+  win(T, at('record', 0, 0.1), at('record', 0, 0.3), 0.15, 0.4),
+  win(T, at('anchor', 0, 0), at('anchor', 1, 0.6), 0.4, 0.8),
+  win(T, at('share', 0, 0.3), at('share', 1, 0.3), 0.3, 0.6),
+  win(T, at('check', 0, 0.3), at('change', 0, 0.1), 0.4, 0.6),
+  win(T, at('recheck', 0, 0.1), at('means', 0, 0.3), 0.4, 0.6));
 
 function derive(c) {
   const col = (x) => new THREE.Color(x), mix = (a, b, k) => col(a).lerp(col(b), k);
@@ -85,7 +104,6 @@ function derive(c) {
     sEdge: mix(c.surface, c.fg, c.dark ? 0.36 : 0.34),
     fitFill: mix(c.surface, c.accent, c.dark ? 0.26 : 0.2),
     badFill: mix(c.surface, '#e5484d', c.dark ? 0.3 : 0.2),
-    beam: mix(c.surface, c.accent, c.dark ? 0.5 : 0.55),
     link: mix(c.surface, c.fg, c.dark ? 0.42 : 0.4),
   };
 }
@@ -143,7 +161,10 @@ const IC = {
   x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
   key: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.9" cy="8" r="2.7"/><path d="M7.6 8h6.2M11.6 8v2.3M13.8 8v1.7"/></svg>',
   link: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M5.4 7.4L4 8.8a2.4 2.4 0 0 0 3.4 3.4l1.4-1.4M10.6 8.6L12 7.2a2.4 2.4 0 0 0-3.4-3.4L7.2 5.2"/></svg>',
+  ret: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v6.2a2 2 0 0 0 2 2h6"/></svg>',
 };
+/* a step's glyph: an action icon from the page's sprite (the hero card uses the same ones), or the return corner */
+const glyph = (k) => (!k ? '' : k === 'ret' ? IC.ret : '<svg class="sh-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-' + k + '"/></svg>');
 
 const CSS = `
 .sh-root{position:absolute;inset:0;pointer-events:none;overflow:hidden;
@@ -155,6 +176,8 @@ const CSS = `
 .sh-lay{position:absolute;top:0;left:0;}
 .sh-o{position:absolute;top:0;left:0;}
 .sh-o svg,.sh-card svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.sh-o svg.sh-ic{width:13px;height:13px;stroke-width:2.3;}
+.sh-n.ic{display:flex;align-items:center;justify-content:center;gap:5px;}
 .sh-u{transform:translate(0,calc(-50% - 16px));}
 .sh-d{transform:translate(0,calc(50% + 14px));}
 .sh-r{transform:translate(calc(50% + 14px),0);}
@@ -177,7 +200,9 @@ const CSS = `
 .sh-chip.ink{background:var(--fg);color:var(--surface);}
 .sh-chip.red{background:var(--sh-red-soft);color:var(--sh-red-ink);}
 .sh-clock{display:flex;flex-direction:column;gap:3px;padding:3px 6px;border-radius:6px;background:var(--sh-plate);}
+.sh-clock{align-items:center;}
 .sh-clock .sh-n{color:var(--fg);} .sh-clock .sh-h i{font-style:normal;color:var(--sh-ink);}
+.sh-clock.lit .sh-n{color:var(--sh-ink);}
 
 .sh-ov{position:absolute;inset:0;pointer-events:none;z-index:2147483000;}
 .sh-lay{z-index:1;}
@@ -205,6 +230,7 @@ const CSS = `
 .sh-note{margin-top:9px;font:400 11px/1.3 var(--f-body);color:var(--sh-red-ink);}
 .sh-sm .sh-card{transform-origin:100% 0;scale:.78;} .sh-sm .sh-tl2{transform-origin:0 0;}
 .sh-sm .sh-tr,.sh-sm .sh-tl2{top:10px;} .sh-sm .sh-tr{right:52px;} .sh-sm .sh-tl2{left:8px;}
+.sh-sm .sh-br{transform-origin:100% 100%;bottom:8px;right:8px;}
 .sh-sm .sh-tag{font-size:8.5px;padding:4px 7px 4px 6px;gap:5px;}
 .sh-sm .sh-tag em{display:none;}
 .sh-sm .sh-tl .sh-h{display:none;}
@@ -239,8 +265,8 @@ function buildGround() {
   const ticks = mi.map((p) => mkLine(p, 'dial', 1, { ro: 1 })).concat(ma.map((p) => mkLine(p, 'dialMajor', 1.2, { ro: 1 })));
   const t0 = at('record', 0, 0.12);
   ACT.push(() => {
-    const T = F.T, u = eio(ramp(T, 0.2, 2.4));
-    ticks.forEach((l, i) => show(l, ramp(u * 1.15, i / ticks.length * 0.9, i / ticks.length * 0.9 + 0.1)));
+    const T = F.T, u = eio(ramp(T, 0.2, 2.4)), q = 0.5 + 0.5 * F.LIT;   /* the dial is quiet until Clockchain is needed */
+    ticks.forEach((l, i) => show(l, q * ramp(u * 1.15, i / ticks.length * 0.9, i / ticks.length * 0.9 + 0.1)));
     /* the ledger band opens with the start marker */
     const b = eio(ramp(T, t0, t0 + 1.4));
     bandM.opacity = b; band.visible = b > 0;
@@ -310,9 +336,7 @@ function buildRecord() {
     const ghG = new THREE.Group(); ghG.rotation.y = rotY; ghG.position.set(base.x, H0, base.z); scene.add(ghG); ghG.add(ghost);
     const drop = mkLine([0, 0, 0, DX * H0, -H0, DZ * H0], 'accent', 1.2, { dash: [0.06, 0.05], ro: 3 });
     drop.position.set(base.x, H0, base.z);
-    const beam = mkLine([LIGHT.x, LIGHT.y, LIGHT.z, base.x, H0 + TH, base.z], 'beam', 1, { reveal: true, ro: 2 });
-    const beamLen = lineLen(beam);
-    const lab = mkLabel('<div class="sh-tl' + (STEPS[i][2] ? '' : ' un') + '"><span class="sh-n">' + STEPS[i][0] + (STEPS[i][1] ? ' · ' + STEPS[i][1] : '') + '</span>' + (STEPS[i][2] ? '<span class="sh-h">' + STEPS[i][2] + '</span>' : '') + '</div>', 'sh-u', tg, new V3(0, TH, -TD / 2));
+    const lab = mkLabel('<div class="sh-tl' + (STEPS[i][2] ? '' : ' un') + '"><span class="sh-n' + (STEPS[i][3] ? ' ic' : '') + '">' + glyph(STEPS[i][3]) + STEPS[i][0] + (STEPS[i][1] ? ' · ' + STEPS[i][1] : '') + '</span>' + (STEPS[i][2] ? '<span class="sh-h">' + STEPS[i][2] + '</span>' : '') + '</div>', 'sh-u', tg, new V3(0, TH, -TD / 2));
     TILES.push({ i, tg, base, tDrop: tDrop[i], tCast: tCast(i), lab });
 
     hooks.push(() => {
@@ -355,10 +379,7 @@ function buildRecord() {
       sGlow.material.color.copy(bad ? PAL.red : PAL.accent); show(sGlow, ca * (good || bad ? 0.18 : 0));
       if (sNotch) show(sNotch, bad ? 1 : 0);
       if (sHash) setA(sHash, ca * win(T, tc + 0.3, at('anchor', 1, 0.95), 0.3, 0.4));
-      /* the cast: beam from the light to the tile, dashed drop to its shadow */
-      const bu = ramp(T, tc - 0.35, tc + 0.05);
-      beam.visible = bu > 0; beam.material.dashSize = Math.max(1e-4, beamLen * eout(bu));
-      beam.material.opacity = 0.5 * win(T, tc - 0.35, (i < 7 ? at('anchor', 1, 0.5) : at('share', 1, 0.2)), 0.1, 0.6);
+      /* the cast: a dashed drop from the tile to its shadow on the ledger */
       const da = win(T, tc - 0.05, i < 7 ? at('anchor', 1, 0.95) : at('share', 1, 0.6), 0.25, 0.5);
       show(drop, da * 0.85); drop.scale.y = Math.max(0.001, ramp(T, tc - 0.1, tc + 0.35));
       drop.scale.x = drop.scale.z = drop.scale.y;
@@ -393,23 +414,23 @@ function buildRecord() {
   }
 }
 
-/* ---------- Clockchain: the light above ---------- */
-function buildLight() {
-  const g = new THREE.Group(); g.position.copy(LIGHT); scene.add(g);
-  const ring = mkLine(circle(0.36, 0), 'accent', 2.2, { parent: g, ro: 8 });
-  const halo = mkLine(circle(0.36, 0), 'accent', 12, { parent: g, ro: 7 });
-  const pulse = mkLine(circle(0.36, 0), 'accent', 1.2, { parent: g, ro: 7 });
-  const lb = mkLabel('<div class="sh-clock"><span class="sh-n">Clockchain</span><span class="sh-h"><b style="font-weight:400"></b><i></i></span></div>', 'sh-r', g, new V3(0.4, 0, 0));
+/* ---------- Clockchain: the dial around the ledger, named at its side. Nothing sits above the record. ---------- */
+function buildClockName() {
+  const spot = CLK.map((a) => new V3((RIM + 1.9) * Math.sin(a), 0, -(RIM + 1.9) * Math.cos(a)));
+  const lb = mkLabel('<div class="sh-clock"><span class="sh-n">Clockchain</span><span class="sh-h"><b style="font-weight:400"></b><i></i></span></div>', 'sh-o2', scene, spot[0]);
   const hb = lb.inner.querySelector('b'), mi = lb.inner.querySelector('i');
+  /* its one clock ticks on the rim: a soft pulse each second, stronger while Clockchain is needed */
+  const pulse = mkLine(circle(RIM, 0), 'accent', 1.2, { ro: 1 });
   const p = (n) => String(n).padStart(2, '0');
   ACT.push(() => {
-    const T = F.T, a = ramp(T, 0.3, 1.0) * (1 - ramp(T, TOTAL - 0.6, TOTAL));
-    /* bright while it casts (anchoring, the signed checkpoint), dim otherwise */
-    const lit = Math.max(win(T, at('anchor', 0, 0), at('anchor', 1, 0.6), 0.4, 0.8), win(T, at('share', 0, 0.3), at('share', 1, 0.3), 0.3, 0.6), win(T, at('record', 0, 0.1), at('record', 0, 0.3), 0.15, 0.4));
-    show(ring, a * (0.55 + 0.45 * lit)); show(halo, a * (0.06 + 0.16 * lit));
+    const T = F.T, a = ramp(T, 0.3, 1.0) * (1 - ramp(T, TOTAL - 0.6, TOTAL)), lit = F.LIT;
     const f = ((CLOCK0 + T) % 1 + 1) % 1;
-    pulse.scale.setScalar(1 + 1.3 * eout(f)); show(pulse, a * Math.pow(1 - f, 2) * 0.5);
-    setA(lb, a * (1 - ramp(T, ST.end.s, ST.end.s + 0.4)));
+    pulse.scale.setScalar(1 + 0.035 * eout(f)); show(pulse, a * Math.pow(1 - f, 2) * (0.12 + 0.4 * lit));
+    /* front views use the first spot, back views the second; the name fades through the swap */
+    const k = ramp(Math.abs(F.AZ), 80, 100);
+    lb.obj.position.copy(spot[k < 0.5 ? 0 : 1]);
+    setA(lb, a * (0.6 + 0.4 * lit) * Math.abs(1 - 2 * k) * (1 - ramp(T, ST.end.s, ST.end.s + 0.4)));
+    cls(lb.inner.firstChild, 'lit', lit > 0.5);
     const ms = Math.round((CLOCK0 + T) * 1000), s = Math.floor(ms / 1000);
     const h = p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60), m = '.' + String(ms - s * 1000).padStart(3, '0');
     if (hb.textContent !== h) hb.textContent = h;
@@ -417,7 +438,7 @@ function buildLight() {
   });
 }
 
-/* ---------- parties: Codex (12 o'clock), the second person (6 o'clock) ---------- */
+/* ---------- parties: the person who gave the job, Codex on its path, the second person (6 o'clock) ---------- */
 function mkParty(pos, html, t0, t1) {
   const g = new THREE.Group(); g.position.copy(pos); scene.add(g);
   const stem = mkLine([0, 0, 0, 0, 0.9, 0], 'edge', 1.2, { parent: g, ro: 5 });
@@ -444,7 +465,8 @@ function mkArc(p0, p1, t0, t1, role, o = {}) {
     l.visible = a > 0; l.material.dashSize = Math.max(1e-4, len * e); l.material.opacity = a * (o.op ?? 0.9);
     const k = Math.min(48, Math.floor(e * 48)), p = pts[k];
     head.position.copy(p); show(head, win(T, t0, t1 + 0.1, 0.05, 0.15));
-    if (chip) { chip.obj.position.copy(p); setA(chip, win(T, t0 + 0.05, t1 + (o.hold ?? 0.9) * 0.8, 0.15, 0.4)); }
+    /* park: the chip rides the head to the top of the arc and waits there, so it doesn't land on the tag at the far end */
+    if (chip) { chip.obj.position.copy(o.park ? pts[Math.min(k, 24)] : p); setA(chip, win(T, t0 + 0.05, t1 + (o.hold ?? 0.9) * 0.8, 0.15, 0.4)); }
   });
 }
 
@@ -452,13 +474,27 @@ function buildStory() {
   const cn = (l, f) => at('connect', l, f), rc = (l, f) => at('record', l, f), an = (l, f) => at('anchor', l, f), sh = (l, f) => at('share', l, f);
   const ck = (l, f) => at('check', l, f), cg = (l, f) => at('change', l, f), rk = (l, f) => at('recheck', l, f), mn = (l, f) => at('means', l, f);
 
-  /* ---- Codex and the second person ---- */
-  const codex = mkParty(AG, '<div class="sh-tag"><b></b>Codex<em class="ss">Changelog draft</em><span class="ck">' + IC.check + '</span></div>', 0.15, ST.end.s + 0.2);
+  /* ---- the work: the person who gave the job, and Codex walking one straight path past the clock. It never stops. ---- */
+  mkParty(YOU, '<div class="sh-tag"><b></b>You</div>', 0.15, ck(0, 0.3));   /* the job is done and handed back by then */
+  const codex = mkParty(new V3(PX0, 0, PZ), '<div class="sh-tag"><b></b>Codex<em class="ss">Changelog draft</em><span class="ck">' + IC.check + '</span></div>', 0.15, ST.end.s + 0.2);
   const ckEl = codex.tag.inner.querySelector('.ck'), ssEl = codex.tag.inner.querySelector('.ss');
+  const pathAll = mkLine([YOU.x, 0, PZ, PX1 + 0.7, 0, PZ], 'edge', 1, { ro: 2 });                /* the way ahead: light */
+  const pathDone = mkLine([PX0, 0, PZ, PX1, 0, PZ], 'ink', 1.8, { reveal: true, ro: 3 });       /* the part walked: solid */
+  const pathLen = lineLen(pathDone);
   ACT.push(() => {
-    const k = eout(ramp(F.T, cn(0, 0.62), cn(0, 0.72)));
+    const T = F.T, k = eout(ramp(T, cn(0, 0.62), cn(0, 0.72)));
     sty(ckEl, 'maxWidth', (k * 14).toFixed(1) + 'px'); sty(ckEl, 'marginLeft', (-7 + 7 * k).toFixed(1) + 'px');
-    sty(ssEl, 'display', F.T >= rc(0, 0.05) ? '' : 'none');
+    sty(ssEl, 'display', T >= rc(0, 0.05) ? '' : 'none');
+    codex.g.position.x = agX(T);
+    const a = win(T, 0.15, ST.end.s + 0.2, 0.5, 0.6), u = ramp(T, W0, W1);
+    show(pathAll, a * 0.65);
+    pathDone.visible = a > 0 && u > 0; pathDone.material.dashSize = Math.max(1e-4, pathLen * u); pathDone.material.opacity = a * 0.9;
+  });
+  /* each step leaves a small mark on the path where it happened; Codex is already past it */
+  TILES.forEach((t) => {
+    const t0 = t.tDrop - 0.45, dot = mkLine(circle(0.045, 0, 16), 'edge', 2.6, { ro: 4 });
+    dot.position.set(agX(t0), 0, PZ);
+    ACT.push(() => show(dot, ramp(F.T, t0, t0 + 0.2) * win(F.T, 0.15, ST.end.s + 0.2, 0.5, 0.6)));
   });
   const person = mkParty(PP, '<div class="sh-tag"><b></b>Second person<em>own browser</em></div>', sh(0, 0.6), ST.end.s + 0.2);
 
@@ -470,18 +506,23 @@ function buildStory() {
     const T = F.T; cardA(conn, win(T, cn(0, 0.2), rc(0, 0.05), 0.4, 0.4));
     cr.forEach((r, i) => sty(r, 'opacity', String(ramp(T, cn(0, 0.45 + i * 0.12), cn(0, 0.55 + i * 0.12)))));
   });
-  mkArc(AG.clone().setY(0.9), LIGHT.clone().setY(LIGHT.y - 0.05), cn(0, 0.3), cn(0, 0.6), 'ink', { lift: 0.8, chip: '<span class="sh-chip out">' + IC.link + 'Connector</span>', hold: 0.6 });
+  /* the connector joins the agent to its record */
+  mkArc(agP(0), new V3(0, H0 + 0.2, 0), cn(0, 0.3), cn(0, 0.6), 'ink', { lift: 0.8, chip: '<span class="sh-chip out">' + IC.link + 'Connector</span>', hold: 0.6 });
 
   /* ---- 2 Record ---- */
   const task = mkCard('<div class="sh-k"><b>Synthetic task</b>Changelog draft</div><div class="sh-p">Turn these three testnet release notes into a two-line changelog.</div><div class="sh-cmd">$ node run2.mjs</div>', 'tl2');
   ACT.push(() => cardA(task, win(F.T, rc(0, 0.02), rc(1, 0.1), 0.35, 0.4)));
-  /* each step goes from Codex to its slot as it happens */
+  /* the job arrives from the person Codex works for, just before it is recorded as step 04 */
+  mkArc(YOU.clone().setY(0.9), agP(rc(0, 0.9)), rc(0, 0.66), rc(0, 0.9), 'ink', { lift: 1.2, w: 1.3, hold: 0.4, park: true, chip: '<span class="sh-chip out">Task</span>' });
+  /* each step leaves the path where Codex is at that moment and lands in its slot: a thin line, and Codex keeps walking */
   TILES.forEach((t) => {
     if (t.i >= 7) return;
     const named = !!STEPS[t.i][1];
-    mkArc(AG.clone().setY(0.9), t.base.clone().setY(H0 + TH), t.tDrop - 0.45, t.tDrop, 'ink', { lift: 0.7, w: 1.3, op: 0.6, hold: 0.3, chip: named ? '<span class="sh-chip out">' + STEPS[t.i][1] + '</span>' : null });
+    mkArc(agP(t.tDrop - 0.45), t.base.clone().setY(H0 + TH), t.tDrop - 0.45, t.tDrop, 'ink', { lift: 0.7, w: 1.1, op: 0.6, hold: 0.3, chip: named ? '<span class="sh-chip out">' + glyph(STEPS[t.i][3]) + STEPS[t.i][1] + '</span>' : null });
   });
-  const chainL = mkLabel('<span class="sh-chip">Numbered and chained · seq 4–7</span>', 'sh-u', scene, new V3(0, H0 + 0.95, 0));
+  /* the result goes back to the person who asked: the main flow, beside the record */
+  mkArc(agP(rc(1, 0.8)), YOU.clone().setY(0.9), rc(1, 0.8), rc(2, 0.16), 'ink', { lift: 0.9, w: 1.3, hold: 0.9, park: true, chip: '<span class="sh-chip out">' + glyph('message') + 'Changelog</span>' });
+  const chainL = mkLabel('<span class="sh-chip">Numbered and chained · seq 4–7</span>', 'sh-u', scene, new V3(0, H0 + 0.7, 0.9));
   ACT.push(() => setA(chainL, win(F.T, rc(2, 0.25), an(0, 0.05), 0.35, 0.35)));
 
   /* ---- 3 Anchor: only fingerprints go to Clockchain ---- */
@@ -495,11 +536,11 @@ function buildStory() {
 
   /* ---- 4 Share: close, link, pin ---- */
   const close = mkCard('<div class="sh-k"><b>Session closed</b>' + IC.check + '</div><div class="sh-row">' + IC.check + 'Succeeded · 10 steps</div>' +
-    '<div class="sh-url">' + VIEW_LINK + '</div><div class="sh-row n pin">' + IC.key + 'Pin · sent separately</div>', 'tr');
+    '<div class="sh-url">' + VIEW_LINK + '</div><div class="sh-row n pin">' + IC.key + 'Pin · sent separately</div>', 'br');   /* bottom corner: Codex is at the end of its path in the top one */
   const pinRow = close.el.querySelector('.pin');
   ACT.push(() => { const T = F.T; cardA(close, win(T, sh(0, 0.32), ck(0, 0.1), 0.35, 0.4)); sty(pinRow, 'opacity', String(ramp(T, sh(1, 0.3), sh(1, 0.45)))); });
   mkArc(new V3(0, H0 + 0.2, 0), PP.clone().setY(0.9), sh(1, 0.04), sh(1, 0.4), 'ink', { lift: 1.1, chip: '<span class="sh-chip ink">' + IC.link + 'Link</span>', hold: 1.2 });
-  mkArc(AG.clone().setY(0.9).setX(-0.8), PP.clone().setY(0.9), sh(1, 0.36), sh(1, 0.86), 'accent', { lift: 2.6, chip: '<span class="sh-chip">' + IC.key + 'Pin</span>', hold: 0.9 });
+  mkArc(agP(sh(1, 0.36)), PP.clone().setY(0.9), sh(1, 0.36), sh(1, 0.86), 'accent', { lift: 2.6, chip: '<span class="sh-chip">' + IC.key + 'Pin</span>', hold: 0.9 });
 
   /* ---- 5 Check ---- */
   const view = mkCard('<div class="sh-k"><b>Viewer</b>Changelog draft</div><div class="sh-row n">Own browser · no account</div>' +
@@ -556,14 +597,15 @@ const KEYS = [];
 function buildCamera() {
   const K = (id, line, p, dur = 1.8) => KEYS.push({ t: at(id, line, 0), p, dur });
   const s7 = slot(6);
-  K('connect', 0, { x: 0, y: 1.3, z: -1.6, dist: 11.5, el: 30, az: -8 });
-  K('record', 0, { x: 0, y: 0.6, z: -0.8, dist: 10.2, el: 30, az: -30 });
-  K('record', 1, { x: 0, y: 0.6, z: -0.4, dist: 9.6, el: 34, az: -8 });
-  K('record', 2, { x: 0, y: 0.6, z: 0, dist: 9.6, el: 42, az: 22 });
-  K('anchor', 0, { x: -0.3, y: 1.2, z: 0, dist: 11.2, el: 28, az: 38 });
-  K('anchor', 1, { x: 0.2, y: 0, z: 0.35, dist: 13.2, el: 46, az: 26 }, 2.2);   /* angled wide view: the record and its shadow on the ledger */
-  K('share', 0, { x: 0, y: 0.4, z: 0.4, dist: 11.4, el: 44, az: 20 });
-  K('share', 1, { x: 0, y: 0.5, z: 1.6, dist: 11.8, el: 30, az: 8 });
+  /* the opening and Record frame the path and the record together: the work on top, the record beside it */
+  K('connect', 0, { x: -0.9, y: 0.5, z: -1.8, dist: 12.6, el: 31, az: -8 });   /* shifted so the path starts clear of the card in the corner */
+  K('record', 0, { x: -1.3, y: 0.5, z: -1.9, dist: 12.2, el: 30, az: -12 });
+  K('record', 1, { x: 0, y: 0.5, z: -1.8, dist: 11.6, el: 32, az: -8 });
+  K('record', 2, { x: 0.2, y: 0.4, z: -1.2, dist: 12.6, el: 34, az: 16 });
+  K('anchor', 0, { x: -0.2, y: 0.5, z: -1.1, dist: 12.4, el: 30, az: 36 });
+  K('anchor', 1, { x: 0.2, y: 0, z: -0.9, dist: 14, el: 42, az: 26 }, 2.2);   /* angled wide view: the record and its shadow on the ledger, Codex still walking */
+  K('share', 0, { x: 0.5, y: 0.4, z: -0.7, dist: 12.6, el: 40, az: 20 });
+  K('share', 1, { x: 0.6, y: 0.5, z: 0.5, dist: 13.4, el: 30, az: 8 });
   K('check', 0, { x: 0, y: 0.6, z: 3.0, dist: 8.6, el: 24, az: 160 });
   K('check', 1, { x: 0.2, y: 0.2, z: 0.3, dist: 10.6, el: 50, az: 150 });
   K('change', 0, { x: s7.x * 0.9, y: 0.9, z: s7.z * 0.9, dist: 4.8, el: 28, az: -48 });
@@ -584,6 +626,7 @@ function camAt() {
   /* loop seam: glide back to the opening pose as the end fades */
   const back = eio(ramp(F.T, TOTAL - 0.8, TOTAL));
   if (back > 0) for (const q in p) p[q] = lerp(p[q], KEYS[0].p[q], back);
+  F.AZ = p.az;
   const sm = SM ? 1.12 : 1, asp = W / H, fit = asp < 1.5 ? 1.5 / asp : 1;
   const dist = p.dist * sm * Math.min(1.6, Math.max(1, fit * 0.92));
   const az = RAD(p.az + 1.6 * Math.sin(F.T * 0.21)), el = RAD(p.el + 0.8 * Math.sin(F.T * 0.17 + 1));
@@ -605,6 +648,7 @@ export default {
     let acc = 0;
     ctx.story.steps.forEach((s) => { ST[s.id] = { s: acc, d: s.dur, n: s.lines.length }; acc += s.dur; });
     TOTAL = acc;
+    W0 = at('record', 0, 0.08); W1 = at('share', 0, 0.4);
     if (!document.getElementById('sh-style')) { const st = document.createElement('style'); st.id = 'sh-style'; st.textContent = CSS; document.head.appendChild(st); }
     root = document.createElement('div'); root.className = 'sh-root' + (SM ? ' sh-sm' : ''); ctx.host.appendChild(root);
     R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -615,11 +659,12 @@ export default {
     ov = document.createElement('div'); ov.className = 'sh-ov'; root.appendChild(ov);
     scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xffffff, 10, 30);
     cam = new THREE.PerspectiveCamera(SM ? 36 : 30, W / H, 0.1, 200);
-    buildGround(); buildRecord(); buildLight(); buildStory(); buildCamera();
+    buildGround(); buildRecord(); buildClockName(); buildStory(); buildCamera();
     this.theme(C); this.resize(W, H);
   },
   frame(s) {
     F.T = s.t != null ? s.t : (ST[s.stepId] ? ST[s.stepId].s + s.stepT * ST[s.stepId].d : 0);
+    F.LIT = litAt(F.T);
     camAt();
     for (const f of ACT) f();
     const ga = Math.min(ramp(F.T, 0, 0.45), 1 - ramp(F.T, TOTAL - 0.55, TOTAL));
