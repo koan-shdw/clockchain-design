@@ -28,11 +28,19 @@ External resources the page loads:
 
 ## Before it goes live
 
-1. **Booking link.** Set `window.SHADOW_BOOKING_URL` near the top of `shadow.html`.
-   - Empty (today): the buttons read "Start free on testnet" (Quickstart) and "Talk to the team" (the site's contact form).
-   - Set: the buttons read "Book a demo" and "Start free".
+1. **Booking link.** Set (2026-12-03): `window.SHADOW_BOOKING_URL` near the top of `shadow.html` is `https://calendly.com/clockchain`.
+   - Set (today): the buttons read "Book a demo" (opens the link in a new tab) and "Start free on testnet" (Quickstart).
+   - Empty: the buttons read "Start free on testnet" (Quickstart) and "Talk to the team" (the site's contact form).
 2. **Review-only piece.** Remove `<meta name="robots" content="noindex">`.
 3. **Cache tags.** Bump the `?v=` numbers if the files change after upload.
+
+## Changed 2026-12-03 (team notes)
+
+- The "Something to check, instead of a screenshot." section (six cards) is removed.
+- The "What a pass does and doesn't tell you." section is removed, with its "What a pass means" link in the product bar.
+- "How it works" now runs straight into "Shape Shadow with us".
+- The booking link is set, so "Book a demo" is the first button in the product bar, the hero, under the animation and in the closing card.
+- `shadow.css` is now `?v=5`. Its rules for the two removed sections are gone.
 
 ## Changed 2026-12-02 (team notes)
 
