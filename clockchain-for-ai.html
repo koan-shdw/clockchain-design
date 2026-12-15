@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@100;200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=5" />
-  <link rel="stylesheet" href="site.css?v=25" />
+  <link rel="stylesheet" href="site.css?v=26" />
   <link rel="stylesheet" href="agents/section.css?v=1" />
   <link rel="stylesheet" href="agents/r2.css?v=1" />
   <script type="importmap">{ "imports": {
@@ -35,46 +35,71 @@
 
   <main id="main-content" tabindex="-1">
 
-    <!-- The AI & Agents section moved here from the homepage (12-15 notes): head, animation, Agent Blackbox, clock tools -->
+    <!-- Clockchain for AI. Order: the statement, the Agent Blackbox suite, the Handshake and Contract animation, the clock tools, get started.
+         The AI & Agents section moved here from the homepage (12-15 notes). -->
     <section class="is-hero ai-hero" id="top">
       <div class="container">
         <span class="tag">Clockchain for AI</span>
-        <h1>Trust the agent <em>on the other side.</em></h1>
-        <p class="body-lg">Before agents talk business, they prove who is present and what each side agreed to.</p>
+        <h1>Clockchain makes AI agents <em>verifiable.</em></h1>
+        <p class="body-lg">Who an agent is, what it did, what it agreed to and when, recorded on time anyone can check.</p>
+        <div class="is-hero-actions">
+          <a class="btn btn-primary" href="app/docs/mcp-install.html">Add to your agent<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-outline" href="app/docs/mcp.html">MCP docs</a>
+        </div>
       </div>
     </section>
 
-    <section class="agents ai-page" id="agents" data-screen-label="Clockchain for AI">
+    <!-- 1. Agent Blackbox: the suite -->
+    <section class="agents ai-page ai-sec alt" id="blackbox" data-screen-label="Agent Blackbox">
       <div class="container">
-
-        <!-- Agent Handshake + Agent Contract animation (agents/) -->
-        <div data-ag-player></div>
-
-        <!-- Agent Blackbox: the suite, in the clock tool card pattern -->
-        <div class="ai-suite" id="blackbox">
-          <div class="tl-head"><span class="tl-k">Agent Blackbox</span><span class="tl-rule"></span><span class="tl-sub">A suite of tools for AI agents</span></div>
-          <div class="tl-grid">
-            <article class="tl-card" id="agent-handshake">
-              <div class="tl-top"><h3 class="tl-name">Agent Handshake</h3><span class="tl-s">Live on testnet</span></div>
-              <p class="tl-p">AI agents can identify and authenticate one another with Agent Handshake.</p>
-              <a class="tl-go" href="app/docs/mcp.html">MCP docs<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
-            </article>
-            <article class="tl-card" id="agent-shadow">
-              <div class="tl-top"><h3 class="tl-name">Agent Shadow</h3><span class="tl-s">Testnet</span></div>
-              <p class="tl-p">Agent Shadow captures specific actions of an AI agent at the precise time they occur.</p>
-              <a class="tl-go" href="shadow.html">Open Shadow<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
-            </article>
-            <article class="tl-card" id="agent-contract">
-              <div class="tl-top"><h3 class="tl-name">Agent Contract</h3><span class="tl-s is-dev">In development</span></div>
-              <p class="tl-p">Agent Contract enables two agents to execute a contract between them.</p>
-              <a class="tl-go" href="app/docs/mcp.html">MCP docs<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
-            </article>
-          </div>
+        <div class="ai-head">
+          <span class="tag">Agent tools</span>
+          <h2 class="h2">Agent <em>Blackbox.</em></h2>
+          <p class="body-lg">A suite of tools for AI agents.</p>
+          <a class="tl-go" href="index.html#svc-logging">Built on Logging<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
         </div>
+        <div class="tl-grid ai-suite">
+          <article class="tl-card" id="agent-handshake">
+            <div class="tl-top"><h3 class="tl-name">Agent Handshake</h3><span class="tl-s">Live on testnet</span></div>
+            <p class="tl-p">AI agents can identify and authenticate one another with Agent Handshake.</p>
+            <a class="tl-go" href="#demo">See it work<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+          </article>
+          <article class="tl-card" id="agent-shadow">
+            <div class="tl-top"><h3 class="tl-name">Agent Shadow</h3><span class="tl-s">Testnet</span></div>
+            <p class="tl-p">Agent Shadow captures specific actions of an AI agent at the precise time they occur.</p>
+            <a class="tl-go" href="shadow.html">Open Shadow<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+          </article>
+          <article class="tl-card" id="agent-contract">
+            <div class="tl-top"><h3 class="tl-name">Agent Contract</h3><span class="tl-s is-dev">In development</span></div>
+            <p class="tl-p">Agent Contract enables two agents to execute a contract between them.</p>
+            <a class="tl-go" href="#demo">See it work<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+          </article>
+        </div>
+      </div>
+    </section>
 
-        <!-- Timer, Stopwatch, Alarm (agents/tools.js) -->
-        <div class="ag-tools" id="tools" data-ag-tools></div>
+    <!-- 2. Agent Handshake + Agent Contract animation (agents/) -->
+    <section class="agents ai-page ai-sec" id="demo" data-screen-label="Handshake and Contract">
+      <div class="container">
+        <div class="ai-head">
+          <span class="tag">Handshake and Contract</span>
+          <h2 class="h2">Trust the agent <em>on the other side.</em></h2>
+          <p class="body-lg">Before agents talk business, they prove who is present and what each side agreed to.</p>
+        </div>
+        <div data-ag-player></div>
+      </div>
+    </section>
 
+    <!-- 3. Timer, Stopwatch, Alarm (agents/tools.js) -->
+    <section class="agents ai-page ai-sec alt" id="tools" data-screen-label="Clock tools">
+      <div class="container">
+        <div class="ai-head">
+          <span class="tag">Clock tools</span>
+          <h2 class="h2">Timer, Stopwatch <em>and Alarm.</em></h2>
+          <p class="body-lg">Accurate and precise time services for AI agents.</p>
+          <a class="tl-go" href="index.html#svc-time">Built on Time Services<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        </div>
+        <div class="ag-tools" data-ag-tools></div>
       </div>
     </section>
 
