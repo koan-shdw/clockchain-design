@@ -19,6 +19,8 @@
 
   var path = location.pathname.replace(/\/$/, '') || '/index.html';
   var pageName = path.substring(path.lastIndexOf('/') + 1) || 'index.html';
+  // Cloudflare Pages serves /about for about.html, so put the extension back before matching page names
+  if (pageName.indexOf('.') === -1) pageName += '.html';
   var isHome = document.body.classList.contains('has-earth') || pageName === 'index.html' || pageName === '';
 
   // Inject Nav
