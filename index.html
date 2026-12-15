@@ -30,13 +30,7 @@
     href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@100;200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=5" />
-  <link rel="stylesheet" href="site.css?v=20" />
-  <link rel="stylesheet" href="agents/section.css?v=1" />
-  <link rel="stylesheet" href="agents/r2.css?v=1" />
-  <script type="importmap">{ "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  } }</script>
+  <link rel="stylesheet" href="site.css?v=24" />
   <script>window.CC_GA_ID = 'G-56GW11EBX3';</script>
   <script>(function () { try { var t = localStorage.getItem('cc-theme'); if (t === 'eclipse' || t === 'daylight') { document.documentElement.setAttribute('data-variant', t); } } catch (e) { } })();</script>
 </head>
@@ -53,26 +47,14 @@
 
   <main id="main-content" tabindex="-1">
 
-    <!-- ===== HERO: question + live answer (widget state 1) ===== -->
-    <section class="hero-q" id="top" data-screen-label="01 Hero">
+    <!-- ===== TOP: problem statement + live answer (widget state 1) + timeline animation space ===== -->
+    <section class="hero-q hero-top" id="top" data-screen-label="01 Problem">
       <div class="hero-q-inner">
         <div class="hero-q-copy">
           <div class="eyebrow"><span class="live-dot"></span>Network live: anchoring time on-chain every second</div>
-          <h1 class="hero-q-title">The verifiable time layer for<br /><span class="hq-em">the digital world.</span>
-          </h1>
-          <p class="hero-lede">The world's first verifiable global time network.</p>
-          <p class="hero-sub">Every financial transaction, legal agreement, AI interaction, and autonomous decision
-            depends on time, yet the internet runs on clocks <strong>nobody can verify</strong>. Clockchain is a
-            decentralized, cryptographically verifiable time standard, <strong>anchored to an immutable ledger every
-              second</strong>.
-          </p>
-          <div class="hero-q-actions">
-            <a class="btn btn-primary" href="https://staging.clockchain.network/service/" target="_blank"
-              rel="noopener">Log
-              Now<svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg></a>
-          </div>
+          <p class="hero-problem">Clockchain was created to solve a fundamental problem: the lack of a universal,
+            independently-verifiable way to establish <span class="hq-em">the chronological order of events</span>
+            across disparate systems.</p>
         </div>
 
         <!-- Widget: hero state -->
@@ -92,10 +74,308 @@
           </div>
         </div>
       </div>
+
+      <!-- Animation space: the Clockchain timeline (round two, after the structure is approved) -->
+      <div class="hero-anim">
+        <div class="anim-slot anim-slot-wide" role="img"
+          aria-label="Space for an animation: systems logging events onto one Clockchain timeline">
+          <div class="anim-ruler" aria-hidden="true"><i style="--p:18%"></i><i style="--p:47%"></i><i
+              style="--p:76%"></i></div>
+          <span class="anim-slot-k">Animation</span>
+          <span class="anim-slot-t">The Clockchain timeline: different systems logging events onto one shared
+            timeline</span>
+          <span class="anim-slot-n">Animation coming after approval</span>
+        </div>
+      </div>
     </section>
 
-    <!-- ===== WHAT IS CLOCKCHAIN ===== -->
-    <section class="whatis reveal" id="what" data-screen-label="02 What is Clockchain">
+    <!-- ===== WHAT CLOCKCHAIN IS: the headline statement ===== -->
+    <section class="whatcc reveal" id="clockchain" data-screen-label="02 What Clockchain is">
+      <div class="container">
+        <h1 class="whatcc-title">The verifiable time layer for <span class="hq-em">the digital world.</span></h1>
+        <p class="hero-lede">The world's first verifiable global time network.</p>
+        <p class="hero-sub">Every financial transaction, legal agreement, AI interaction, and autonomous decision
+          depends on time, yet the internet runs on clocks <strong>nobody can verify</strong>. Clockchain is a
+          decentralized, cryptographically verifiable time standard, <strong>anchored to an immutable <span
+              class="term"><button type="button" class="term-btn" aria-expanded="false"
+                aria-describedby="tip-blockchain">blockchain<svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v6M12 7.5v.5" />
+                </svg></button><span class="term-tip" id="tip-blockchain" role="tooltip"><b>Blockchain</b>A short
+                explanation of blockchain goes here, for readers who are new to it. Text to come from Jeff and
+                Ken.</span></span> ledger every second</strong>.
+        </p>
+        <div class="hero-q-actions">
+          <a class="btn btn-primary" href="https://staging.clockchain.network/service/" target="_blank"
+            rel="noopener">Log
+            Now<svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ADVANTAGES ===== -->
+    <section class="adv reveal" id="advantages" data-screen-label="03 Advantages">
+      <div class="container">
+        <div class="section-head-c">
+          <span class="tag">Advantages of Clockchain</span>
+          <h2 class="h2">Advantages over <em>traditional timestamping systems.</em></h2>
+        </div>
+        <div class="numgrid adv-grid">
+          <div class="numcard">
+            <div class="big-num">01</div>
+            <h4>Accurate and Precise</h4>
+            <p>Multiple time sources (e.g. UTC atomic clocks, GPS, NTP) are polled to determine the precise time.</p>
+          </div>
+          <div class="numcard">
+            <div class="big-num">02</div>
+            <h4>Verifiable</h4>
+            <p>Clockchain's entire history is visible to anyone, anywhere.</p>
+          </div>
+          <div class="numcard">
+            <div class="big-num">03</div>
+            <h4>Public</h4>
+            <p>Visible by anyone, anytime.</p>
+          </div>
+          <div class="numcard">
+            <div class="big-num">04</div>
+            <h4>Cryptographically Secure</h4>
+            <p>While anyone can view the hash (cryptographic fingerprint) associated with the Clockchain, the original
+              content remains cryptographically secure and is never stored in Clockchain systems. Clockchain encryption
+              and digital signatures take advantage of the latest advances in quantum-resistant cryptography.</p>
+          </div>
+          <div class="numcard">
+            <div class="big-num">05</div>
+            <h4>Decentralized and Immutable</h4>
+            <p>When information is associated with Clockchain, it cannot be modified by anyone. There are copies stored
+              across multiple servers (decentralized), and because of how blockchains are designed, it is not possible
+              to change content in any previous block.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SERVICES: three boxes, each opens in place. Use Cases and the AI lines are folded in here ===== -->
+    <section class="services reveal split" id="services" data-screen-label="04 Services">
+      <div class="container">
+        <div class="services-head">
+          <span class="tag">Clockchain Services</span>
+          <h2 class="h2">Three services. <em>One clock.</em></h2>
+          <p class="body-lg">Time you can independently verify.</p>
+        </div>
+        <div class="svc-acc-list">
+
+          <article class="svc-acc" id="svc-logging">
+            <div class="svc-acc-sum">
+              <span class="svc-n">01</span>
+              <h3 class="svc-acc-title">Logging</h3>
+            </div>
+            <div class="svc-acc-body">
+              <p>Timestamp and log data every second onto Clockchain in a simple, decentralized and cost-effective
+                way. Instantly verify logged information from any device, anywhere.</p>
+              <ul class="ps-list">
+                <li>Industry-standard hashing for any asset</li>
+                <li>Advanced timestamp verification</li>
+                <li>Search and audit your full log history</li>
+              </ul>
+              <div class="svc-more" id="svc-logging-more" hidden>
+                <div class="svc-more-grid">
+                  <div class="svc-more-copy">
+                    <div class="svc-k" role="heading" aria-level="4">Applications</div>
+                    <ul class="ps-list">
+                      <li><span><strong>Provenance.</strong> Prove when something was documented.</span></li>
+                      <li><span><strong>Audit &amp; Compliance.</strong> Establish an audit trail independent of your
+                          own internal systems.</span></li>
+                      <li><span><strong>Document Authentication.</strong> Cryptographically prove that a version of
+                          a document matches a logged version. An edited or deepfake version won't match.</span></li>
+                      <li><span>Establish a common chronological timeline of events across disparate systems.</span>
+                      </li>
+                    </ul>
+                    <div class="svc-k" role="heading" aria-level="4">AI agent applications</div>
+                    <p class="svc-suite"><strong>Agent Blackbox</strong> suite of tools. <a
+                        href="clockchain-for-ai.html">Learn more</a></p>
+                    <ul class="ps-list">
+                      <li><span>AI agents can identify and authenticate one another with <strong>Agent
+                            Handshake</strong>.</span></li>
+                      <li><span><strong>Agent Shadow</strong> captures specific actions of an AI agent at the precise
+                          time they occur.</span></li>
+                      <li><span><strong>Agent Contract</strong> enables two agents to execute a contract between
+                          them.</span></li>
+                    </ul>
+                  </div>
+                  <div class="anim-slot" role="img" aria-label="Space for an animation about Logging">
+                    <span class="anim-slot-k">Animation</span>
+                    <span class="anim-slot-t">Logging</span>
+                    <span class="anim-slot-n">Animation coming after approval</span>
+                  </div>
+                </div>
+                <div class="svc-ind"><span class="svc-k">Industry use cases</span><a
+                    href="assets/industry/clockchain-ai-systems.pdf" target="_blank" rel="noopener">AI Agents</a> · <a
+                    href="assets/industry/clockchain-financial-services.pdf" target="_blank"
+                    rel="noopener">Finance</a> · <a href="assets/docs/verifiable-time-for-regulatory-compliance.pdf"
+                    target="_blank" rel="noopener">Regulation</a> · <a
+                    href="assets/industry/clockchain-healthcare-medicine.pdf" target="_blank"
+                    rel="noopener">Healthcare</a> · <a href="assets/industry/clockchain-cybersecurity.pdf"
+                    target="_blank" rel="noopener">Cybersecurity</a> · <a
+                    href="assets/industry/clockchain-transportation.pdf" target="_blank"
+                    rel="noopener">Transport</a> · <a href="assets/industry/clockchain-media-publishing.pdf"
+                    target="_blank" rel="noopener">Media</a> · <a href="assets/industry/clockchain-legal-services.pdf"
+                    target="_blank" rel="noopener">Legal</a> · <a href="assets/industry/clockchain-supply-chain.pdf"
+                    target="_blank" rel="noopener">Supply Chain</a> · <a
+                    href="assets/industry/clockchain-pharma-life-sciences.pdf" target="_blank"
+                    rel="noopener">Pharma</a> · <a href="assets/industry/clockchain-digital-commerce.pdf"
+                    target="_blank" rel="noopener">Commerce</a></div>
+              </div>
+              <div class="svc-acc-actions">
+                <button type="button" class="btn btn-outline svc-more-btn" aria-expanded="false"
+                  aria-controls="svc-logging-more"><span>Learn more</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg></button>
+                <a class="btn btn-primary svc-go" href="https://staging.clockchain.network/service/" target="_blank"
+                  rel="noopener">Go Now<svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="svc-acc" id="svc-contracts">
+            <div class="svc-acc-sum">
+              <span class="svc-n">02</span>
+              <div>
+                <h3 class="svc-acc-title">Smart Contract Scheduling &amp; Execution</h3>
+                <span class="svc-acc-tagline">So much more than a cron job.</span>
+              </div>
+            </div>
+            <div class="svc-acc-body">
+              <p>Schedule and execute critical services with the first verifiable blockchain time, a scheduling and
+                execution system you can trust. Never miss a deadline again.</p>
+              <ul class="ps-list">
+                <li>Time triggers with cryptographic proof of execution</li>
+                <li>Webhook notifications</li>
+                <li>Full deployment monitoring</li>
+              </ul>
+              <div class="svc-more" id="svc-contracts-more" hidden>
+                <div class="svc-more-grid">
+                  <div class="svc-more-copy">
+                    <div class="svc-k" role="heading" aria-level="4">Applications</div>
+                    <ul class="ps-list">
+                      <li><span><strong>Scheduling and coordination.</strong> Proof of contract execution at a
+                          precise time.</span></li>
+                    </ul>
+                  </div>
+                  <div class="anim-slot" role="img"
+                    aria-label="Space for an animation about Smart Contract Scheduling and Execution">
+                    <span class="anim-slot-k">Animation</span>
+                    <span class="anim-slot-t">Smart Contract Scheduling &amp; Execution</span>
+                    <span class="anim-slot-n">Animation coming after approval</span>
+                  </div>
+                </div>
+                <div class="svc-ind"><span class="svc-k">Industry use cases</span><a
+                    href="assets/industry/clockchain-ai-systems.pdf" target="_blank" rel="noopener">AI Agents</a> · <a
+                    href="assets/industry/clockchain-robotics-autonomous-systems.pdf" target="_blank"
+                    rel="noopener">Robotics</a> · <a href="assets/industry/clockchain-critical-infrastructure.pdf"
+                    target="_blank" rel="noopener">Infrastructure</a> · <a
+                    href="assets/industry/clockchain-industrial-manufacturing.pdf" target="_blank"
+                    rel="noopener">Manufacturing</a> · <a
+                    href="assets/industry/clockchain-government-public-sector.pdf" target="_blank"
+                    rel="noopener">Government</a></div>
+              </div>
+              <div class="svc-acc-actions">
+                <button type="button" class="btn btn-outline svc-more-btn" aria-expanded="false"
+                  aria-controls="svc-contracts-more"><span>Learn more</span><svg viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg></button>
+                <a class="btn btn-primary svc-go" href="https://staging.clockchain.network/service/" target="_blank"
+                  rel="noopener">Go Now<svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg></a>
+              </div>
+            </div>
+          </article>
+
+          <article class="svc-acc" id="svc-time">
+            <div class="svc-acc-sum">
+              <span class="svc-n">03</span>
+              <h3 class="svc-acc-title">Time Services</h3>
+            </div>
+            <div class="svc-acc-body">
+              <p>Access accurate and verifiable time every second, on any device. An audit-ready, traceable, and
+                highly-secure timing solution that easily integrates with existing systems. No new hardware
+                required.</p>
+              <ul class="ps-list">
+                <li>Synchronize autonomous systems at scale across Traditional Finance, DeFi, AI and Robotics</li>
+                <li>Allows retroactive reconciliation and reporting, including end-to-end traceability for AI decision
+                  chains</li>
+                <li>Suitable for both enterprise and individual users</li>
+              </ul>
+              <div class="svc-more" id="svc-time-more" hidden>
+                <div class="svc-more-grid">
+                  <div class="svc-more-copy">
+                    <div class="svc-k" role="heading" aria-level="4">General applications</div>
+                    <ul class="ps-list">
+                      <li>Timestamps</li>
+                      <li>Time standardization</li>
+                    </ul>
+                    <div class="svc-k" role="heading" aria-level="4">AI agent applications</div>
+                    <ul class="ps-list">
+                      <li><span><strong>Stopwatch, Alarm and Timer.</strong> Accurate and precise time services for
+                          AI agents. <a class="svc-inline" href="clockchain-for-ai.html#tools">Learn
+                            more</a></span></li>
+                    </ul>
+                  </div>
+                  <div class="anim-slot" role="img" aria-label="Space for an animation about Time Services">
+                    <span class="anim-slot-k">Animation</span>
+                    <span class="anim-slot-t">Time Services</span>
+                    <span class="anim-slot-n">Animation coming after approval</span>
+                  </div>
+                </div>
+                <div class="svc-ind"><span class="svc-k">Industry use cases</span><a
+                    href="assets/industry/clockchain-ai-systems.pdf" target="_blank" rel="noopener">AI Agents</a> · <a
+                    href="assets/industry/clockchain-financial-services.pdf" target="_blank"
+                    rel="noopener">Finance</a> · <a href="assets/docs/verifiable-time-for-regulatory-compliance.pdf"
+                    target="_blank" rel="noopener">Regulation</a> · <a
+                    href="assets/industry/clockchain-healthcare-medicine.pdf" target="_blank"
+                    rel="noopener">Healthcare</a> · <a href="assets/industry/clockchain-cybersecurity.pdf"
+                    target="_blank" rel="noopener">Cybersecurity</a> · <a
+                    href="assets/industry/clockchain-transportation.pdf" target="_blank"
+                    rel="noopener">Transport</a> · <a href="assets/industry/clockchain-media-publishing.pdf"
+                    target="_blank" rel="noopener">Media</a> · <a
+                    href="assets/industry/clockchain-robotics-autonomous-systems.pdf" target="_blank"
+                    rel="noopener">Robotics</a> · <a href="assets/industry/clockchain-critical-infrastructure.pdf"
+                    target="_blank" rel="noopener">Infrastructure</a> · <a
+                    href="assets/industry/clockchain-industrial-manufacturing.pdf" target="_blank"
+                    rel="noopener">Manufacturing</a> · <a
+                    href="assets/industry/clockchain-government-public-sector.pdf" target="_blank"
+                    rel="noopener">Government</a></div>
+              </div>
+              <div class="svc-acc-actions">
+                <button type="button" class="btn btn-outline svc-more-btn" aria-expanded="false"
+                  aria-controls="svc-time-more"><span>Learn more</span><svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg></button>
+                <a class="btn btn-primary svc-go" href="https://staging.clockchain.network/service/" target="_blank"
+                  rel="noopener">Go Now<svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg></a>
+              </div>
+            </div>
+          </article>
+
+          <div class="how-more">
+            <a class="btn btn-outline" href="industry-solutions.html">Industry solutions<svg viewBox="0 0 24 24"
+                aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== WHAT TIME IS IT? PROVE IT. (unchanged; after Services per the 12-15 outline) ===== -->
+    <section class="whatis reveal" id="what" data-screen-label="05 Prove it">
       <div class="container">
         <span class="tag">What is Clockchain</span>
         <h2 class="h2">What time is it? <em>Prove it.</em></h2>
@@ -106,7 +386,7 @@
     </section>
 
     <!-- ===== PROOF: two always-open comparison boxes (moved under the What-is copy, R2 #5) ===== -->
-    <section class="compare reveal" id="compare" data-screen-label="02b Compare">
+    <section class="compare reveal" id="compare" data-screen-label="05b Compare">
       <div class="container">
         <div class="compare-grid">
 
@@ -262,193 +542,73 @@
       </div>
     </section>
 
-    <!-- ===== SERVICES ===== -->
-    <section class="services reveal split" id="services" data-screen-label="03 Services">
+    <!-- ===== PARTNERS: linked logos ===== -->
+    <section class="partners reveal" id="partners" data-screen-label="06 Partners">
       <div class="container">
-        <div class="services-head">
-          <span class="tag">Clockchain Services</span>
-          <h2 class="h2">Three services. <em>One clock.</em></h2>
-          <p class="body-lg">Time you can independently verify.</p>
+        <div class="section-head-c">
+          <span class="tag">Partners</span>
+          <h2 class="h2">Our <em>partners.</em></h2>
         </div>
-        <div class="svc-acc-list">
-          <article class="svc-acc cursor-pointer"
-            onclick="window.open('https://staging.clockchain.network/service/', '_blank')" open>
-            <summary>
-              <span class="svc-n">01</span>
-              <span class="svc-acc-title">Logging, Authentication &amp; Timestamps</span>
-              <!-- <svg class="svc-acc-chev" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" />
-              </svg> -->
-            </summary>
-            <div class="svc-acc-body">
-              <p>Timestamp and log data every second onto Clockchain in a simple, decentralized, cost-effective way.
-                Instantly authenticate from any device, anywhere.</p>
-              <ul class="ps-list">
-                <li>Industry-standard hashing for any asset</li>
-                <li>Advanced timestamp verification</li>
-                <li>Search and audit your full log history</li>
-              </ul>
-              <a class="btn btn-primary svc-go" href="https://staging.clockchain.network/service/" target="_blank"
-                rel="noopener">Go Now<svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg></a>
-            </div>
-          </article>
-          <article class="svc-acc cursor-pointer"
-            onclick="window.open('https://staging.clockchain.network/service/', '_blank')" open>
-            <summary>
-              <span class="svc-n">02</span>
-              <span class="svc-acc-title">Smart Contract Scheduling &amp; Execution</span>
-              <!-- <svg class="svc-acc-chev" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" />
-              </svg> -->
-            </summary>
-            <div class="svc-acc-body">
-              <p>Schedule and execute critical services with the first verifiable blockchain time, a scheduling and
-                execution system you can trust. Never miss a deadline again.</p>
-              <ul class="ps-list">
-                <li>Time triggers with cryptographic proof of execution</li>
-                <li>Webhook notifications</li>
-                <li>Full deployment monitoring</li>
-              </ul>
-              <a class="btn btn-primary svc-go" href="https://staging.clockchain.network/service/" target="_blank"
-                rel="noopener">Go Now<svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg></a>
-            </div>
-          </article>
-          <article class="svc-acc cursor-pointer"
-            onclick="window.open('https://staging.clockchain.network/service/', '_blank')" open>
-            <summary>
-              <span class="svc-n">03</span>
-              <span class="svc-acc-title">Time Services</span>
-              <!-- <svg class="svc-acc-chev" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" />
-              </svg> -->
-            </summary>
-            <div class="svc-acc-body">
-              <p>Access accurate and verifiable time every second, on any device. An audit-ready, traceable, and highly
-                secure timing solution that easily integrates with existing equipment – no new hardware required.</p>
-              <ul class="ps-list">
-                <li>Synchronize autonomous systems at scale across Traditional Finance, DeFi, AI, and Robotics.</li>
-                <li>Allows retroactive reconciliation and reporting, including end-to-end traceability for AI decision
-                  chains.</li>
-                <li>Suitable for both enterprise and individual users.</li>
-              </ul>
-              <a class="btn btn-primary svc-go" href="https://staging.clockchain.network/service/" target="_blank"
-                rel="noopener">Go Now<svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg></a>
-            </div>
-          </article>
+        <div class="pt-grid">
+          <a class="pt-logo" href="https://www.anchorage.com/" target="_blank" rel="noopener"
+            aria-label="Anchorage Digital"><img src="assets/partners/anchorage-digital.svg" alt="" style="--h:30px"
+              loading="lazy" /></a>
+          <a class="pt-logo" href="https://www.portoengine.com/" target="_blank" rel="noopener" aria-label="Porto"><img
+              src="assets/partners/porto.png" alt="" style="--h:34px" loading="lazy" /></a>
+          <a class="pt-logo" href="https://hedgey.finance/" target="_blank" rel="noopener" aria-label="Hedgey"><img
+              src="assets/partners/hedgey.svg" alt="" style="--h:28px" loading="lazy" /></a>
+          <a class="pt-logo" href="https://invest-neuchatel.ch/en/" target="_blank" rel="noopener"
+            aria-label="Invest Neuchâtel"><img src="assets/partners/invest-neuchatel.svg" alt="" style="--h:46px"
+              loading="lazy" /></a>
+          <a class="pt-logo" href="https://norbu.ai/" target="_blank" rel="noopener" aria-label="Norbu.ai"><img
+              src="assets/partners/norbu-mark.png" alt="" style="--h:30px" loading="lazy" /><span
+              class="pt-word">norbu.ai</span></a>
+          <a class="pt-logo" href="https://www.infoobjects.com/" target="_blank" rel="noopener"
+            aria-label="InfoObjects"><img src="assets/partners/infoobjects.svg" alt="" style="--h:28px"
+              loading="lazy" /></a>
+          <a class="pt-logo" href="https://ontariotechu.ca/" target="_blank" rel="noopener"
+            aria-label="Ontario Tech University"><img src="assets/partners/ontario-tech.png" alt="" style="--h:52px"
+              loading="lazy" /></a>
+          <a class="pt-logo" href="https://platinn.ch/" target="_blank" rel="noopener" aria-label="Platinn"><img
+              src="assets/partners/platinn.png" alt="" style="--h:40px" loading="lazy" /></a>
         </div>
       </div>
     </section>
 
-    <!-- ===== USE CASES ===== -->
-    <section class="usecases reveal" id="use-cases" data-screen-label="04 Use cases">
-      <div class="container">
-        <div class="uc-head">
-          <span class="tag">Use Cases</span>
-          <h2 class="uc-title">Universally Verifiable Time.<br /><span class="uc-band">Coordinate. Verify. Automate.</span></h2>
-          <p class="body-lg">One clock everyone can check: people, companies and machines.</p>
-        </div>
-
-        <div class="uc-timeline" aria-hidden="true">
-          <div class="uc-scale"><span>12:04:30.000</span><span>12:04:34.000 UTC</span></div>
-          <div class="uc-ruler">
-            <div class="uc-marks">
-              <div class="uc-mark"><i></i><span>12:04:31.114</span></div>
-              <div class="uc-mark"><i></i><span>12:04:32.415</span></div>
-              <div class="uc-mark"><i></i><span>12:04:33.620</span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="uc-grid">
-          <article class="uc-card">
-            <div class="uc-kicker"><b>01</b>Compliance &amp; Audit</div>
-            <h3>Go back in time, see exactly what happened</h3>
-            <div class="uc-fig uc-fig-order" aria-hidden="true">
-              <div class="uc-col">
-                <div class="uc-col-h">Raw logs</div>
-                <span class="uc-raw" style="--x:8px">Halt</span>
-                <span class="uc-raw" style="--x:0px">Sell 4,000</span>
-                <span class="uc-raw" style="--x:14px">Price &minus;7%</span>
-                <span class="uc-raw" style="--x:3px">Buy 1,200</span>
-              </div>
-              <svg class="uc-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-              <div class="uc-col">
-                <div class="uc-col-h uc-green">Proven order</div>
-                <span class="uc-row"><em>.114</em>Buy 1,200</span>
-                <span class="uc-row"><em>.287</em>Sell 4,000</span>
-                <span class="uc-row"><em>.301</em>Price &minus;7%</span>
-                <span class="uc-row"><em>.902</em>Halt</span>
-              </div>
-            </div>
-            <p>Put every event back in its true order, to the millisecond, so audits and disputes settle on facts.</p>
-            <div class="uc-powered"><small>Powered by</small><a href="services.html">Logging · Time Services<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg></a></div>
-            <div class="uc-tags"><a href="assets/industry/clockchain-financial-services.pdf" target="_blank" rel="noopener">Finance</a> · <a href="assets/docs/verifiable-time-for-regulatory-compliance.pdf" target="_blank" rel="noopener">Regulation</a> · <a href="assets/industry/clockchain-healthcare-medicine.pdf" target="_blank" rel="noopener">Healthcare</a> · <a href="assets/industry/clockchain-cybersecurity.pdf" target="_blank" rel="noopener">Cybersecurity</a> · <a href="assets/industry/clockchain-transportation.pdf" target="_blank" rel="noopener">Transport</a></div>
-          </article>
-
-          <article class="uc-card">
-            <div class="uc-kicker"><b>02</b>Provenance</div>
-            <h3>Follow the logs, prove what's real</h3>
-            <div class="uc-fig uc-fig-prov" aria-hidden="true">
-              <div class="uc-rec">
-                <div class="uc-thumb"><svg viewBox="0 0 24 24"><path d="M9 7l8 5-8 5z" /></svg></div>
-                <div class="uc-meta"><small>recorded</small><b>2026-03-14 18:22:07.415 UTC</b><small>SHA-256 <em>9f3a…c21e</em></small></div>
-              </div>
-              <div class="uc-check uc-ok"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7" /></svg>Original file<span>matches</span></div>
-              <div class="uc-check uc-bad"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg>Edited copy<span>doesn't match</span></div>
-            </div>
-            <p>Show when a file was created and that it hasn't changed since. An edited copy or deepfake won't match.</p>
-            <div class="uc-powered"><small>Powered by</small><a href="services.html">Logging<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg></a></div>
-            <div class="uc-tags"><a href="assets/industry/clockchain-media-publishing.pdf" target="_blank" rel="noopener">Media</a> · <a href="assets/industry/clockchain-legal-services.pdf" target="_blank" rel="noopener">Legal</a> · <a href="assets/industry/clockchain-supply-chain.pdf" target="_blank" rel="noopener">Supply chain</a> · <a href="assets/industry/clockchain-pharma-life-sciences.pdf" target="_blank" rel="noopener">Pharma</a> · <a href="assets/industry/clockchain-digital-commerce.pdf" target="_blank" rel="noopener">Commerce</a></div>
-          </article>
-
-          <article class="uc-card">
-            <div class="uc-kicker"><b>03</b>Coordination</div>
-            <h3>One clock, see when something goes wrong</h3>
-            <div class="uc-fig uc-fig-sync" aria-hidden="true">
-              <div class="uc-lane"><span>Agent A</span><div class="uc-track"><i class="g" style="--p:6%"></i><i class="g" style="--p:46%"></i><i class="g" style="--p:88%"></i></div></div>
-              <div class="uc-lane"><span>Agent B</span><div class="uc-track"><i class="b" style="--p:22%"></i><i class="b" style="--p:60%"></i></div></div>
-              <div class="uc-lane"><span>Agent C</span><div class="uc-track"><i class="o" style="--p:34%"></i><i class="o" style="--p:74%"></i></div></div>
-              <div class="uc-axis"><span>.000</span><span>.250</span><span>.500</span><span>.750</span><span>1.000</span></div>
-            </div>
-            <p>AI agents, systems and partners share one timeline, so every action and handoff is provably in sequence.</p>
-            <div class="uc-powered"><small>Powered by</small><a href="services.html">Time Services · Smart Contracts<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg></a></div>
-            <div class="uc-tags"><a href="assets/industry/clockchain-ai-systems.pdf" target="_blank" rel="noopener">AI agents</a> · <a href="assets/industry/clockchain-robotics-autonomous-systems.pdf" target="_blank" rel="noopener">Robotics</a> · <a href="assets/industry/clockchain-critical-infrastructure.pdf" target="_blank" rel="noopener">Infrastructure</a> · <a href="assets/industry/clockchain-industrial-manufacturing.pdf" target="_blank" rel="noopener">Manufacturing</a> · <a href="assets/industry/clockchain-government-public-sector.pdf" target="_blank" rel="noopener">Government</a></div>
-          </article>
-        </div>
-
-        <div class="how-more">
-          <a class="btn btn-outline" href="industry-solutions.html">Industry solutions<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" /></svg></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== AI & AGENTS: Agent Handshake + Agent Contract animation (agents/), then the three clock tools ===== -->
-    <section class="agents reveal" id="agents" data-screen-label="04b AI & Agents">
-      <div class="container">
-        <div class="ag-head">
-          <span class="tag">AI &amp; Agents</span>
-          <h2 class="h2">Trust the agent <em>on the other side.</em></h2>
-          <p class="body-lg">Before agents talk business, they prove who is present and what each side agreed to.</p>
-        </div>
-        <div data-ag-player></div>
-        <div class="ag-tools" data-ag-tools></div>
-      </div>
-    </section>
-
-    <!-- ===== NEWSROOM TEASER ===== -->
-    <section class="newsroom-teaser reveal" id="news" data-screen-label="05 Newsroom">
+    <!-- ===== NEWSROOM TEASER: one feature slot (changes with the topic of the moment) over four cards ===== -->
+    <section class="newsroom-teaser reveal" id="news" data-screen-label="07 Newsroom">
       <div class="container">
         <div class="section-head-c">
           <span class="tag">Newsroom</span>
           <h2 class="h2">News, press &amp; <em>media.</em></h2>
         </div>
-        <div class="nt-grid">
+
+        <!-- Feature slot. The announcement bar (NOTICE in components.js) links here. -->
+        <article class="nt-feature" id="feature">
+          <div class="anim-slot" role="img" aria-label="Space for an animation about Agent Blackbox">
+            <span class="anim-slot-k">Animation</span>
+            <span class="anim-slot-t">Agent Blackbox</span>
+            <span class="anim-slot-n">Animation coming after approval</span>
+          </div>
+          <div class="nt-feature-body">
+            <div class="nt-top"><span class="nt-kicker">Feature</span></div>
+            <h3>Announcing Agent Blackbox.</h3>
+            <p>A suite of tools for AI agents: Agent Handshake, Agent Shadow and Agent Contract.</p>
+            <a class="nt-link" href="clockchain-for-ai.html">Read more<svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg></a>
+          </div>
+        </article>
+
+        <div class="nt-grid nt-grid-4">
+          <a class="nt-card" href="blog/accurate-time-ts-not-verifiable-time.html">
+            <div class="nt-thumb"><img src="assets/blog/clockchain-timestamp.jpg" alt="" loading="lazy" /></div>
+            <div class="nt-top"><span class="nt-kicker">Blog</span><span class="nt-date">Sep 25, 2026</span></div>
+            <h3>Accurate time is not verifiable time.</h3>
+            <span class="nt-link">Read post<svg viewBox="0 0 24 24">
+                <path d="M5 12h14M13 5l7 7-7 7" />
+              </svg></span>
+          </a>
           <a class="nt-card" href="blog/brief-history-of-time.html">
             <div class="nt-thumb"><img src="assets/blog/atomic-clock-1949.jpg"
                 alt="The world's first atomic clock, built at the US National Bureau of Standards in 1949"
@@ -495,11 +655,11 @@
     </section>
 
     <!-- ===== CTA ===== -->
-    <section class="cta reveal" data-screen-label="06 CTA">
+    <section class="cta reveal" data-screen-label="08 CTA">
       <div class="container">
         <div class="cta-card">
           <h2>Build with <em>time</em> you can prove.</h2>
-          <p class="sub">Integrate the Timestamp API, schedule a smart contract, or log your first moment on-chain. The
+          <p class="sub">Use Time Services, schedule a smart contract, or log your first moment on-chain. The
             testnet is open. Start in minutes.</p>
           <div class="cta-actions">
             <a class="btn btn-primary" href="https://staging.clockchain.network/service/" target="_blank"
@@ -517,19 +677,12 @@
 
   <div id="site-footer"></div>
 
-  <script src="components.js?v=6"></script>
-  <script src="app.js?v=3"></script>
+  <script src="components.js?v=7"></script>
+  <script src="app.js?v=4"></script>
   <script src="contact.js?v=1"></script>
   <script src="widget.js?v=5"></script>
   <script src="hero-earth.js?v=8"></script>
   <script src="consent.js?v=1"></script>
-  <script src="agents/story.js?v=1"></script>
-  <script src="agents/tools.js?v=1"></script>
-  <script>CC_renderTools(document.querySelector('[data-ag-tools]'));</script>
-  <script type="module">
-    import { mount } from './agents/player.js?v=1';
-    mount(document.querySelector('[data-ag-player]'), { scene: './scene-a.js', ui: 'tabs' });
-  </script>
 </body>
 
 </html>

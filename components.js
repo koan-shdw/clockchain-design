@@ -5,8 +5,17 @@
   var SVG_TELEGRAM = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.04 15.4 8.9 19.2c.4 0 .57-.17.77-.37l1.86-1.78 3.86 2.83c.71.39 1.21.18 1.4-.65l2.53-11.85c.23-1.04-.38-1.45-1.06-1.2L3.5 10.18c-1 .39-.99.94-.18 1.19l3.66 1.14 8.5-5.36c.4-.25.77-.11.47.14"/></svg>';
   var SVG_EMAIL = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm2 .5v.4l8 5.6 8-5.6V5.5L12 11Z"/></svg>';
   var SVG_ARROW_UP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
-  // API/MCP opens the MCP docs in the dashboard copy that sits inside this mockup (app/)
-  var MCP_DOCS = 'app/docs/mcp.html';
+  // API opens the developer docs in the dashboard copy that sits inside this mockup (app/)
+  var DEV_DOCS = 'app/docs/index.html';
+  var AI_PAGE = 'clockchain-for-ai.html';
+  // Announcement bar under the header. on:false removes it from every page.
+  var NOTICE = {
+    on: true,
+    label: 'New',
+    text: 'Agent Blackbox: a suite of tools for AI agents.',
+    linkText: 'Read more',
+    href: 'index.html#news'
+  };
 
   var path = location.pathname.replace(/\/$/, '') || '/index.html';
   var pageName = path.substring(path.lastIndexOf('/') + 1) || 'index.html';
@@ -16,17 +25,18 @@
   var navContainer = document.getElementById('site-nav');
   if (navContainer) {
     var logoHref = isHome ? '#main-content' : 'index.html';
-    var agentsHref = isHome ? '#agents' : 'index.html#agents';
+    var servicesHref = isHome ? '#services' : 'index.html#services';
+    var aiCurrent = pageName === AI_PAGE ? ' aria-current="page"' : '';
     navContainer.outerHTML = 
       '<nav class="nav">' +
         '<a class="nav-logo" href="' + logoHref + '" aria-label="Clockchain"><img src="assets/clockchain-logo-full.png" alt="Clockchain" /></a>' +
         '<ul class="nav-links">' +
           '<li><a href="about.html"' + (pageName === 'about.html' ? ' aria-current="page"' : '') + '>About</a></li>' +
-          '<li><a href="services.html"' + (pageName === 'services.html' ? ' aria-current="page"' : '') + '>Services</a></li>' +
-          '<li><a href="' + agentsHref + '">AI &amp; Agents</a></li>' +
+          '<li><a href="' + servicesHref + '">Services</a></li>' +
+          '<li><a href="' + DEV_DOCS + '">API</a></li>' +
+          '<li><a href="' + AI_PAGE + '"' + aiCurrent + '>Clockchain for AI</a></li>' +
           '<li><a href="newsroom.html"' + (pageName === 'newsroom.html' ? ' aria-current="page"' : '') + '>News</a></li>' +
           '<li><a href="docs.html"' + (pageName === 'docs.html' ? ' aria-current="page"' : '') + '>Docs</a></li>' +
-          '<li><a href="' + MCP_DOCS + '">API/MCP</a></li>' +
         '</ul>' +
         '<div class="nav-right">' +
           '<nav class="nav-socials" aria-label="Clockchain on social media">' +
@@ -40,11 +50,11 @@
       '<div class="mobile-menu" id="mobile-menu" aria-hidden="true">' +
         '<nav class="mm-links" aria-label="Primary (mobile)">' +
           '<a href="about.html"' + (pageName === 'about.html' ? ' aria-current="page"' : '') + '>About</a>' +
-          '<a href="services.html"' + (pageName === 'services.html' ? ' aria-current="page"' : '') + '>Services</a>' +
-          '<a href="' + agentsHref + '">AI &amp; Agents</a>' +
+          '<a href="' + servicesHref + '">Services</a>' +
+          '<a href="' + DEV_DOCS + '">API</a>' +
+          '<a href="' + AI_PAGE + '"' + aiCurrent + '>Clockchain for AI</a>' +
           '<a href="newsroom.html"' + (pageName === 'newsroom.html' ? ' aria-current="page"' : '') + '>News</a>' +
           '<a href="docs.html"' + (pageName === 'docs.html' ? ' aria-current="page"' : '') + '>Docs</a>' +
-          '<a href="' + MCP_DOCS + '">API/MCP</a>' +
           '<a href="https://discord.com/invite/daHCN5qMtN" target="_blank" rel="noopener">Community</a>' +
         '</nav>' +
         '<nav class="mm-socials" aria-label="Clockchain on social media">' +
@@ -55,10 +65,29 @@
       '</div>';
   }
 
+  // Announcement bar: sits under the header and scrolls away with the page.
+  // Skipped on the Shadow page, which has its own product bar in that place.
+  if (NOTICE.on && !document.querySelector('.sp-bar')) {
+    var navEl = document.querySelector('.nav');
+    if (navEl) {
+      var bar = document.createElement('aside');
+      bar.className = 'notice';
+      bar.setAttribute('aria-label', 'Announcement');
+      bar.innerHTML = '<a class="notice-in" href="' + (isHome ? NOTICE.href.replace(/^index\.html/, '') : NOTICE.href) + '">' +
+        '<span class="notice-k"></span><span class="notice-t"></span>' +
+        '<span class="notice-go"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>';
+      bar.querySelector('.notice-k').textContent = NOTICE.label;
+      bar.querySelector('.notice-t').textContent = NOTICE.text;
+      bar.querySelector('.notice-go span').textContent = NOTICE.linkText;
+      navEl.parentNode.insertBefore(bar, navEl.nextSibling);
+      document.body.classList.add('has-notice');
+    }
+  }
+
   // Breadcrumbs: every page except home (blog/ and app/ don't use this shell)
   if (!isHome) {
     var CRUMB_LABELS = {
-      'about.html': 'About', 'services.html': 'Services', 'docs.html': 'Docs',
+      'about.html': 'About', 'clockchain-for-ai.html': 'Clockchain for AI', 'docs.html': 'Docs',
       'newsroom.html': 'Newsroom', 'industry-solutions.html': 'Industry Solutions',
       'faq.html': 'FAQ', 'privacy.html': 'Privacy Policy', 'terms.html': 'Terms of Use',
       'cookie.html': 'Cookie Policy'
@@ -88,7 +117,7 @@
               '<p class="footer-addr">D4D Sàrl<br/>Rue des Beaux-Arts 8<br/>2000 Neuchâtel · Switzerland<br/><br/>info@d4d.group</p>' +
             '</div>' +
             '<div class="footer-col"><h5>Company</h5><ul><li><a href="about.html">About</a></li><li><a href="#" data-contact>Contact</a></li></ul></div>' +
-            '<div class="footer-col"><h5>Product</h5><ul><li><a href="docs.html">Docs</a></li><li><a href="services.html">Services</a></li></ul></div>' +
+            '<div class="footer-col"><h5>Product</h5><ul><li><a href="' + (isHome ? '#services' : 'index.html#services') + '">Services</a></li><li><a href="clockchain-for-ai.html">Clockchain for AI</a></li><li><a href="docs.html">Docs</a></li></ul></div>' +
             '<div class="footer-col"><h5>Resources</h5><ul><li><a href="newsroom.html#news">News</a></li><li><a href="newsroom.html#blog">Blog</a></li><li><a href="faq.html">FAQ</a></li></ul></div>' +
             '<div class="footer-col"><h5>Network</h5><ul><li><a href="https://staging.clockchain.network/service/" target="_blank" rel="noopener">Dev Portal</a></li><li><a href="#" data-contact>Node operators</a></li></ul></div>' +
             '<div class="footer-col"><h5>Legal</h5><ul><li><a href="terms.html">Terms of Use</a></li><li><a href="privacy.html">Privacy Policy</a></li><li><a href="cookie.html">Cookie Policy</a></li><li><a href="#" data-cookie-settings>Cookie settings</a></li></ul></div>' +

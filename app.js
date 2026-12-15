@@ -109,6 +109,37 @@
   var btt=document.querySelector('.btt-top');
   if(btt){btt.addEventListener('click',function(e){e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});});}
 
+  /* services: Learn more opens the box in place (applications, AI agent applications, industries) */
+  document.querySelectorAll('.svc-more-btn').forEach(function(btn){
+    var panel=document.getElementById(btn.getAttribute('aria-controls'));
+    var box=btn.closest('.svc-acc');
+    var label=btn.querySelector('span');
+    if(!panel)return;
+    btn.addEventListener('click',function(){
+      var open=btn.getAttribute('aria-expanded')!=='true';
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      panel.hidden=!open;
+      if(box)box.classList.toggle('is-open',open);
+      if(label)label.textContent=open?'Show less':'Learn more';
+    });
+  });
+
+  /* term with a hover note: hover and focus are CSS; a tap toggles it, Escape or a tap elsewhere closes it */
+  var termBtns=document.querySelectorAll('.term-btn');
+  if(termBtns.length){
+    var closeTerms=function(except){termBtns.forEach(function(b){if(b!==except)b.setAttribute('aria-expanded','false');});};
+    termBtns.forEach(function(b){
+      b.addEventListener('click',function(e){
+        e.stopPropagation();
+        var open=b.getAttribute('aria-expanded')!=='true';
+        closeTerms(b);
+        b.setAttribute('aria-expanded',open?'true':'false');
+      });
+    });
+    document.addEventListener('click',function(){closeTerms();});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeTerms();if(document.activeElement&&document.activeElement.classList.contains('term-btn'))document.activeElement.blur();}});
+  }
+
   /* news / media modal (newsroom page) */
   var ARTICLES={
     'pr-testnet-2026':{source:'Press Release',date:'February 24, 2026',tag:'Latest release',title:'Clockchain Opens Public Testnet, Introducing a New Blockchain-Based Global Time Standard',body:['The world’s first blockchain-based time oracle is now open to developers. Clockchain combines atomic-clock precision with on-chain verifiability, producing a cryptographically signed timestamp every second.','The public testnet exposes three foundational services: secure timestamping and logging, smart-contract scheduling and execution, and a verifiable Timestamp API. Developers can begin integrating today.']},

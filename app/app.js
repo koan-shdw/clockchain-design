@@ -55,7 +55,7 @@
   /* inside the design mockup this dashboard sits in app/, so its site links go to the mockup's own pages */
   function inMockup(){ return /\/app\//.test(location.pathname); }
   function siteBase(){ return inMockup() ? shellPaths() + '../' : 'https://koan-shdw.github.io/clockchain-preview-r2/'; }
-  function mcpHref(){ return inMockup() ? shellPaths() + 'docs/mcp.html' : 'https://clockchain.network/service/docs'; }
+  function docsHref(){ return inMockup() ? shellPaths() + 'docs/index.html' : 'https://clockchain.network/service/docs'; }
 
   function renderSidebar(){
     var slot = document.getElementById('sidebar');
@@ -92,18 +92,20 @@
     var SITE = siteBase();
     opts += '<optgroup label="Clockchain site">'
       + '<option value="' + SITE + 'about.html">About</option>'
-      + '<option value="' + SITE + 'services.html">Services</option>'
+      + '<option value="' + SITE + 'index.html#services">Services</option>'
+      + '<option value="' + docsHref() + '">API</option>'
+      + '<option value="' + SITE + 'clockchain-for-ai.html">Clockchain for AI</option>'
       + '<option value="' + SITE + 'newsroom.html">News</option>'
       + '<option value="' + SITE + 'docs.html">Docs</option>'
-      + '<option value="' + mcpHref() + '">API/MCP</option>'
       + '</optgroup>';
     opts += '<option value="' + base + 'login.html">Sign out</option>';
     var glinks = '<nav class="tb-global" aria-label="Clockchain site">'
       + '<a href="' + SITE + 'about.html">About</a>'
-      + '<a href="' + SITE + 'services.html">Services</a>'
+      + '<a href="' + SITE + 'index.html#services">Services</a>'
+      + '<a href="' + docsHref() + '">API</a>'
+      + '<a href="' + SITE + 'clockchain-for-ai.html">Clockchain for AI</a>'
       + '<a href="' + SITE + 'newsroom.html">News</a>'
       + '<a href="' + SITE + 'docs.html">Docs</a>'
-      + '<a href="' + mcpHref() + '">API/MCP</a>'
       + '</nav>';
     slot.innerHTML =
       '<div class="tb-title">' + title + ' <span class="net-badge">Testnet</span></div>'
