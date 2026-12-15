@@ -117,7 +117,7 @@ Rest of the page:
 - "Agent Blackbox" in the outline is "Clockchain Blackbox" on the site (press release).
 - Headings the outline does not give: "Our partners.", and on the Clockchain for AI page the supporting line under the headline, "Agent tools", "Timer, Stopwatch and Alarm.", "See it work", "Open Shadow", "Built on Logging", "Built on Time Services".
 - Closing card: "Use Time Services" replaces "Integrate the Timestamp API".
-- The outline's "a version of document" is kept as written.
+- The outline's "a version of document" reads "a version of a document" on the site (Alex, 2026-12-15).
 
 ## Cleanup (2026-12-15)
 
