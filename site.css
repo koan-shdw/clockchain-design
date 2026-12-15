@@ -749,7 +749,7 @@ body.has-notice main{position:relative;}
 @media(max-width:560px){.nt-grid-4{grid-template-columns:1fr;}}
 
 /* ===== Clockchain for AI page =====
-   Order: statement, Agent Blackbox (the suite), the Handshake and Contract animation, clock tools.
+   Order: statement, the Handshake and Contract animation, Agent Blackbox (the suite), clock tools.
    Each part is its own band with a heading, so the suite reads above the utilities. */
 .agents.ai-sec{padding:var(--band) 0;}
 .agents.ai-sec.alt{background:var(--bg-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}

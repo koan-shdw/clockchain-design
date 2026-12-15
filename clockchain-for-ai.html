@@ -35,7 +35,7 @@
 
   <main id="main-content" tabindex="-1">
 
-    <!-- Clockchain for AI. Order: the statement, the Agent Blackbox suite, the Handshake and Contract animation, the clock tools, get started.
+    <!-- Clockchain for AI. Order: the statement, the Handshake and Contract animation, the Agent Blackbox suite, the clock tools, get started.
          The AI & Agents section moved here from the homepage (12-15 notes). -->
     <section class="is-hero ai-hero" id="top">
       <div class="container">
@@ -49,8 +49,20 @@
       </div>
     </section>
 
-    <!-- 1. Agent Blackbox: the suite -->
-    <section class="agents ai-page ai-sec alt" id="blackbox" data-screen-label="Agent Blackbox">
+    <!-- 1. Agent Handshake + Agent Contract animation (agents/) -->
+    <section class="agents ai-page ai-sec alt" id="demo" data-screen-label="Handshake and Contract">
+      <div class="container">
+        <div class="ai-head">
+          <span class="tag">Handshake and Contract</span>
+          <h2 class="h2">Trust the agent <em>on the other side.</em></h2>
+          <p class="body-lg">Before agents talk business, they prove who is present and what each side agreed to.</p>
+        </div>
+        <div data-ag-player></div>
+      </div>
+    </section>
+
+    <!-- 2. Agent Blackbox: the suite -->
+    <section class="agents ai-page ai-sec" id="blackbox" data-screen-label="Agent Blackbox">
       <div class="container">
         <div class="ai-head">
           <span class="tag">Agent tools</span>
@@ -62,7 +74,7 @@
           <article class="tl-card" id="agent-handshake">
             <div class="tl-top"><h3 class="tl-name">Agent Handshake</h3><span class="tl-s">Live on testnet</span></div>
             <p class="tl-p">AI agents can identify and authenticate one another with Agent Handshake.</p>
-            <a class="tl-go" href="#demo">See it work<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+            <a class="tl-go" href="#demo">See it work<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
           </article>
           <article class="tl-card" id="agent-shadow">
             <div class="tl-top"><h3 class="tl-name">Agent Shadow</h3><span class="tl-s">Testnet</span></div>
@@ -72,21 +84,9 @@
           <article class="tl-card" id="agent-contract">
             <div class="tl-top"><h3 class="tl-name">Agent Contract</h3><span class="tl-s is-dev">In development</span></div>
             <p class="tl-p">Agent Contract enables two agents to execute a contract between them.</p>
-            <a class="tl-go" href="#demo">See it work<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+            <a class="tl-go" href="#demo">See it work<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
           </article>
         </div>
-      </div>
-    </section>
-
-    <!-- 2. Agent Handshake + Agent Contract animation (agents/) -->
-    <section class="agents ai-page ai-sec" id="demo" data-screen-label="Handshake and Contract">
-      <div class="container">
-        <div class="ai-head">
-          <span class="tag">Handshake and Contract</span>
-          <h2 class="h2">Trust the agent <em>on the other side.</em></h2>
-          <p class="body-lg">Before agents talk business, they prove who is present and what each side agreed to.</p>
-        </div>
-        <div data-ag-player></div>
       </div>
     </section>
 
