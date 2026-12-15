@@ -737,6 +737,8 @@ body.has-notice main{position:relative;}
   padding:24px;margin-bottom:16px;border:0.5px solid var(--line);border-radius:18px;background:var(--surface);
 }
 .nt-feature .anim-slot{min-height:0;aspect-ratio:16/9;border-radius:12px;}
+/* the announcement bar links here: land with the card clear of the fixed header */
+.nt-feature{scroll-margin-top:90px;}
 .nt-feature-body{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-right:12px;}
 .nt-feature-body h3{font-family:var(--f-display);font-size:clamp(24px,2.8vw,34px);line-height:1.12;letter-spacing:-0.02em;margin:0;color:var(--fg);}
 .nt-feature-body p{font-size:16px;line-height:1.6;color:var(--fg-2);max-width:44ch;}
@@ -749,7 +751,7 @@ body.has-notice main{position:relative;}
 @media(max-width:560px){.nt-grid-4{grid-template-columns:1fr;}}
 
 /* ===== Clockchain for AI page =====
-   Order: statement, the Handshake and Contract animation, Agent Blackbox (the suite), clock tools.
+   Order: statement, the Handshake and Contract animation, Clockchain Blackbox (the suite), clock tools.
    Each part is its own band with a heading, so the suite reads above the utilities. */
 .agents.ai-sec{padding:var(--band) 0;}
 .agents.ai-sec.alt{background:var(--bg-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);}

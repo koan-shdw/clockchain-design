@@ -12,9 +12,9 @@
   var NOTICE = {
     on: true,
     label: 'New',
-    text: 'Agent Blackbox: a suite of tools for AI agents.',
+    text: 'Clockchain Blackbox: a flight recorder for autonomous AI.',
     linkText: 'Read more',
-    href: 'index.html#news'
+    href: 'index.html#feature'
   };
 
   var path = location.pathname.replace(/\/$/, '') || '/index.html';

@@ -95,9 +95,26 @@ Rest of the page:
 - Jeff: the merged service boxes are wordy; use graphics where they help.
 - Rakesh and Satish are adding Shadow, Contract and Handshake to the AI menu on the dev build.
 
+## Review round (Alex, 2026-12-15)
+
+- **One page width.** Every homepage section, the Clockchain for AI page and the footer share the 1200 width of the top section (`--page-w` in `site.css`).
+- **Clockchain for AI page.** Headline "Clockchain makes AI agents verifiable." Order: headline, the Handshake and Contract animation ("Trust the agent on the other side"), Clockchain Blackbox, clock tools, get started.
+- **Announcement bar.** Equal space around the word in the "New" pill.
+
+## Outline version 4 and the Blackbox press release (received 2026-12-15)
+
+- Outline v4 adds a "Special Message Bar" under the header that disappears when not needed. Already built (D3).
+- Outline v4: "advantages over traditional timestamping". Heading changed to match.
+- The release names the suite **Clockchain Blackbox** ("Blackbox"), not Agent Blackbox. The site follows the release: bar, Logging box, news feature, Clockchain for AI page.
+- The release presents Agent Handshake and Agent Shadow as the new products and does not mention Agent Contract. The news feature uses the release headline and opening line. The Clockchain for AI page keeps the Agent Contract card, marked "In development", because outline v4 still lists it under the suite.
+- Handshake and Shadow card text on the Clockchain for AI page is the release wording.
+- No date on the news feature until Jon confirms the release date.
+
 ## Open
 
 - Blockchain hover note text (Jeff and Ken).
-- Agent Blackbox press release copy and one to three images (Jon sends the copy).
-- Jeff: the production site takes real cards without saying it is a testnet. No decision in the meeting.
-- Notes to Rakesh still showing in the dev section of the dev build (Jon). Not in this repo.
+- Is Agent Contract part of Clockchain Blackbox? The outline says yes, the release leaves it out.
+- "Flight recorder" describes the whole suite in the release and Shadow alone on the Shadow page.
+- The release lists four testnet services; the MCP docs and the Clockchain for AI closing card say five.
+- Press images for the release, one to three.
+- Animations wait for a discussion of how each will work and approval of the final site.
