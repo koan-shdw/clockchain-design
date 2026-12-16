@@ -30,7 +30,7 @@
     href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@100;200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=5" />
-  <link rel="stylesheet" href="site.css?v=28" />
+  <link rel="stylesheet" href="site.css?v=29" />
   <script>window.CC_GA_ID = 'G-56GW11EBX3';</script>
   <script>(function () { try { var t = localStorage.getItem('cc-theme'); if (t === 'eclipse' || t === 'daylight') { document.documentElement.setAttribute('data-variant', t); } } catch (e) { } })();</script>
 </head>
@@ -52,9 +52,16 @@
       <div class="hero-q-inner">
         <div class="hero-q-copy">
           <div class="eyebrow"><span class="live-dot"></span>Network live: anchoring time on-chain every second</div>
-          <p class="hero-problem">Clockchain was created to solve a fundamental problem: the lack of a universal,
+          <h1 class="hero-problem">Clockchain solves a fundamental problem: the lack of a universal,
             independently-verifiable way to establish <span class="hq-em">the chronological order of events</span>
-            across disparate systems.</p>
+            across disparate systems.</h1>
+          <div class="hero-q-actions">
+            <a class="btn btn-primary" href="https://staging.clockchain.network/service/" target="_blank"
+              rel="noopener">Log
+              Now<svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg></a>
+          </div>
         </div>
 
         <!-- Widget: hero state -->
@@ -75,48 +82,31 @@
         </div>
       </div>
 
-      <!-- Animation space: the Clockchain timeline (round two, after the structure is approved) -->
+      <!-- Animation space: the Clockchain timeline (after the structure is approved).
+           It carries the "verifiable time layer" statement, which used to be its own section (12-15 feedback):
+           the animation opens with the description and ends on the headline. Until it is built, both lines show here. -->
       <div class="hero-anim">
-        <div class="anim-slot anim-slot-wide" role="img"
-          aria-label="Space for an animation: systems logging events onto one Clockchain timeline">
+        <div class="anim-slot anim-slot-wide">
           <div class="anim-ruler" aria-hidden="true"><i style="--p:18%"></i><i style="--p:47%"></i><i
               style="--p:76%"></i></div>
           <span class="anim-slot-k">Animation</span>
           <span class="anim-slot-t">The Clockchain timeline: different systems logging events onto one shared
             timeline</span>
+          <dl class="anim-lines">
+            <dt>Opens with</dt>
+            <dd>Every financial transaction, legal agreement, AI interaction, and autonomous decision depends on time,
+              yet the internet runs on clocks nobody can verify. Clockchain is a decentralized, cryptographically
+              verifiable time standard, anchored to an immutable ledger every second.</dd>
+            <dt>Ends with</dt>
+            <dd>Clockchain: The verifiable time layer for the digital world.</dd>
+          </dl>
           <span class="anim-slot-n">Animation coming after approval</span>
         </div>
       </div>
     </section>
 
-    <!-- ===== WHAT CLOCKCHAIN IS: the headline statement ===== -->
-    <section class="whatcc reveal" id="clockchain" data-screen-label="02 What Clockchain is">
-      <div class="container">
-        <h1 class="whatcc-title">The verifiable time layer for <span class="hq-em">the digital world.</span></h1>
-        <p class="hero-lede">The world's first verifiable global time network.</p>
-        <p class="hero-sub">Every financial transaction, legal agreement, AI interaction, and autonomous decision
-          depends on time, yet the internet runs on clocks <strong>nobody can verify</strong>. Clockchain is a
-          decentralized, cryptographically verifiable time standard, <strong>anchored to an immutable <span
-              class="term"><button type="button" class="term-btn" aria-expanded="false"
-                aria-describedby="tip-blockchain">blockchain<svg viewBox="0 0 24 24" aria-hidden="true">
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 11v6M12 7.5v.5" />
-                </svg></button><span class="term-tip" id="tip-blockchain" role="tooltip"><b>Blockchain</b>A short
-                explanation of blockchain goes here, for readers who are new to it. Text to come.</span></span>
-            ledger every second</strong>.
-        </p>
-        <div class="hero-q-actions">
-          <a class="btn btn-primary" href="https://staging.clockchain.network/service/" target="_blank"
-            rel="noopener">Log
-            Now<svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== ADVANTAGES ===== -->
-    <section class="adv reveal" id="advantages" data-screen-label="03 Advantages">
+    <!-- ===== ADVANTAGES (text and order from the 12-15 feedback) ===== -->
+    <section class="adv reveal" id="advantages" data-screen-label="02 Advantages">
       <div class="container">
         <div class="section-head-c">
           <span class="tag">Advantages of Clockchain</span>
@@ -125,43 +115,51 @@
         <div class="numgrid adv-grid">
           <div class="numcard">
             <div class="big-num">01</div>
-            <h4>Accurate and Precise</h4>
-            <p>Multiple time sources (e.g. UTC atomic clocks, GPS, NTP) are polled to determine the precise time.</p>
+            <h4>Public</h4>
+            <p class="has-term">A public <span class="term"><button type="button" class="term-btn"
+                  aria-expanded="false" aria-describedby="tip-blockchain">blockchain<svg viewBox="0 0 24 24"
+                    aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 11v6M12 7.5v.5" />
+                  </svg></button><span class="term-tip" id="tip-blockchain" role="tooltip"><b>Blockchain</b>A short
+                  explanation of blockchain goes here, for readers who are new to it. Text to come.</span></span>
+              creates a transparent, permanent record of time that is openly accessible to everyone, with no single
+              organization controlling the history.</p>
           </div>
           <div class="numcard">
             <div class="big-num">02</div>
-            <h4>Verifiable</h4>
-            <p>Clockchain's entire history is visible to anyone, anywhere.</p>
+            <h4>Cryptographically Secure</h4>
+            <p>Every Clockchain timestamp is protected by cryptographic signatures, making unauthorized alterations
+              detectable and providing mathematical proof of its authenticity and integrity.</p>
           </div>
           <div class="numcard">
             <div class="big-num">03</div>
-            <h4>Public</h4>
-            <p>Visible by anyone, anytime.</p>
+            <h4>Decentralized and Immutable</h4>
+            <p>Clockchain operates across a decentralized network with no single point of control, ensuring that once
+              timestamps are recorded, they cannot be altered or erased by any single party.</p>
           </div>
           <div class="numcard">
             <div class="big-num">04</div>
-            <h4>Cryptographically Secure</h4>
-            <p>While anyone can view the hash (cryptographic fingerprint) associated with the Clockchain, the original
-              content remains cryptographically secure and is never stored in Clockchain systems. Clockchain encryption
-              and digital signatures take advantage of the latest advances in quantum-resistant cryptography.</p>
+            <h4>Verifiable</h4>
+            <p>Clockchain enables anyone to independently verify the authenticity and integrity of every recorded
+              timestamp, providing reliable proof of time without relying on a central authority.</p>
           </div>
           <div class="numcard">
             <div class="big-num">05</div>
-            <h4>Decentralized and Immutable</h4>
-            <p>When information is associated with Clockchain, it cannot be modified by anyone. There are copies stored
-              across multiple servers (decentralized), and because of how blockchains are designed, it is not possible
-              to change content in any previous block.</p>
+            <h4>Accurate and Precise</h4>
+            <p>Clockchain combines multiple independent, high-precision time sources with decentralized consensus to
+              deliver a highly accurate, precise, and consistent global time reference.</p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ===== SERVICES: three boxes, each opens in place. Use Cases and the AI lines are folded in here ===== -->
-    <section class="services reveal split" id="services" data-screen-label="04 Services">
+    <section class="services reveal split" id="services" data-screen-label="03 Services">
       <div class="container">
         <div class="services-head">
           <span class="tag">Clockchain Services</span>
-          <h2 class="h2">Three services. <em>One clock.</em></h2>
+          <h2 class="h2">Three services. <em>One blockchain.</em></h2>
           <p class="body-lg">Time you can independently verify.</p>
         </div>
         <div class="svc-acc-list">
@@ -178,6 +176,7 @@
                 <li>Industry-standard hashing for any asset</li>
                 <li>Advanced timestamp verification</li>
                 <li>Search and audit your full log history</li>
+                <li>A suite of applications to support AI agents</li>
               </ul>
               <div class="svc-more" id="svc-logging-more" hidden>
                 <div class="svc-more-grid">
@@ -374,19 +373,18 @@
       </div>
     </section>
 
-    <!-- ===== WHAT TIME IS IT? PROVE IT. (unchanged; after Services per the 12-15 outline) ===== -->
-    <section class="whatis reveal" id="what" data-screen-label="05 Prove it">
+    <!-- ===== VERIFIABLE TIME SOURCE (was "What time is it? Prove it."; heading and text from the 12-15 feedback) ===== -->
+    <section class="whatis reveal" id="what" data-screen-label="04 Verifiable time source">
       <div class="container">
         <span class="tag">What is Clockchain</span>
-        <h2 class="h2">What time is it? <em>Prove it.</em></h2>
-        <p class="body-lg">A decentralized network of trusted time sources, from certified atomic clocks to national
-          time institutes and satellite navigation systems, validated on-chain every second. Every timestamp is
-          cryptographically signed, permanent, and independently verifiable by anyone.</p>
+        <h2 class="h2">Finally, a trustless, <em>verifiable time source.</em></h2>
+        <p class="body-lg">Every second is cryptographically signed, permanent and independently-verifiable by
+          anyone.</p>
       </div>
     </section>
 
     <!-- ===== PROOF: two always-open comparison boxes (moved under the What-is copy, R2 #5) ===== -->
-    <section class="compare reveal" id="compare" data-screen-label="05b Compare">
+    <section class="compare reveal" id="compare" data-screen-label="04b Compare">
       <div class="container">
         <div class="compare-grid">
 
@@ -543,7 +541,7 @@
     </section>
 
     <!-- ===== PARTNERS: linked logos ===== -->
-    <section class="partners reveal" id="partners" data-screen-label="06 Partners">
+    <section class="partners reveal" id="partners" data-screen-label="05 Partners">
       <div class="container">
         <div class="section-head-c">
           <span class="tag">Partners</span>
@@ -576,7 +574,7 @@
     </section>
 
     <!-- ===== NEWSROOM TEASER: one feature slot (changes with the topic of the moment) over four cards ===== -->
-    <section class="newsroom-teaser reveal" id="news" data-screen-label="07 Newsroom">
+    <section class="newsroom-teaser reveal" id="news" data-screen-label="06 Newsroom">
       <div class="container">
         <div class="section-head-c">
           <span class="tag">Newsroom</span>
@@ -655,7 +653,7 @@
     </section>
 
     <!-- ===== CTA ===== -->
-    <section class="cta reveal" data-screen-label="08 CTA">
+    <section class="cta reveal" data-screen-label="07 CTA">
       <div class="container">
         <div class="cta-card">
           <h2>Build with <em>time</em> you can prove.</h2>

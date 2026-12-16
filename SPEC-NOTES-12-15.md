@@ -6,13 +6,13 @@ Repo: clockchain-design, branch `v2`. `main` and its preview stay as they are.
 
 ## Decisions (Alex, 2026-12-15)
 
-- **D1** The third service is called **Time Services**. Done on the homepage and the Clockchain for AI page only. Not unified elsewhere: the FAQ says "Time API", the Docs page says "Verifiable Time", "Event Logging", "Smart Contract Scheduling" and "Time API", and the app (`app/`) says "Time API" and "Timestamp API". Those stay until the team picks one name.
+- **D1** The third service is called **Time Services** (confirmed by Jeff and Ken, 12-15 feedback). Done on the homepage, the Clockchain for AI page, the FAQ and the Docs overview. Still "Time API": the app (`app/`, to be renamed in the dashboard repo, its home) and the product brief PDF linked from Docs (their file). API names such as "Timestamp API reference" stay; they name the API.
 - **D2** **Learn more** opens the service box in place. Closed: description and three bullets. Open: applications, AI agent applications, industry links, animation space.
 - **D3** The announcement is a **bar under the header**, in the orange the site already uses, linking to the news feature slot. It has an on/off switch (`NOTICE` in `components.js`) and is on in the review version.
 - **D4** Header: About, Services, API, Clockchain for AI, News, Docs. Services jumps to the homepage section. API opens the developer docs.
 - **D5** Round one is structure. Animation spaces are marked "Animation coming after approval". No new animation, film or press image in this round.
 
-## Homepage order
+## Homepage order (first build; superseded by the 12-15 feedback section below)
 
 1. Announcement bar (when on)
 2. Top: problem statement, live time widget, timeline animation space
@@ -112,7 +112,7 @@ Rest of the page:
 
 ## Where the homepage differs from the outline
 
-- Advantages order: Public is third (outline: last), so the three short points share the top row.
+- Advantages: text and order now follow the 12-15 feedback (Public, Cryptographically Secure, Decentralized and Immutable, Verifiable, Accurate and Precise).
 - Application lines are set as a bold label and a sentence where the outline uses brackets. The words are the outline's.
 - "Agent Blackbox" in the outline is "Clockchain Blackbox" on the site (press release).
 - Headings the outline does not give: "Our partners.", and on the Clockchain for AI page the supporting line under the headline, "Agent tools", "Timer, Stopwatch and Alarm.", "See it work", "Open Shadow", "Built on Logging", "Built on Time Services".
@@ -123,9 +123,33 @@ Rest of the page:
 
 - Removed from `site.css`: the Use Cases styles, the styles of the removed Services page and of the old always-open service boxes, and an unused colour setting. Screenshots before and after match.
 
+## Feedback from Jeff and Ken (12-15, built 12-16)
+
+Liked: the message bar, the globe as a persistent background, "Learn more" on each service.
+
+Built:
+
+- Problem statement: "Clockchain solves a fundamental problem: the lack of a universal, independently-verifiable way to establish the chronological order of events across disparate systems." It is now the page heading (h1), with Log Now under it.
+- The "verifiable time layer" section is removed. The top animation will open with "Every financial transaction ... anchored to an immutable ledger every second." and end with "Clockchain: The verifiable time layer for the digital world." Until the animation is built, both lines show in its space.
+- Advantages: the five new texts, in the order of the feedback.
+- The blockchain hover note moved to "blockchain" in the Public advantage, the first place the word now appears. Text still to come.
+- Services heading: "Three services. One blockchain."
+- Logging: a fourth bullet before Learn more, "A suite of applications to support AI agents".
+- "What time is it? Prove it." is now "Finally, a trustless, verifiable time source", with "Every second is cryptographically signed, permanent and independently-verifiable by anyone." The comparison tables under it stay.
+- Time Services on the FAQ (three lines) and in the Docs overview ("Verifiable Time" under Three core services).
+
+Homepage order now: message bar, top (problem statement, live clock, animation space), advantages, services, verifiable time source with the comparison tables, partners, newsroom, closing card.
+
+For later:
+
+- Message bar on a CMS: colour configurable (red for an emergency, palette colours for routine messages), text editable by a business user.
+- Voiceover: browsers do not play sound until the visitor acts, so the two lines must work as on-screen text; the voice is an extra. For the animation discussion.
+- More content may move in front of Learn more (Jeff: "shuffle some of the content").
+- Docs still says "Event Logging" where the homepage says "Logging". Not covered by the feedback.
+
 ## Open
 
-- Blockchain hover note text.
+- Blockchain hover note text (now on the Public advantage).
 - Agent Contract is listed under the suite in the outline and is not in the release. Kept on the Clockchain for AI page as "In development".
 - "Flight recorder" describes the whole suite in the release and Shadow alone on the Shadow page.
 - The release lists four testnet services; the MCP docs and the Clockchain for AI closing card say five.
