@@ -147,9 +147,19 @@ For later:
 - More content may move in front of Learn more (Jeff: "shuffle some of the content").
 - Docs still says "Event Logging" where the homepage says "Logging". Not covered by the feedback.
 
+## Wording changes from Jeff and Ken (Slack, built 12-18)
+
+Jeff: "It looks good and I agree with all your choices."
+
+- Top green line: "Live: anchoring time on-chain every second" ("Network" removed).
+- Advantages heading: "The accuracy of legacy time sources with the benefits of blockchain." The full stop is added to match the other headings; "the benefits of blockchain" is the green part.
+- Blockchain hover note: their text, word for word.
+- Label above "Finally, a trustless, verifiable time source": "What time is it really?"
+
+Next: the animations, as a separate round.
+
 ## Open
 
-- Blockchain hover note text (now on the Public advantage).
 - Agent Contract is listed under the suite in the outline and is not in the release. Kept on the Clockchain for AI page as "In development".
 - "Flight recorder" describes the whole suite in the release and Shadow alone on the Shadow page.
 - The release lists four testnet services; the MCP docs and the Clockchain for AI closing card say five.
