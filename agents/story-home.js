@@ -10,7 +10,7 @@ window.CC_HOME_STORY = {
     { id: 'log',      ch: -1, dur: 5.4, lines: [''] },   /* every system logs onto it, in order */
     { id: 'world',    ch: -1, dur: 5.2, lines: [''] },   /* the camera swings in behind the line, more systems join */
     { id: 'end',      ch: -1, dur: 4.2, lines: [''] },   /* the whole record, still running */
-    { id: 'logo',     ch: -1, dur: 5.2, lines: [''] }    /* the timelines close onto the line, and its marker opens into the Clockchain logo */
+    { id: 'logo',     ch: -1, dur: 6.3, lines: [''] }    /* the camera pushes on, the lines are left, the Clockchain logo comes up over them; then the lines run off, and it loops */
   ],
   captions: [
     { parts: [

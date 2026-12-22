@@ -162,7 +162,7 @@ Next: the animations, as a separate round.
 
 Alex's brief: at a glance, make it easy to understand what Clockchain does. Concept agreed with Alex: the problem, then the fix.
 
-What it shows, 37 seconds, looping:
+What it shows, 38 seconds, looping:
 
 1. Four systems (bank, law firm, AI agent, drone), each on its own timeline with its own clock and events. All timelines head the same way, left to right, but they are skewed, some cross, and they do not agree on the present. Each marker beats when its own clock turns over a second, so they beat out of step. The law firm's clock is badly out, and turns red. No green yet.
 2. The camera moves in on two of them. A payment and an agreement slide past each other. "Which came first?" Then they settle the way their own clocks have it, the agreement first: "Their clocks say: the agreement". That is the wrong answer; the two clocks are 12 seconds apart.
@@ -170,7 +170,10 @@ What it shows, 37 seconds, looping:
 4. Each system logs onto the line: green ring, timestamp, a check when the next block closes. 3 AI interaction and 4 Decision carry on the count, so 1 to 4 follow the first sentence in order; then a steady run of smaller ones.
 5. The camera swings in low behind the line: a road through time. Six of the faint timelines light up as systems that join. The name tags glide across; they no longer fade out for the swing.
 6. The whole record from above, still running, with the closing line. A pulse of light runs along the line and reaches the clock as "The verifiable time layer" appears.
-7. The ending, one calm move: every timeline closes up onto the green line, the name and clock draw down into the marker at the present, and that marker glides to the middle and opens into the Clockchain mark. The name fades in beside it. The green line runs on behind, faint, still closing a block every second, so the screen is never empty. No tagline: the closing sentence under the picture is the message. It holds for about two and a half seconds, then the loop starts again. The mark is drawn from the measures of the logo file; the name is the logo file itself. (An earlier ending on 12-22 had the dot sweep round the ring like a second hand, with "Time, verified." under the name. Alex found it tried too hard; both were taken out. "Time, verified." is easy to bring back.)
+7. The ending: nothing closes up and nothing fades away. The camera pushes on along the lines until the present, with its markers, name tags and clock, has left the picture ahead. What is left is the lines, all running the same way, the green one among them, still moving. The Clockchain logo fades in over them; the picture behind it is a touch quieter, and clear right around the logo, so it reads. No tagline: the closing sentence under the picture is the message. It holds for about two and a half seconds.
+8. The loop: the logo goes, and the lines run off after the present, the way time runs, gathering speed. The stage is clear for a moment, and the first timeline of the opening draws in. There is no fade to nothing at the end.
+
+Endings tried and dropped on 12-22: the dot sweeping round the ring like a second hand with "Time, verified." under the name (Alex: tried too hard); the timelines closing onto the green line, which turned faint and ran into the logo (Alex: looked like an error). "Time, verified." is easy to bring back.
 
 - It is one unbroken camera move, in depth from the first second to the last. When Clockchain arrives, no system fades out and comes back as something else: each keeps its card, its line and its place in the order (drone, bank, Clockchain, law firm, AI agent) all the way through. Two earlier versions were dropped on 12-22: flat lines (plain), and timelines scattered in every direction that then went flat (time only runs one way, and going from depth to flat broke the shot).
 - Red marks the one clock that is badly out. It is the only place the animation uses red.
