@@ -27,5 +27,5 @@ window.CC_HOME_STORY = {
       { at: 30.6, text: 'The verifiable time layer', em: true },
       { at: 31.3, text: 'for the digital world.' } ] }
   ],
-  stillAt: 24.6   /* the moment shown to visitors who have turned motion off: four events, in order, on one line */
+  stillAt: 24.45   /* the moment shown to visitors who have turned motion off: four events, in order, on one line */
 };
