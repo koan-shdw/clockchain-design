@@ -166,12 +166,12 @@ What it shows, about 35 seconds, looping:
 
 1. Four systems (bank, law firm, AI agent, drone), each on its own timeline with its own clock and events. All timelines head the same way, left to right, but they are skewed, some cross, and they do not agree on the present. The law firm's clock is badly out, and turns red. No green yet.
 2. The camera moves in on two of them. A payment and an agreement slide past each other. "Which came first?" Their own clocks cannot say.
-3. The Clockchain line shoots through. A wave runs out from it, the timelines ease into place beside it and the red clears. A block closes on the line every second.
+3. The Clockchain line shoots in between those two, and the camera waits. The same two timelines straighten and draw in beside it, their clocks wind to the right time and the red clears. The AI agent and the drone come in and fall into line the same way. Only then the camera rises, and the cards shrink into name tags. A block closes on the line every second.
 4. Each system logs onto the line: green ring, timestamp, a check when the next block closes. The order is plain: 1, 2, 3, 4. "Payment came first" answers the question.
 5. The camera swings in behind the line: a road through time, and more systems join.
 6. The whole record from above, still running, with the closing line.
 
-- It is one unbroken camera move, in depth from the first second to the last. Two earlier versions were dropped on 12-22: flat lines (plain), and timelines scattered in every direction that then went flat (time only runs one way, and going from depth to flat broke the shot).
+- It is one unbroken camera move, in depth from the first second to the last. When Clockchain arrives, no system fades out and comes back as something else: each keeps its card, its line and its place in the order (drone, bank, Clockchain, law firm, AI agent) all the way through. Two earlier versions were dropped on 12-22: flat lines (plain), and timelines scattered in every direction that then went flat (time only runs one way, and going from depth to flat broke the shot).
 - Red marks the one clock that is badly out. It is the only place the animation uses red.
 - Captions are the two lines from the 12-15 feedback, word for word. Each part lights up as the picture reaches it.
 - Words added on screen: the four system names, Payment, Agreement, AI interaction, Decision, "Which came first?", "12 s apart" (the gap between the two clocks) and "Payment came first".
