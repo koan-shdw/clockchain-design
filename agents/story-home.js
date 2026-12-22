@@ -5,12 +5,12 @@ window.CC_HOME_STORY = {
   chapters: [],
   steps: [
     { id: 'clocks',   ch: -1, dur: 7.4, lines: [''] },   /* four timelines, all heading the same way, skewed and crossing; one clock is badly out */
-    { id: 'question', ch: -1, dur: 4.8, lines: [''] },   /* a payment and an agreement: which came first? */
-    { id: 'line',     ch: -1, dur: 4.8, lines: [''] },   /* the Clockchain line arrives and the others fall in beside it; a block closes every second */
-    { id: 'log',      ch: -1, dur: 7.8, lines: [''] },   /* every system logs onto it: the order is plain, and the question has its answer */
+    { id: 'question', ch: -1, dur: 4.8, lines: [''] },   /* a payment and an agreement: which came first? Their own clocks get it wrong */
+    { id: 'line',     ch: -1, dur: 4.8, lines: [''] },   /* the Clockchain line arrives, the others fall in beside it, and the same two events land on it in their true order */
+    { id: 'log',      ch: -1, dur: 5.4, lines: [''] },   /* every system logs onto it, in order */
     { id: 'world',    ch: -1, dur: 5.2, lines: [''] },   /* the camera swings in behind the line, more systems join */
-    { id: 'end',      ch: -1, dur: 5.8, lines: [''] },   /* the whole record, still running */
-    { id: 'logo',     ch: -1, dur: 5.8, lines: [''] }    /* it all draws in and becomes the Clockchain logo: "Time, verified." */
+    { id: 'end',      ch: -1, dur: 4.2, lines: [''] },   /* the whole record, still running */
+    { id: 'logo',     ch: -1, dur: 5.2, lines: [''] }    /* the timelines close onto the line, and its marker opens into the Clockchain logo */
   ],
   captions: [
     { parts: [
@@ -24,9 +24,9 @@ window.CC_HOME_STORY = {
       { at: 13.6, text: 'cryptographically verifiable time standard,' },
       { at: 15.3, text: 'anchored to an immutable ledger every second.' } ] },
     { big: true, parts: [
-      { at: 30.1, text: 'Clockchain:' },
-      { at: 30.6, text: 'The verifiable time layer', em: true },
-      { at: 31.3, text: 'for the digital world.' } ] }
+      { at: 27.7, text: 'Clockchain:' },
+      { at: 28.2, text: 'The verifiable time layer', em: true },
+      { at: 28.9, text: 'for the digital world.' } ] }
   ],
-  stillAt: 24.45   /* the moment shown to visitors who have turned motion off: four events, in order, on one line */
+  stillAt: 15.3   /* the moment shown to visitors who have turned motion off: the clocks agree, and the two events are in order on the line */
 };
