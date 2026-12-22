@@ -158,35 +158,53 @@ Jeff: "It looks good and I agree with all your choices."
 
 Next: the animations, as a separate round.
 
-## Homepage timeline animation (built 12-22)
+## Homepage timeline animation (built 12-22, rebuilt 12-23)
 
 Alex's brief: at a glance, make it easy to understand what Clockchain does. Concept agreed with Alex: the problem, then the fix.
 
-What it shows, 38 seconds, looping:
+Rebuilt from scratch on 12-23 after Alex's review. The first build had grown piece by piece: the question was put with only two of the four systems on screen, and when Clockchain arrived the eye was pulled away from it. The rebuild keeps the look and the ending, and starts again from what the picture has to say: things happen on many systems, each with its own clock, so nobody can prove which came first. Clockchain is one clock that everyone shares and anyone can check, so the order is proven. The first build is commit a65fd0f.
 
-1. Four systems (bank, law firm, AI agent, drone), each on its own timeline with its own clock and events. All timelines head the same way, left to right, but they are skewed, some cross, and they do not agree on the present. Each marker beats when its own clock turns over a second, so they beat out of step. The law firm's clock is badly out, and turns red. No green yet.
-2. The camera moves in on two of them. A payment and an agreement slide past each other. "Which came first?" Then they settle the way their own clocks have it, the agreement first: "Their clocks say: the agreement". That is the wrong answer; the two clocks are 12 seconds apart.
-3. The Clockchain line shoots in between those two with a bright tip, and everything holds for a breath. Then one round pulse goes out from it. The same two timelines straighten and draw in beside it, their clocks wind to the right time (the "12 s apart" counts down), and the red is wiped off along the law firm's line; its card flashes green once it is right. The same two events fall into their true order and cross onto the green line, each stamp winding to its time on the line: 1 Payment, 2 Agreement. The question turns into its answer on the line: "Payment came first". Nothing fades out here. The AI agent, the drone, the faint timelines in the background and the dust fall into line the same way. From here on every marker beats together, once a second. Only then the camera rises, and the cards shrink into name tags. A block closes on the line every second, with a quick flash round its edges.
-4. Each system logs onto the line: green ring, timestamp, a check when the next block closes. 3 AI interaction and 4 Decision carry on the count, so 1 to 4 follow the first sentence in order; then a steady run of smaller ones.
-5. The camera swings in low behind the line: a road through time. Six of the faint timelines light up as systems that join. The name tags glide across; they no longer fade out for the swing.
-6. The whole record from above, still running, with the closing line. A pulse of light runs along the line and reaches the clock as "The verifiable time layer" appears.
-7. The ending: nothing closes up and nothing fades away. The camera pushes on along the lines until the present, with its markers, name tags and clock, has left the picture ahead. What is left is the lines, all running the same way, the green one among them, still moving. The Clockchain logo fades in over them. Nothing behind it is dimmed or blurred: the logo has the same soft shadow as the system cards, and the camera is set so the green line passes beside the name, not through it. No tagline: the closing sentence under the picture is the message. In dark mode the shadow hardly shows, as with the cards.
-8. The loop: while the logo is still up, the lines leave one at a time. Each runs off after the present, the way time runs, and takes its rings and arcs with it: the faint outer ones first, then the drone, the AI agent, the bank and the law firm, the green line last. The logo fades with the green line, and the first timeline of the opening draws in straight after. There is no fade to nothing at the end.
+What it shows, 37.6 seconds, looping:
 
-Endings tried and dropped on 12-22: the dot sweeping round the ring like a second hand with "Time, verified." under the name (Alex: tried too hard); the timelines closing onto the green line, which turned faint and ran into the logo (Alex: looked like an error); a soft clear patch and a dimmed picture behind the logo (Alex: the blur looked bad); all the lines wiped off at once after the logo had gone (Alex: clanky). "Time, verified." is easy to bring back.
+1. Four systems arrive, one on each of the four things Jeff's first sentence names: bank, law firm, AI agent, drone. Each runs its own way (the four lines drift apart) by its own clock. Each does its one thing as its words light up: payment, agreement, AI interaction, decision. You watch them happen, in that order. The law firm's clock is badly out and turns red on "clocks nobody can verify". The camera stands still for this whole part, so every event stays where it happened.
+2. "Which came first?" Then "Their clocks say: the agreement", and a number appears on each event: the order by their own clocks. 1 Agreement, 2 Decision, 3 Payment, 4 AI interaction. Scrambled.
+3. The Clockchain line comes through the middle of the four, from the left edge to the present, and says what it is right where it lands: "Clockchain: one clock everyone can verify". One pulse goes out from it. Every line straightens up and runs parallel to it, every clock winds to the right time, and the red is wiped off the law firm's line.
+4. The same four events cross onto the green line one after another, in the order they happened. Each number turns green and becomes the true one, in a row on the line: 1 Payment, 2 Agreement, 3 AI interaction, 4 Decision. Each takes its time from the line. When the next block closes they are sealed: the ring fills in and a check appears. Then the answer, on the line beside them: "Payment came first".
+5. Only now the camera lets go. It follows the green line forward to the present and rises; the cards shrink to name tags. The four systems log onto the line, a steady run.
+6. The camera swings in low behind the line: a road through time. Eight more systems join, each with a name tag: Healthcare, Energy, Supply chain, Telecom, Government, Media, Aerospace, Identity (the Industry Solutions list on the site). All twelve log, about twice as often as in the first build: green arcs hopping onto the line from both sides.
+7. The whole record from above, still running, with the closing line. A pulse of light runs along the line and reaches the clock as "The verifiable time layer" appears.
+8. The ending: the camera pushes on along the lines until the present has left the picture ahead. What is left is the lines, all running the same way, with the arcs over them. The Clockchain logo fades in over them, on the same soft shadow as the system cards. The green line runs through the middle of the picture, behind the logo (Alex, 12-23: keep it in the middle; the shadow keeps the two apart). No tagline: the closing sentence under the picture is the message.
+9. The loop: while the logo is still up, the lines leave one at a time. Each runs off after the present, the way time runs, and takes its rings and arcs with it: the faint outer ones first, then the four systems, the green line last. The logo fades with the green line, and the opening begins straight after. There is no fade to nothing at the end.
 
-- It is one unbroken camera move, in depth from the first second to the last. When Clockchain arrives, no system fades out and comes back as something else: each keeps its card, its line and its place in the order (drone, bank, Clockchain, law firm, AI agent) all the way through. Two earlier versions were dropped on 12-22: flat lines (plain), and timelines scattered in every direction that then went flat (time only runs one way, and going from depth to flat broke the shot).
+What the rebuild holds to:
+
+- One thing at a time: the line arrives, it says what it is, the pulse, everything straightens, the four land, they are sealed, the answer. Nothing else moves while the eye has something to read.
+- Words appear where the eye already is: the question in the middle of the four events, Clockchain's line of words on its own line where it lands, the answer beside the four on the line.
+- The question that is asked is answered, by the same four events.
+- The four events never drift. The camera holds on them until they have their answer, and only then takes off along the green line.
+- The order is read from large numbers, not from small timestamps. Dark numbers: by their own clocks. Green numbers: on the line.
+
+Notes:
+
 - Red marks the one clock that is badly out. It is the only place the animation uses red.
-- Captions are the two lines from the 12-15 feedback, word for word. Each part lights up as the picture reaches it.
-- Words added on screen: the four system names, Payment, Agreement, AI interaction, Decision, "Which came first?", "Their clocks say: the agreement" (new 12-22, for the team to see), "12 s apart" (the gap between the two clocks, counting down as they come right) and "Payment came first".
-- To check with Jeff: the payment and the agreement happen a few seconds before the Clockchain line arrives, and are then shown on the line with Clockchain times. It is meant as a picture of the true order, not a claim that Clockchain can stamp records after the fact.
-- No company names (see Animation spaces above: unrelated brands would read as customers).
+- Captions are Jeff's lines from the 12-15 feedback, word for word. Each part lights up as the picture reaches it.
+- Words on screen: the four system names; Payment, Agreement, AI interaction, Decision; "Which came first?"; "Their clocks say: the agreement"; "Clockchain: one clock everyone can verify" (new 12-23, Alex agreed the wording; for the team to see); "Payment came first"; and the eight industry names on the systems that join (new 12-23). Gone: "12 s apart".
+- To check with Jeff: the four events happen a few seconds before the Clockchain line arrives, and are then shown on the line with Clockchain times. It is meant as a picture of the true order, not a claim that Clockchain can stamp records after the fact.
+- No company names (see Animation spaces above: unrelated brands would read as customers). The eight added names are industries, not customers.
 - It runs on the time of the live clock above it. The events are examples.
 - Captions only, no sound.
-- Phone: same shot. From the logging on, time runs up the screen and the four systems are columns. For the logo the camera turns so the lines run across under it.
-- Motion off: one still picture (the two events in order on the line, with "Payment came first") and the three sentences. If the picture cannot load: the sentences alone.
+- Phone: same story. The cards sit over and under each system instead of beside it, the event names carry no time until they are on the line, the answer sits under the four instead of beside them, and only the two nearest of the added systems (Healthcare, Energy) have room for a name. From the logging on, time runs up the screen and the four systems are columns.
+- Narrow tablets: the answer sits under the four, as on a phone.
+- While the camera rises from the side view, the Clockchain clock steps aside for about two seconds and comes back beside the name (the present swings out to the right and there is no room for both). Near the right edge a system's card gets a little smaller rather than sliding over its own marker.
+- Motion off: one still picture (the four events in order on the line, sealed, with "Payment came first") and the three sentences. If the picture cannot load: the sentences alone.
 
-Files: `agents/story-home.js` (words and timing), `agents/scene-home.js` (picture), `agents/home.css`, and a plain mode in `agents/player.js` (no chapter buttons, ruler or step titles). The Clockchain for AI page does not use plain mode. Also fixed in the player, for both pages: the animation now carries on after a visitor switches tabs and comes back.
+Tried and dropped:
+
+- 12-23, from the first build: the close-up on two of the four for the question (the other two were off screen, and the answer was drawn while the camera was moving); the events sliding along their lines; "12 s apart"; the bigger labelled logs 3 and 4 after the answer (the four are now all part of the question).
+- 12-22, endings: the dot sweeping round the ring like a second hand with "Time, verified." under the name (Alex: tried too hard); the timelines closing onto the green line, which turned faint and ran into the logo (Alex: looked like an error); a soft clear patch and a dimmed picture behind the logo (Alex: the blur looked bad); all the lines wiped off at once after the logo had gone (Alex: clanky); the green line passing beside the name instead of through the middle (Alex, 12-23: it looks good in the middle). "Time, verified." is easy to bring back.
+- 12-22, earlier versions: flat lines (plain), and timelines scattered in every direction that then went flat (time only runs one way, and going from depth to flat broke the shot).
+
+Files: `agents/story-home.js` (words and timing), `agents/scene-home.js` (picture), `agents/home.css`, and a plain mode in `agents/player.js` (no chapter buttons, ruler or step titles). The Clockchain for AI page does not use plain mode. Checked on 12-23 on desktop, tablet and phone widths, light and dark, with motion off, across the loop, and after a pause and a tab switch.
 
 ## Open
 
