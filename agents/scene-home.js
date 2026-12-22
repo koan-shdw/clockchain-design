@@ -14,8 +14,9 @@
      world     the camera swings in low behind the line, a road through time; the faint timelines light up as more systems
      end       the whole record from above, still running. A light runs the length of the line as the last words appear
      logo      nothing closes up. The camera pushes on along the lines until the present has left the picture: what is left is the
-               lines, all running the same way, and the Clockchain logo comes up over them. For the loop the logo goes, and the
-               lines run off after the present, the way time runs: the stage is clear, and the opening begins
+               lines, all running the same way, and the Clockchain logo comes up over them, lifted by the same soft shadow as
+               the cards. For the loop the lines leave one at a time, each running off after the present, the way time runs.
+               The logo goes with the last of them: the stage is clear, and the opening begins
    Everything is a function of story time, so pauses, seeks and ?t= freezes always look right.
    Line, mark and colour code follows scene-a.js, so both animations share one look. */
 import * as THREE from 'three';
@@ -81,7 +82,7 @@ let R, scene, cam, root, layer, W = 1, H = 1, SM = false, C = null, PAL = {}, ST
 let HIT = 0, WAVE = 0, RIGHT = 0;       /* the line lands; its pulse goes out; the clock that was out is right */
 let hooks = [], lineMats = [], ACT = [], LABELS = [];
 const viewHU = { value: 400 }, fogU = { value: new THREE.Vector2(100, 200) };
-const F = { T: 0, z: 0, m: 0, end: 0, bad: 0, flat: 0, ok: 0, comet: 1e9, logo: 0, cut: 1e9, lab: 1 };  /* m: 0..1 the swing in behind the line; end: 0..1 the closing crane; bad: 0..1 red;
+const F = { T: 0, z: 0, m: 0, end: 0, bad: 0, flat: 0, ok: 0, comet: 1e9, logo: 0, lab: 1 };  /* m: 0..1 the swing in behind the line; end: 0..1 the closing crane; bad: 0..1 red;
                                                     flat: 0..1 the rows around the line lie down beside it as the camera rises */
 const sx = () => (SM ? 0.9 : 1);                 /* phone: the lanes draw in a little */
 /* on a narrower stage the seconds draw closer, so all four events stay in view */
@@ -215,11 +216,12 @@ function mkMark(o) {
     u.uHA.value = C.dark ? 0.22 : 0.13; u.uSoft.value = C.dark ? 1 : 0;
   });
   (o.parent || scene).add(mesh);
-  return { mesh, u, px: o.px };
+  const k = { mesh, u, px: o.px }; mesh.userData.mk = k;
+  return k;
 }
 const mw = new V3();
 function mark(k, a, s = 1) {
-  if (F.cut < 1e8 && a > 0 && k.mesh.getWorldPosition(mw).z > F.cut) a = 0;      /* the loop: gone with the line it sits on */
+  const c = k.cut; if (c && c.constant < 1e8 && a > 0 && k.mesh.getWorldPosition(mw).z > c.constant) a = 0;      /* the loop: gone with the line it sits on */
   k.mesh.visible = a > 0.004; k.u.uOp.value = a; k.u.uPx.value = k.px * s;
 }
 
@@ -296,10 +298,10 @@ const CSS = `
 .hm-q{padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--surface);font:400 16px/1 var(--f-body);letter-spacing:-.005em;}
 .hm-q.g{background:var(--accent);color:#fff;font-weight:500;}
 :root[data-variant="eclipse"] .hm-q.g{color:var(--bg);}
-.hm-end{position:absolute;inset:0;opacity:0;will-change:opacity,transform;background:color-mix(in srgb,var(--surface) 36%,transparent);}
+.hm-end{position:absolute;inset:0;opacity:0;will-change:opacity,transform;filter:drop-shadow(0 12px 13px color-mix(in oklab,var(--fg) 30%,transparent));}
+:root[data-variant="eclipse"] .hm-end{filter:drop-shadow(0 13px 14px #000);}
 .hm-end>*{position:absolute;top:0;left:0;}
 .hm-end svg{display:block;fill:var(--brand-green,#00cc00);}
-.hm-end i{background:radial-gradient(closest-side,var(--surface) 34%,transparent);}
 .hm-word{overflow:hidden;}
 .hm-word img{display:block;max-width:none;height:100%;width:auto;}
 .hm-ev.pre .hm-n b,.hm-ev.pre .hm-n svg{display:none;}
@@ -383,7 +385,7 @@ function buildSystems() {
   all.forEach((s, i) => {
     const g = new THREE.Group(); scene.add(g);
     const role = s.named ? 'ink' : 'fg3', lr = s.named ? 'lane' : 'line2';
-    const e = { ...s, i, g };
+    const e = { ...s, i, g, cut: new THREE.Plane(new V3(0, 0, -1), 1e9) };
     e.stem = mkLine([[0, 0, 0], [0, HEAD, 0]], lr, 1, { parent: g, ro: 5 });
     e.head = mkMark({ shape: 1, px: s.named ? 17 : 13, border: 2, b: role, core: 0.42, parent: g, ro: 12 });
     e.lane = mkLine([[0, 0, 0], [0, 0, PAST]], lr, s.named ? 1.35 : 1.1, { reveal: true, parent: g });
@@ -501,6 +503,7 @@ function buildQuestion() {
     const rip = mkMark({ px: 17, border: 1.6, fA: 0, ro: 3 });
     const l = mkLabel('<span class="hm-n"><b>' + o.n + '</b>' + o.noun + svg('check') + '</span><span class="hm-t"><span></span><i></i></span>', o.p === BAD ? 'hm-ev pre out' : 'hm-ev pre own');
     l.ck = l.el.querySelector('svg'); l.hs = l.el.querySelector('.hm-t span'); l.ms = l.el.querySelector('.hm-t i'); l.el.style.zIndex = 101;
+    own(arc, P[o.p].cut);
     return { ...o, m, span, caps, arc, dot, ring, rip, l, land: o.go + 0.5, buf: arc.geometry.attributes.instanceStart.data };
   });
   const mid = ((ev[0].T + ev[1].T) / 2) - 0.15, ask = q + 1.8, say = q + 3.3, flip = HIT + 0.75;
@@ -642,7 +645,7 @@ function buildLine() {
     txt(cs, hms(now)); txt(cm, ms3(now));
   });
 }
-const LINE = {};
+const LINE = { cut: new THREE.Plane(new V3(0, 0, -1), 1e9) };
 const END_HIT = () => ST.end.s + 0.85;                /* the closing pulse reaches the present as the last words appear */
 
 /* logging: the event happens on the system's lane, crosses to the line and lands as a green ring with its time */
@@ -655,7 +658,7 @@ function buildLogs() {
     const N = 32, lift = 0.35 + 0.24 * Math.abs(e.x), pts = [];
     for (let i = 0; i <= N; i++) { const s = i / N; pts.push([e.x * (1 - s), lift * 4 * s * (1 - s), 0]); }
     const arc = mkLine(pts, null, 1.8, { parent: g, ro: 6 });
-    const src = mkMark({ px: o.big ? 13 : 9, border: 2.2, b: e.named ? 'ink' : 'fg3', parent: g, ro: 9 }); src.mesh.position.x = e.x;
+    const src = mkMark({ px: o.big ? 13 : 9, border: 2.2, b: e.named ? 'ink' : 'fg3', parent: g, ro: 9 }); src.mesh.position.x = e.x; own(arc, e.cut); own(src.mesh, e.cut);
     const dot = mkMark({ px: 9, border: 5, f: 'accent', halo: 5, parent: g, ro: 14, minS: 0.7 });
     const ring = mkMark({ px: o.big ? 17 : 13.5, border: 2.6, halo: o.big ? 5 : 3.5, parent: g, ro: 13 });
     const rip = mkMark({ px: 17, border: 1.6, fA: 0, parent: g, ro: 3 });
@@ -693,15 +696,15 @@ function buildLogs() {
 }
 
 /* the ending: the Clockchain logo, over the lines. The mark is drawn from the measures of the logo file (286 units high); the name
-   is the logo file itself, cropped. Behind it the picture is a touch quieter, and clear right around it, so it reads */
+   is the logo file itself, cropped. Nothing behind it is dimmed or blurred: the same soft shadow as the cards lifts it off the lines */
 const MK = { R: 142.7, cy: 143.2, r: 111, ry: 112, d: 55.8, dy: 56.5, x: 402, w: 1211, h: 286 };
 const LOGO = {};
 function buildLogo() {
   const el = document.createElement('div'); el.className = 'hm-end'; layer.appendChild(el);
   const c = (cy, r, st) => '<circle cx="142.8" cy="' + cy + '" r="' + r + '"' + (st || '') + '/>';
-  el.innerHTML = '<i></i><svg viewBox="0 0 286 286" aria-hidden="true">' + c(MK.cy, MK.R) + c(MK.ry, MK.r, ' style="fill:var(--surface)"') + c(MK.dy, MK.d)
+  el.innerHTML = '<svg viewBox="0 0 286 286" aria-hidden="true">' + c(MK.cy, MK.R) + c(MK.ry, MK.r, ' style="fill:var(--surface)"') + c(MK.dy, MK.d)
     + '</svg><div class="hm-word"><img alt="" src="' + new URL('../assets/clockchain-logo-full.png', import.meta.url).href + '"></div>';
-  const q = (s) => el.querySelector(s); Object.assign(LOGO, { el, clear: q('i'), svg: q('svg'), word: q('.hm-word'), img: q('img') });
+  const q = (s) => el.querySelector(s); Object.assign(LOGO, { el, svg: q('svg'), word: q('.hm-word'), img: q('img') });
   if (LOGO.img.decode) LOGO.img.decode().catch(() => {});
   ACT.push(() => {
     /* always drawn, never switched on and off: it is ready when it is needed, so nothing stutters as it first shows */
@@ -710,21 +713,40 @@ function buildLogo() {
     el.style.opacity = on ? a.toFixed(3) : '0'; el.style.transform = 'translateY(' + rise + 'px)';
   });
 }
-/* the last second: the logo goes, then the lines run off after the present, the way time runs. Everything behind a line across
-   time is cut away, and that line races ahead until nothing is left. The stage is clear when the opening begins */
-const CUT = new THREE.Plane(new V3(0, 0, -1), 1e9);
+/* the loop. While the logo is still up the lines leave one at a time, each running off after the present, the way time runs:
+   the faint outer ones first, then the four systems, the Clockchain line last, and the logo goes with it. Each line has its own
+   cut across time: everything of it behind the cut is gone, rings and arcs too, and the cut races ahead until nothing is left */
+const RUNOFF = 0.7, EXIT = [];
+function own(root, plane) {
+  root.traverse((o) => {
+    if (o.userData.cut) return; o.userData.cut = plane;
+    if (o.userData.mk) o.userData.mk.cut = plane; else if (o.material) o.material.clippingPlanes = [plane];
+  });
+}
+function exits() {
+  const E = TOTAL - 0.04, by = (a, b) => Math.abs(b.x) - Math.abs(a.x) || a.x - b.x;
+  const sys = P.filter((e) => e.named).sort(by), faint = P.filter((e) => !e.named).sort(by), g = E - RUNOFF, n0 = g - 0.3 - 0.24 * (sys.length - 1);
+  EXIT.length = 0;
+  faint.forEach((e, j) => EXIT.push({ e, cut: e.cut, s: n0 - 0.2 - 0.05 * (faint.length - 1 - j) }));
+  sys.forEach((e, k) => EXIT.push({ e, cut: e.cut, s: n0 + 0.24 * k }));
+  EXIT.push({ cut: LINE.cut, s: g });
+  P.forEach((e) => own(e.g, e.cut));
+  scene.traverse((o) => { if (!o.userData.cut) own(o, LINE.cut); });
+}
 function ending() {
-  const L = ST.logo.s, T = F.T, x0 = TOTAL - 1.5, u = ramp(T, TOTAL - 0.85, TOTAL), z0 = F.z * sz();
-  F.logo = eio(ramp(T, L + 1.5, L + 2.4)) * (1 - eio(ramp(T, x0, x0 + 0.5)));
-  F.lab = 1 - ramp(T, x0, x0 + 0.4);
-  F.cut = u <= 0 ? 1e9 : -1e9;
-  if (u > 0 && u < 1) {      /* from the oldest moment in the picture to the newest, gathering speed */
-    let lo = 1e9, hi = -1e9;
-    for (let d = -8; d <= 60; d += 1.5) { pv.set(0, 0, z0 + d).project(cam); if (Math.abs(pv.x) < 1.15 && Math.abs(pv.y) < 1.15 && pv.z < 1) { lo = Math.min(lo, d); hi = Math.max(hi, d); } }
+  const L = ST.logo.s, T = F.T, E = TOTAL - 0.04, z0 = F.z * sz(), x0 = EXIT[0].s;
+  F.logo = eio(ramp(T, L + 1.5, L + 2.4)) * (1 - eio(ramp(T, E - 0.8, E)));
+  F.lab = 1 - ramp(T, x0 - 0.5, x0 - 0.1);
+  for (const x of EXIT) {
+    const u = ramp(T, x.s, x.s + RUNOFF);
+    if (u <= 0 || u >= 1) { x.cut.constant = u <= 0 ? 1e9 : -1e9; continue; }
+    /* from the oldest moment of this line in the picture to the newest, gathering speed */
+    if (x.e) x.e.g.getWorldPosition(mw); else mw.set(0, 0, 0);
+    const wx = mw.x, wy = mw.y; let lo = 1e9, hi = -1e9;
+    for (let d = -14; d <= 70; d += 1.5) { pv.set(wx, wy, z0 + d).project(cam); if (Math.abs(pv.x) < 1.15 && Math.abs(pv.y) < 1.15 && pv.z < 1) { lo = Math.min(lo, d); hi = Math.max(hi, d); } }
     if (lo > hi) { lo = 0; hi = 30; }
-    F.cut = z0 + lerp(hi + 2, lo - 2, Math.pow(u, 1.25));
+    x.cut.constant = z0 + lerp(hi + 2, lo - 2, Math.pow(u, 1.5));
   }
-  CUT.constant = F.cut;
 }
 
 /* =====================================================================================
@@ -740,8 +762,8 @@ function poses() {
       ask: { x: 0, y: 0, zo: 0.85, dist: need(5.2), el: 7, az: 76 }, ask2: { az: 72, zo: 0.75 }, hold: { az: 69, zo: 1.5, dist: need(7.2) }, hold2: { az: 66 },
       log: { x: 0, y: 0, zo: 1.75, dist: need(5.9), el: 56, az: 14 }, log2: { az: 10, el: 54 },
       world: { x: 0, y: 0.35, zo: -1.2, dist: wd, el: 25, az: 8, fn: 0.9, ff: 3 }, world2: { az: 9 },
-      end: { x: 0.6, y: 1.1, zo: 4.6, dist: ed, el: 44, az: 22, fn: 1.35, ff: 2.3 }, end2: { az: 23.5 },
-      out: { x: 0.2, y: 0.4, zo: 15, dist: ed * 0.5, el: 38, az: 25, fn: 1.2, ff: 3 }, out2: { zo: 15.7, dist: ed * 0.46, az: 26 },
+      end: { x: 0.6, y: 1.1, zo: 4.6, dist: ed, el: 44, az: 22, fn: 1.35, ff: 2.3 }, end2: { az: 28, el: 41 },
+      out: { x: 0, y: 2.3, zo: 15, dist: ed * 0.5, el: 30, az: 48, fn: 1.2, ff: 3 }, out2: { zo: 15.7, dist: ed * 0.46, az: 50 },
     };
   }
   const n = clamp((W - 560) / 560), r = clamp((W - 720) / 320), wd = Math.max(8.6, need(10)), ed = Math.max(20, need(25));      /* n, r: 0 small tablet, 1 desktop */
@@ -754,7 +776,7 @@ function poses() {
     world: { x: 0, y: 0.6, zo: -0.6, dist: wd * 1.12, el: 12.5, az: 13, fn: 1, ff: 3.4 }, world2: { az: 9, dist: wd, el: 11 },
     end: { x: 0, y: 0.9, zo: 7.2, dist: ed, el: 33, az: 56, fn: 1.5, ff: 2.6 }, end2: { az: 58 },
     /* on along the lines: the present leaves the picture ahead, and the lines fill it */
-    out: { y: 0.3, zo: 15.5, dist: ed * 0.46, el: 27, az: 52, fn: 1.3, ff: 3.2 }, out2: { zo: 16.3, dist: ed * 0.42, az: 51 },
+    out: { y: lerp(2.85, 2.1, n), zo: 17, dist: ed * 0.46, el: 27, az: 52, fn: 1.3, ff: 3.2 }, out2: { zo: 17.8, dist: ed * 0.42, az: 51 },
   };
 }
 let KEYS = null;
@@ -784,10 +806,8 @@ function camera() {
 /* where the names and the Clockchain clock sit */
 function layout() {
   const M = SM ? 46 : clamp(W * 0.07, 58, 84), q = M / MK.h, lw = (MK.x + MK.w) * q, bx = (W - lw) / 2, by = (H - M) / 2;
-  const cw = Math.min(W * 1.5, lw * (SM ? 1.75 : 2.1)), ch = Math.min(H * 1.2, M * (SM ? 5 : 6.5));
   LOGO.svg.style.cssText = 'left:' + bx + 'px;top:' + by + 'px;width:' + M + 'px;height:' + M + 'px;';
   LOGO.word.style.cssText = 'left:' + (bx + MK.x * q) + 'px;top:' + by + 'px;width:' + MK.w * q + 'px;height:' + M + 'px;'; LOGO.img.style.marginLeft = -MK.x * q + 'px';
-  LOGO.clear.style.cssText = 'left:' + (W - cw) / 2 + 'px;top:' + (H - ch) / 2 + 'px;width:' + cw + 'px;height:' + ch + 'px;';
   P.filter((e) => e.named).forEach((e) => { e.card.over = [0.5, 1, 0, !SM && W < 700 && Math.abs(e.x) > 2 ? -44 : -15, SM ? 1 : 0.94]; e.card.arc = SM ? 0 : e.i % 2 ? 42 : 18; });
   LINE.tag.arc = SM ? 0 : 84; LINE.clk.arc = SM ? 0 : 50; LINE.tag.el.style.zIndex = LINE.clk.el.style.zIndex = 99;
   if (SM) return;
@@ -806,14 +826,14 @@ export default {
     if (!document.getElementById('hm-style')) { const st = document.createElement('style'); st.id = 'hm-style'; st.textContent = CSS; document.head.appendChild(st); }
     R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     R.outputColorSpace = THREE.LinearSRGBColorSpace;
-    R.setPixelRatio(Math.min(2, ctx.dpr || 1)); R.setClearColor(0x000000, 0); R.clippingPlanes = [CUT];
+    R.setPixelRatio(Math.min(2, ctx.dpr || 1)); R.setClearColor(0x000000, 0); R.localClippingEnabled = true;
     root = document.createElement('div'); root.className = 'hm-root';
     layer = document.createElement('div'); layer.className = 'hm-layer';
     root.append(R.domElement, layer); ctx.host.appendChild(root);
     scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xffffff, 100, 200);
     cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 400);
     if (document.fonts && document.fonts.ready) { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]); }
-    buildDust(); buildSystems(); buildQuestion(); buildLine(); buildLogs(); buildLogo();
+    buildDust(); buildSystems(); buildQuestion(); buildLine(); buildLogs(); buildLogo(); exits();
     this.theme(C); this.resize(W, H);
   },
   frame(s) {
@@ -836,7 +856,7 @@ export default {
     camera(); ending();
     for (const f of ACT) f();
     placeLabels();
-    const ga = ramp(T, 0, 0.4).toFixed(3);      /* the loop needs no fade at the end: the lines have run off */
+    const ga = ramp(T, 0, 0.4).toFixed(3);      /* the loop needs no fade at the end: the lines have left, one by one */
     if (root._ga !== ga) { root._ga = ga; root.style.opacity = ga; }
     R.render(scene, cam);
   },
