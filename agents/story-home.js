@@ -9,7 +9,8 @@ window.CC_HOME_STORY = {
     { id: 'line',     ch: -1, dur: 4.8, lines: [''] },   /* the Clockchain line arrives and the others fall in beside it; a block closes every second */
     { id: 'log',      ch: -1, dur: 7.8, lines: [''] },   /* every system logs onto it: the order is plain, and the question has its answer */
     { id: 'world',    ch: -1, dur: 5.2, lines: [''] },   /* the camera swings in behind the line, more systems join */
-    { id: 'end',      ch: -1, dur: 5.8, lines: [''] }    /* the whole record, still running */
+    { id: 'end',      ch: -1, dur: 5.8, lines: [''] },   /* the whole record, still running */
+    { id: 'logo',     ch: -1, dur: 5.8, lines: [''] }    /* it all draws in and becomes the Clockchain logo: "Time, verified." */
   ],
   captions: [
     { parts: [

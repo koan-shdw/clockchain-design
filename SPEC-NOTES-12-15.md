@@ -162,7 +162,7 @@ Next: the animations, as a separate round.
 
 Alex's brief: at a glance, make it easy to understand what Clockchain does. Concept agreed with Alex: the problem, then the fix.
 
-What it shows, about 35 seconds, looping:
+What it shows, about 42 seconds, looping:
 
 1. Four systems (bank, law firm, AI agent, drone), each on its own timeline with its own clock and events. All timelines head the same way, left to right, but they are skewed, some cross, and they do not agree on the present. Each marker beats when its own clock turns over a second, so they beat out of step. The law firm's clock is badly out, and turns red. No green yet.
 2. The camera moves in on two of them. A payment and an agreement slide past each other. "Which came first?" Their own clocks cannot say.
@@ -170,6 +170,7 @@ What it shows, about 35 seconds, looping:
 4. Each system logs onto the line: green ring, timestamp, a check when the next block closes. The order is plain: 1, 2, 3, 4. "Payment came first" answers the question.
 5. The camera swings in low behind the line: a road through time. Six of the faint timelines light up as systems that join. The name tags glide across; they no longer fade out for the swing.
 6. The whole record from above, still running, with the closing line. A pulse of light runs along the line and reaches the clock as "The verifiable time layer" appears.
+7. The ending: every timeline draws in along the green line to the present, and the marker there becomes the ring of the Clockchain logo. All of it has gathered into one dot, which goes once round the ring like a second hand and stops at twelve o'clock, where it sits in the logo. The name slides out, with "Time, verified." under it (Alex's wording, 12-22). It holds for about two and a half seconds, then the loop starts again. The mark is drawn from the measures of the logo file; the name is the logo file itself.
 
 - It is one unbroken camera move, in depth from the first second to the last. When Clockchain arrives, no system fades out and comes back as something else: each keeps its card, its line and its place in the order (drone, bank, Clockchain, law firm, AI agent) all the way through. Two earlier versions were dropped on 12-22: flat lines (plain), and timelines scattered in every direction that then went flat (time only runs one way, and going from depth to flat broke the shot).
 - Red marks the one clock that is badly out. It is the only place the animation uses red.

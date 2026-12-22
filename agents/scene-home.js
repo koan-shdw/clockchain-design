@@ -10,6 +10,8 @@
                the next block
      world     the camera swings in low behind the line, a road through time; the faint timelines light up as more systems
      end       the whole record from above, still running. A light runs the length of the line as the last words appear
+     logo      every timeline draws in to the present, all of it gathers into one dot inside the green ring, the dot goes once
+               round it like a second hand and stops at twelve: that is the Clockchain mark. The name slides out, with the closing message
    Everything is a function of story time, so pauses, seeks and ?t= freezes always look right.
    Line, mark and colour code follows scene-a.js, so both animations share one look. */
 import * as THREE from 'three';
@@ -283,6 +285,12 @@ const CSS = `
 .hm-q{padding:10px 16px;border-radius:999px;background:var(--fg);color:var(--surface);font:400 16px/1 var(--f-body);letter-spacing:-.005em;}
 .hm-q.g{background:var(--accent);color:#fff;font-weight:500;}
 :root[data-variant="eclipse"] .hm-q.g{color:var(--bg);}
+.hm-end{position:absolute;inset:0;visibility:hidden;}
+.hm-end>*{position:absolute;top:0;left:0;transform-origin:0 0;}
+.hm-end svg{overflow:visible;display:block;}
+.hm-word{overflow:hidden;}
+.hm-word img{display:block;max-width:none;height:100%;width:auto;}
+.hm-say{white-space:nowrap;font-family:var(--f-display);font-weight:300;line-height:1.2;letter-spacing:-.025em;color:var(--fg);}
 .hm-gap{font-size:12px;line-height:1;color:var(--fg-2);padding:3px 5px;}
 .hm-md .hm-n{font-size:10.5px;gap:5px;}
 .hm-md .hm-t{font-size:12px;}
@@ -554,7 +562,7 @@ function buildLine() {
     tip.mesh.position.set(0, 0, zT(at)); mark(tip, ca * (sh > 0 ? 1 : 0), c2 ? 1.35 : 1);
     tail.forEach((l) => { l.position.set(0, 0, zT(at)); l.scale.z = Math.max(0.01, l.userData.n * sh); show(l, ca); });
     /* the pulse: one ring from the present, a breath after the line lands. It puts everything in order. A smaller one closes the story */
-    const w1 = ramp(T, WAVE, WAVE + 1.3), w2 = ramp(T, e1, e1 + 1.2), w = w1 > 0 && w1 < 1 ? w1 : w2 > 0 && w2 < 1 ? w2 : 0;
+    const w1 = ramp(T, WAVE, WAVE + 1.3), w2 = ramp(T, e1, e1 + 1.2), w3 = ramp(T, ST.logo.s - 0.5, ST.logo.s + 0.4), w = [w1, w2, w3].find((x) => x > 0 && x < 1) || 0;
     wave.mesh.position.set(0, 0, F.z); wave.u.uBW.value = lerp(4, 1.4, w);
     mark(wave, w > 0 ? Math.pow(1 - w, 1.5) * 0.9 : 0, lerp(1, (w1 < 1 ? 1.5 * W : 0.5 * W) / 20, eout(w)));
     const a = ramp(T, HIT - 0.06, HIT + 0.08);
@@ -569,7 +577,7 @@ function buildLine() {
       tag.side = mixed([0, 1, 17, -1, 1], [0.5, 1, 0, -74, 1]); clk.side = mixed([0, 0, 15, 1, 1], [0.5, 1, 0, -54, 1]);
       const out = 36 * Math.sin(Math.PI * f); tag.side[2] += out; clk.side[2] += out;
     }
-    tag.a = clk.a = ramp(T, HIT + 0.12, HIT + 0.45);
+    tag.a = clk.a = ramp(T, HIT + 0.12, HIT + 0.45) * (1 - ramp(T, ST.logo.s - 0.1, ST.logo.s + 0.2));
     /* once the view has depth the name stands over the present on a thin lead, taller for the closing view */
     const h = Math.round(lerp(SM ? 92 : 128, SM ? 58 : W < 1000 ? 84 : 92, F.end));
     lead.p.copy(tag.p); lead.a = tag.a * ramp(F.m, 0.75, 1);
@@ -594,7 +602,7 @@ function buildLogs() {
     ans.a = ramp(F.T, done, done + 0.35) * (1 - ramp(F.T, ST.world.s - 0.1, ST.world.s + 0.35));
   });
   let t = ST.world.s + 0.9;
-  for (let i = 0; t < TOTAL - 1.1; i++) { list.push({ T: t, p: ORDER[i % ORDER.length] }); t += GAPS[i % GAPS.length]; }
+  for (let i = 0; t < ST.logo.s - 1.1; i++) { list.push({ T: t, p: ORDER[i % ORDER.length] }); t += GAPS[i % GAPS.length]; }
   list.forEach((o) => {
     const e = P[o.p], g = new THREE.Group(); g.position.z = zT(o.T); scene.add(g);
     const N = 32, lift = 0.35 + 0.24 * Math.abs(e.x), pts = [];
@@ -637,6 +645,51 @@ function buildLogs() {
   });
 }
 
+/* the ending: the ring at the present becomes the ring of the logo. The mark is drawn from the measures of the logo file
+   (286 units high); the name is the logo file itself, cropped */
+const MK = { R: 142.7, cy: 143.2, r: 111, ry: 112, d: 55.8, dy: 56.5, x: 402, w: 1211, h: 286 };
+const LOGO = {};
+function buildLogo() {
+  const el = document.createElement('div'); el.className = 'hm-end'; layer.appendChild(el);
+  const c = (n, fill) => '<circle data-c="' + n + '" cx="142.8" cy="143.2" r="0" ' + fill + '/>';
+  el.innerHTML = '<svg viewBox="0 0 286 286" aria-hidden="true">' + c('p', 'fill="none" stroke="#00cc00" stroke-width="5"') + c('o', 'fill="#00cc00"') + c('i', 'style="fill:var(--surface)"') + c('d', 'fill="#00cc00"')
+    + '</svg><div class="hm-word"><img alt="" src="' + new URL('../assets/clockchain-logo-full.png', import.meta.url).href + '"></div><div class="hm-say">Time, verified.</div>';
+  const q = (s) => el.querySelector(s), at = (e, o) => { for (const k in o) e.setAttribute(k, o[k].toFixed(2)); };
+  Object.assign(LOGO, { el, svg: q('svg'), word: q('.hm-word'), img: q('img'), say: q('.hm-say') });
+  const [p, o, i, d] = ['p', 'o', 'i', 'd'].map((n) => q('[data-c=' + n + ']'));
+  ACT.push(() => {
+    const T = F.T, L = ST.logo.s, on = T >= L; if (LOGO.on !== on) { LOGO.on = on; el.style.visibility = on ? 'visible' : 'hidden'; }
+    if (!on) return;
+    const { M, M1, bx, by } = LOGO, r0 = LOGO.px / 2, g = eio(ramp(T, L + 0.45, L + 1.35)), click = L + 1.9, s = eio(ramp(T, click + 0.16, click + 0.74));
+    /* the second hand: out to the edge of the ring, once round, and a stop at twelve with a small kick */
+    const rise = eio(ramp(T, L + 1.0, L + 1.45)), k = ramp(T, click, click + 0.26);
+    const th = RAD(-330 * (1 - Math.pow(ramp(T, L + 1.08, click), 1.5)) + 6 * Math.sin(Math.PI * k) * (1 - k)), sn = Math.sin(th), cs = Math.cos(th);
+    const hit = T < click ? 0 : 1 - ramp(T, click, click + 0.35);
+    const size = lerp(lerp(2 * r0, M1, g), M, s) * (1 + 0.05 * hit * hit), x = lerp(LOGO.x, bx + M / 2, s), y = lerp(LOGO.y, by + M / 2, s);
+    LOGO.svg.style.transform = 'translate(' + (x - size / 2).toFixed(2) + 'px,' + (y - size / 2).toFixed(2) + 'px) scale(' + (size / M1).toFixed(4) + ')';
+    at(o, { r: MK.R }); at(i, { r: lerp(MK.R * (1 - Math.min(2.8, r0 * 0.55) / r0), MK.r, g), cx: 142.8 + (MK.cy - MK.ry) * rise * sn, cy: MK.cy - (MK.cy - MK.ry) * rise * cs });
+    at(d, { r: MK.d * eout(ramp(T, L + 0.5, L + 1.0)), cx: 142.8 + (MK.cy - MK.dy) * rise * sn, cy: MK.cy - (MK.cy - MK.dy) * rise * cs });
+    const w = ramp(T, click, click + 0.9); at(p, { r: MK.R * (1 + 0.9 * eout(w)), opacity: w > 0 && w < 1 ? 0.8 * Math.pow(1 - w, 1.5) : 0 });
+    /* the name comes out from behind the mark */
+    LOGO.word.style.clipPath = 'inset(0 0 0 ' + Math.max(0, x + size / 2 + M * 0.12 - LOGO.wx).toFixed(1) + 'px)';
+    LOGO.img.style.transform = 'translateX(' + (-LOGO.ww * (1 - eout(ramp(T, click + 0.24, click + 0.94)))).toFixed(1) + 'px)';
+    const m = eout(ramp(T, click + 0.62, click + 1.12)); LOGO.say.style.opacity = m.toFixed(3); LOGO.say.style.transform = 'translate(' + LOGO.sx + 'px,' + (LOGO.sy + 10 * (1 - m)).toFixed(1) + 'px)';
+  });
+}
+/* the whole world draws in to the present: first the lines close up, then they run in along the green one. The picture moves
+   with it, so the present is in the middle by the time it is a logo */
+function drawIn() {
+  const L = ST.logo.s, T = F.T, a = 1 - eio(ramp(T, L, L + 0.62)), b = Math.pow(1 - Math.pow(ramp(T, L + 0.08, L + 0.95), 1.3), 1.8);
+  const kx = Math.max(1e-4, a), kz = Math.max(1e-4, b), z = F.z * sz();
+  scene.scale.set(sx() * kx, kx, sz() * kz); scene.position.z = z * (1 - kz); scene.visible = T < L + 1;
+  if (cam.view && cam.view.enabled) cam.clearViewOffset();
+  if (T < L) return;
+  pv.set(0, 0, z); LOGO.px = 20 * clamp(12 / pv.distanceTo(cam.position), 0.7, 1.18); pv.project(cam);
+  const x = (pv.x + 1) * 0.5 * W, y = (1 - pv.y) * 0.5 * H, g = eio(ramp(T, L + 0.45, L + 1.35));
+  LOGO.x = lerp(x, W / 2, g); LOGO.y = lerp(y, H / 2, g);
+  if (g > 0) cam.setViewOffset(W, H, x - LOGO.x, y - LOGO.y, W, H);
+}
+
 /* =====================================================================================
    CAMERA: it rides the present, in one unbroken move from the side of the timelines to behind them. x, y, zo: what it looks at
    (zo: how far behind the present); az 90 is side-on, time running left to right; az 0 is straight behind, time running away
@@ -666,7 +719,7 @@ let KEYS = null;
 function cameraPath() {
   const q = ST.question.s, l = ST.line.s, w = ST.world.s, e = ST.end.s, P0 = poses(); let last = {};
   KEYS = [['open', 0], ['open2', q - 1], ['ask', q + 1.6], ['ask2', l - 0.1], ['hold', l + 2.3], ['log', l + 4.6], ['log2', w - 0.3], ['world', w + 2.5],
-    ['world2', e - 0.5], ['end', e + 2.4], ['end2', TOTAL]].map(([n, t]) => ({ t, p: (last = { ...last, ...P0[n] }) }));
+    ['world2', e - 0.5], ['end', e + 2.4], ['end2', ST.logo.s]].map(([n, t]) => ({ t, p: (last = { ...last, ...P0[n] }) }));
   /* a smooth curve through the poses that never overshoots: the speed at each one is shared by both sides, so nothing stops dead */
   KEYS.forEach((k, i) => {
     k.v = {};
@@ -688,6 +741,11 @@ function camera() {
 
 /* where the names and the Clockchain clock sit */
 function layout() {
+  const M = SM ? 46 : clamp(W * 0.07, 58, 84), M1 = M * 1.6, q = M / MK.h, fs = SM ? 24 : Math.round(M * 0.46), gap = M * (SM ? 0.42 : 0.36), full = (MK.x + MK.w) * q;
+  const bx = (W - full) / 2, by = (H - M - gap - fs * 1.2) / 2;
+  LOGO.say.style.fontSize = fs + 'px'; LOGO.svg.style.width = LOGO.svg.style.height = M1 + 'px';
+  LOGO.word.style.cssText = 'left:' + (bx + MK.x * q) + 'px;top:' + by + 'px;width:' + MK.w * q + 'px;height:' + M + 'px;'; LOGO.img.style.marginLeft = -MK.x * q + 'px';
+  Object.assign(LOGO, { M, M1, bx, by, wx: bx + MK.x * q, ww: MK.w * q, sx: Math.round(bx + MK.x * q), sy: by + M + gap });
   P.filter((e) => e.named).forEach((e) => { e.card.over = [0.5, 1, 0, !SM && W < 700 && Math.abs(e.x) > 2 ? -44 : -15, SM ? 1 : 0.94]; e.card.arc = SM ? 0 : e.i % 2 ? 42 : 18; });
   LINE.tag.arc = SM ? 0 : 84; LINE.clk.arc = SM ? 0 : 50; LINE.tag.el.style.zIndex = LINE.clk.el.style.zIndex = 99;
   if (SM) return;
@@ -712,7 +770,7 @@ export default {
     scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xffffff, 100, 200);
     cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 400);
     if (document.fonts && document.fonts.ready) { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]); }
-    buildDust(); buildSystems(); buildQuestion(); buildLine(); buildLogs();
+    buildDust(); buildSystems(); buildQuestion(); buildLine(); buildLogs(); buildLogo();
     this.theme(C); this.resize(W, H);
   },
   frame(s) {
@@ -732,7 +790,7 @@ export default {
     F.flat = soft(ramp(T, ST.line.s + 2.45, ST.line.s + 4.55));
     if (root._r !== F.bad) { root._r = F.bad; root.style.setProperty('--r', F.bad.toFixed(3)); }
     if (root._ok !== F.ok) { root._ok = F.ok; root.style.setProperty('--ok', F.ok.toFixed(3)); }
-    camera();
+    camera(); drawIn();
     for (const f of ACT) f();
     placeLabels();
     const ga = Math.min(ramp(T, 0, 0.4), 1 - ramp(T, TOTAL - 0.5, TOTAL)).toFixed(3);
@@ -742,7 +800,6 @@ export default {
   resize(w, h) {
     W = Math.max(1, w); H = Math.max(1, h); SM = W < 560;
     root.classList.toggle('hm-sm', SM); root.classList.toggle('hm-md', !SM && W < 860);
-    scene.scale.set(sx(), 1, sz());
     R.setSize(W, H, false); viewHU.value = H;
     cam.aspect = W / H; cam.updateProjectionMatrix();
     lineMats.forEach((m) => m.resolution.set(W, H));
