@@ -164,20 +164,21 @@ Alex's brief: at a glance, make it easy to understand what Clockchain does. Conc
 
 What it shows, about 35 seconds, looping:
 
-1. Disorder: four systems (bank, law firm, AI agent, drone) adrift in space, each on its own timeline at its own angle, with its own clock and its own stream of events. Nothing lines up. More timelines run far off behind them. No green yet.
+1. Four systems (bank, law firm, AI agent, drone), each on its own timeline with its own clock and events. All timelines head the same way, left to right, but they are skewed, some cross, and they do not agree on the present. The law firm's clock is badly out, and turns red. No green yet.
 2. The camera moves in on two of them. A payment and an agreement slide past each other. "Which came first?" Their own clocks cannot say.
-3. The Clockchain line shoots through. A wave runs out from it, and every timeline swings round and locks in parallel to it. Then the view settles flat. A block closes on the line every second.
+3. The Clockchain line shoots through. A wave runs out from it, the timelines ease into place beside it and the red clears. A block closes on the line every second.
 4. Each system logs onto the line: green ring, timestamp, a check when the next block closes. The order is plain: 1, 2, 3, 4. "Payment came first" answers the question.
-5. The camera tips over: the flat line becomes a road through time, and more systems join.
+5. The camera swings in behind the line: a road through time, and more systems join.
 6. The whole record from above, still running, with the closing line.
 
-- The opening was first flat lines. Alex found that part plain and liked the later tilt, so it now starts in depth and out of order, and Clockchain puts it in line (12-22).
+- It is one unbroken camera move, in depth from the first second to the last. Two earlier versions were dropped on 12-22: flat lines (plain), and timelines scattered in every direction that then went flat (time only runs one way, and going from depth to flat broke the shot).
+- Red marks the one clock that is badly out. It is the only place the animation uses red.
 - Captions are the two lines from the 12-15 feedback, word for word. Each part lights up as the picture reaches it.
 - Words added on screen: the four system names, Payment, Agreement, AI interaction, Decision, "Which came first?", "12 s apart" (the gap between the two clocks) and "Payment came first".
 - No company names (see Animation spaces above: unrelated brands would read as customers).
 - It runs on the time of the live clock above it. The events are examples.
 - Captions only, no sound.
-- Phone: time runs upward, the four systems are columns. All four events stay in view.
+- Phone: same shot. From the logging on, time runs up the screen and the four systems are columns. All four events stay in view.
 - Motion off: one still picture with the three sentences. If the picture cannot load: the sentences alone.
 
 Files: `agents/story-home.js` (words and timing), `agents/scene-home.js` (picture), `agents/home.css`, and a plain mode in `agents/player.js` (no chapter buttons, ruler or step titles). The Clockchain for AI page does not use plain mode. Also fixed in the player, for both pages: the animation now carries on after a visitor switches tabs and comes back.

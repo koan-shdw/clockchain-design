@@ -4,11 +4,11 @@
 window.CC_HOME_STORY = {
   chapters: [],
   steps: [
-    { id: 'clocks',   ch: -1, dur: 7.4, lines: [''] },   /* four systems, four clocks that do not agree */
+    { id: 'clocks',   ch: -1, dur: 7.4, lines: [''] },   /* four timelines, all heading the same way, skewed and crossing; one clock is badly out */
     { id: 'question', ch: -1, dur: 4.8, lines: [''] },   /* a payment and an agreement: which came first? */
-    { id: 'line',     ch: -1, dur: 4.8, lines: [''] },   /* the Clockchain line arrives, a block closes every second */
+    { id: 'line',     ch: -1, dur: 4.8, lines: [''] },   /* the Clockchain line arrives and the others fall in beside it; a block closes every second */
     { id: 'log',      ch: -1, dur: 7.8, lines: [''] },   /* every system logs onto it: the order is plain, and the question has its answer */
-    { id: 'world',    ch: -1, dur: 5.2, lines: [''] },   /* the flat line turns into depth, more systems join */
+    { id: 'world',    ch: -1, dur: 5.2, lines: [''] },   /* the camera swings in behind the line, more systems join */
     { id: 'end',      ch: -1, dur: 5.8, lines: [''] }    /* the whole record, still running */
   ],
   captions: [
