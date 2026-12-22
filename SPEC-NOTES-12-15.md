@@ -158,10 +158,33 @@ Jeff: "It looks good and I agree with all your choices."
 
 Next: the animations, as a separate round.
 
+## Homepage timeline animation (built 12-22)
+
+Alex's brief: at a glance, make it easy to understand what Clockchain does. Concept agreed with Alex: the problem, then the fix.
+
+What it shows, about 35 seconds, looping:
+
+1. Four systems (bank, law firm, AI agent, drone), each on its own clock. No two clocks agree.
+2. A payment and an agreement happen. "Which came first?" Their own clocks cannot say.
+3. The Clockchain line arrives. A block closes on it every second.
+4. Each system logs onto the line: green ring, timestamp, a check when the next block closes. The order is plain: 1, 2, 3, 4. "Payment came first" answers the question.
+5. The camera tips over: the flat line becomes a road through time, and more systems join.
+6. The whole record from above, still running, with the closing line.
+
+- Captions are the two lines from the 12-15 feedback, word for word. Each part lights up as the picture reaches it.
+- Words added on screen: the four system names, Payment, Agreement, AI interaction, Decision, "Which came first?", "12 s apart" (the gap between the two clocks) and "Payment came first".
+- No company names (see Animation spaces above: unrelated brands would read as customers).
+- It runs on the time of the live clock above it. The events are examples.
+- Captions only, no sound.
+- Phone: time runs upward, the four systems are columns. All four events stay in view.
+- Motion off: one still picture with the three sentences. If the picture cannot load: the sentences alone.
+
+Files: `agents/story-home.js` (words and timing), `agents/scene-home.js` (picture), `agents/home.css`, and a plain mode in `agents/player.js` (no chapter buttons, ruler or step titles). The Clockchain for AI page does not use plain mode. Also fixed in the player, for both pages: the animation now carries on after a visitor switches tabs and comes back.
+
 ## Open
 
 - Agent Contract is listed under the suite in the outline and is not in the release. Kept on the Clockchain for AI page as "In development".
 - "Flight recorder" describes the whole suite in the release and Shadow alone on the Shadow page.
 - The release lists four testnet services; the MCP docs and the Clockchain for AI closing card say five.
 - Press images for the release, one to three.
-- Animations wait for a discussion of how each will work and approval of the final site.
+- Animations still to make: one per service, and the Blackbox news feature.

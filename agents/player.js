@@ -10,7 +10,11 @@
      resize(w, h)
      theme(colors)    colors = { accent, fg, fg2, fg3, line, line2, bg, bgAlt, surface, surface2 } as '#rrggbb'
    The scene module (and Three.js with it) loads only when the section comes near the viewport.
-   Visitors who have turned motion off get the steps as a still list instead. */
+   Visitors who have turned motion off get the steps as a still list instead.
+
+   Plain mode (opts.plain, the homepage): no chapter marks, no ruler, no step titles. The caption is story.captions,
+   whole sentences whose parts light up at their own second. With motion off, or if the scene cannot load, the sentences
+   show as text; with motion off the scene also draws one still picture, at story.stillAt. */
 
 const STILL = matchMedia('(prefers-reduced-motion: reduce)');
 const Q = new URLSearchParams(location.search);
@@ -54,6 +58,7 @@ function readColors(scope) {
 export function mount(root, opts) {
   /* opts.story: another storyboard (the Shadow page); default the Agents one */
   const story = opts.story || window.CC_STORY;
+  const plain = !!opts.plain;
   /* a chapter's status dot: chapter.live when the story says, else the first is live and the second in development */
   const liveCls = (c, i) => ((c.live != null ? c.live : i === 0) ? 'is-live' : 'is-dev');
   const steps = story.steps, chapters = story.chapters;
@@ -139,6 +144,20 @@ export function mount(root, opts) {
   foot.append(cap);
   if (ui === 'cards') foot.append(nav);
 
+  /* plain mode: the sentences share one space, so the page never moves when they change */
+  const says = [];
+  if (plain) {
+    root.classList.add('is-plain');
+    foot.textContent = '';
+    foot.setAttribute('aria-hidden', 'true');
+    story.captions.forEach((c) => {
+      const p = el('p', 'ag-say' + (c.big ? ' is-big' : ''));
+      const parts = c.parts.map((x) => { const e = el(x.em ? 'em' : 'span', null, esc(x.text)); p.append(e, ' '); return { e, at: x.at }; });
+      foot.append(p);
+      says.push({ p, parts, from: c.parts[0].at });
+    });
+  }
+
   /* the full story as text: read by screen readers always, shown to everyone when motion is off */
   const still = el('div', 'ag-still');
   chapters.forEach((c, i) => {
@@ -150,7 +169,8 @@ export function mount(root, opts) {
     });
     g.appendChild(ol); still.appendChild(g);
   });
-  still.appendChild(el('p', 'ag-still-end', esc(steps[steps.length - 1].lines[0])));
+  if (plain) story.captions.forEach((c) => still.appendChild(el('p', c.big ? 'is-big' : null, esc(c.parts.map((x) => x.text).join(' ')))));
+  else still.appendChild(el('p', 'ag-still-end', esc(steps[steps.length - 1].lines[0])));
   if (ui === 'tabs') root.append(nav);
   root.append(stage, foot, still);
   const nowEl = scale.querySelector('.ag-now');
@@ -158,7 +178,7 @@ export function mount(root, opts) {
   /* ---------- clock ---------- */
   let t = Q.has('t') ? Math.min(total - 0.001, Math.max(0, +Q.get('t') || 0)) : 0;
   let userPaused = Q.has('t');            /* ?t= freezes on that moment (for review captures) */
-  let inView = false, speed = 1, scene = null, loading = null, raf = 0, last = 0;
+  let inView = false, onStage = false, speed = 1, scene = null, loading = null, raf = 0, last = 0;
   let colors = readColors(root);
   let shownKey = '';
 
@@ -171,7 +191,15 @@ export function mount(root, opts) {
     return { t: tt, total, step: i, stepId: s.id, stepT, line, lineT: Math.min(1, stepT * n - line), ch: s.ch };
   }
 
+  function paintPlain(tt) {
+    let on = 0; says.forEach((s, i) => { if (tt >= s.from) on = i; });
+    says.forEach((s, i) => {
+      s.p.classList.toggle('on', i === on);
+      s.parts.forEach((x) => x.e.classList.toggle('lit', i === on && tt >= x.at));
+    });
+  }
   function paintUI(st) {
+    if (plain) { paintPlain(st.t); return; }
     const s = steps[st.step];
     const key = st.step + ':' + st.line;
     if (key !== shownKey) {
@@ -222,26 +250,37 @@ export function mount(root, opts) {
   function load() {
     if (loading) return loading;
     root.classList.add('is-loading');
+    if (plain) setTimeout(() => { if (!scene) root.classList.add('is-failed'); }, 12000);
     loading = import(opts.scene).then(async (mod) => {
       const sc = mod.default; const { w, h } = size();
       await sc.init({ host, story, colors, w, h, dpr: Math.min(2, window.devicePixelRatio || 1) });
       scene = sc;
+      if (plain) { const z = size(); sc.resize(z.w, z.h); sc.theme(colors); root.classList.remove('is-failed'); }   /* the page may have changed while it loaded */
       root.classList.remove('is-loading'); root.classList.add('is-ready');
       sync();
     }).catch((err) => { console.error('AI & Agents scene failed to load', err); root.classList.add('is-failed'); });
     return loading;
   }
 
-  if (STILL.matches || Q.get('still') === '1') {
+  const noMotion = STILL.matches || Q.get('still') === '1';
+  if (noMotion) {
     root.classList.add('is-still');
-    return;
+    if (!plain) return;
+    t = story.stillAt; userPaused = true;
   }
   render(0); sync();
+  if (plain) {
+    /* no picture (a slow or blocked download, or the graphics context lost): the sentences stand in until it is back */
+    const lost = (on) => { root.classList.toggle('is-failed', on); if (!on) setTimeout(() => { const z = size(); if (scene) { scene.resize(z.w, z.h); render(0); } }, 50); };
+    host.addEventListener('webglcontextlost', () => lost(true), true);
+    host.addEventListener('webglcontextrestored', () => lost(false), true);
+    if (noMotion) [1500, 4000].forEach((ms) => setTimeout(() => render(0), ms));   /* the live clock answers a moment after the page */
+  }
 
   new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) load(); }, { rootMargin: '700px 0px' }).observe(root);
-  new IntersectionObserver((en) => { inView = en[0].isIntersecting; sync(); }, { threshold: 0.3 }).observe(stage);
+  new IntersectionObserver((en) => { onStage = en[en.length - 1].isIntersecting; inView = onStage && !document.hidden; sync(); }, { threshold: 0.3 }).observe(stage);
   new ResizeObserver(() => { if (scene) { const { w, h } = size(); scene.resize(w, h); render(0); } }).observe(host);
-  document.addEventListener('visibilitychange', () => { inView = !document.hidden && inView; sync(); });
+  document.addEventListener('visibilitychange', () => { inView = !document.hidden && onStage; sync(); });
   new MutationObserver(() => {
     colors = readColors(root);
     if (scene) { scene.theme(colors); render(0); }

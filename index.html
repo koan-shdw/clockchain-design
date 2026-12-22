@@ -30,7 +30,13 @@
     href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@100;200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=5" />
-  <link rel="stylesheet" href="site.css?v=29" />
+  <link rel="stylesheet" href="site.css?v=30" />
+  <link rel="stylesheet" href="agents/section.css?v=1" />
+  <link rel="stylesheet" href="agents/home.css?v=1" />
+  <script type="importmap">{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }</script>
   <script>window.CC_GA_ID = 'G-56GW11EBX3';</script>
   <script>(function () { try { var t = localStorage.getItem('cc-theme'); if (t === 'eclipse' || t === 'daylight') { document.documentElement.setAttribute('data-variant', t); } } catch (e) { } })();</script>
 </head>
@@ -82,26 +88,15 @@
         </div>
       </div>
 
-      <!-- Animation space: the Clockchain timeline (after the structure is approved).
-           It carries the "verifiable time layer" statement, which used to be its own section (12-15 feedback):
-           the animation opens with the description and ends on the headline. Until it is built, both lines show here. -->
-      <div class="hero-anim">
-        <div class="anim-slot anim-slot-wide">
-          <div class="anim-ruler" aria-hidden="true"><i style="--p:18%"></i><i style="--p:47%"></i><i
-              style="--p:76%"></i></div>
-          <span class="anim-slot-k">Animation</span>
-          <span class="anim-slot-t">The Clockchain timeline: different systems logging events onto one shared
-            timeline</span>
-          <dl class="anim-lines">
-            <dt>Opens with</dt>
-            <dd>Every financial transaction, legal agreement, AI interaction, and autonomous decision depends on time,
-              yet the internet runs on clocks nobody can verify. Clockchain is a decentralized, cryptographically
-              verifiable time standard, anchored to an immutable ledger every second.</dd>
-            <dt>Ends with</dt>
-            <dd>Clockchain: The verifiable time layer for the digital world.</dd>
-          </dl>
-          <span class="anim-slot-n">Animation coming after approval</span>
-        </div>
+      <!-- The Clockchain timeline animation (agents/): clocks that disagree, then one line that settles the order.
+           It opens and closes on the two lines of the former "verifiable time layer" section (12-15 feedback). -->
+      <div class="hero-anim" data-home-anim role="group" aria-label="How Clockchain works">
+        <noscript>
+          <p>Every financial transaction, legal agreement, AI interaction, and autonomous decision depends on time, yet
+            the internet runs on clocks nobody can verify. Clockchain is a decentralized, cryptographically verifiable
+            time standard, anchored to an immutable ledger every second.</p>
+          <p>Clockchain: The verifiable time layer for the digital world.</p>
+        </noscript>
       </div>
     </section>
 
@@ -683,6 +678,11 @@
   <script src="app.js?v=4"></script>
   <script src="contact.js?v=1"></script>
   <script src="widget.js?v=5"></script>
+  <script src="agents/story-home.js?v=1"></script>
+  <script type="module">
+    import { mount } from './agents/player.js?v=2';
+    mount(document.querySelector('[data-home-anim]'), { scene: './scene-home.js?v=1', story: window.CC_HOME_STORY, plain: true });
+  </script>
   <script src="hero-earth.js?v=8"></script>
   <script src="consent.js?v=1"></script>
 </body>
