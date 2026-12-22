@@ -1,12 +1,14 @@
 /* HOMEPAGE TIMELINE (scene for agents/player.js, story in agents/story-home.js).
-   Seen flat first, because left to right is the easiest way to read time (on a phone: bottom to top).
-     clocks    four systems, each running on its own clock; no two agree
-     question  a payment and an agreement happen; their own clocks cannot say which came first
-     line      the Clockchain line arrives, on the real time of the live clock above; a block closes every second
-     log       every system logs its events onto the line: green ring, timestamp, sealed by the next block
+   Disorder, then order.
+     clocks    four systems adrift in space, each on its own timeline and its own clock; nothing lines up
+     question  the camera moves in on two of them: a payment and an agreement; which came first?
+     line      the Clockchain line shoots through on the real time of the live clock above, a wave runs out from it, and
+               every timeline swings round and locks in parallel to it. Then the view settles flat
+     log       flat, because left to right is the easiest way to read time (on a phone: bottom to top): every system logs
+               its events onto the line: green ring, timestamp, sealed by the next block
      world     the camera tips over and the flat line becomes a road through time; more systems join
      end       the whole record from above, still running
-   All lanes lie on one ground plane, so flat and deep are the same drawing seen from two places.
+   Once locked, all lanes lie on one ground plane, so flat and deep are the same drawing seen from two places.
    Everything is a function of story time, so pauses, seeks and ?t= freezes always look right.
    Line, mark and colour code follows scene-a.js, so both animations share one look. */
 import * as THREE from 'three';
@@ -38,10 +40,10 @@ const X = 0.25;                         /* half width of the ledger */
 
 /* the four systems of Jeff's opening line. off: how far each one's own clock is out, in seconds */
 const SYS = [
-  { x: -2.3,  at: 0.3, off: 4.38,   name: 'Bank',     icon: 'bank' },
-  { x: -1.15, at: 1.3, off: -7.71,  name: 'Law firm', icon: 'deal' },
-  { x: 1.15,  at: 2.2, off: 11.83,  name: 'AI agent', icon: 'chip' },
-  { x: 2.3,   at: 3.1, off: -2.56,  name: 'Drone',    icon: 'drone' },
+  { x: -2.3,  at: 0.05, off: 4.38,   name: 'Bank',     icon: 'bank' },
+  { x: -1.15, at: 0.5, off: -7.71,  name: 'Law firm', icon: 'deal' },
+  { x: 1.15,  at: 0.95, off: 11.83,  name: 'AI agent', icon: 'chip' },
+  { x: 2.3,   at: 1.45, off: -2.56,  name: 'Drone',    icon: 'drone' },
 ];
 /* what they log, in order */
 const LOGS = [
@@ -110,6 +112,7 @@ function derive(c) {
     tickMajor: mix(c.line2, c.fg3, c.dark ? 0.4 : 0.48),
     lane: mix(c.fg3, c.surface, c.dark ? 0.32 : 0.28),
     laneFut: mix(c.line, c.line2, 0.6),
+    dust: mix(c.fg3, c.surface, c.dark ? 0.35 : 0.3),
     ledger: mix(c.line2, c.accent, c.dark ? 0.34 : 0.4),
     accentRec: mix(c.accent, c.surface, c.dark ? 0.5 : 0.48),
   };
@@ -198,7 +201,7 @@ function mkMark(o) {
   const mesh = new THREE.Mesh(QUAD, new THREE.ShaderMaterial({ uniforms: u, vertexShader: MVS, fragmentShader: MFS, transparent: true, depthTest: false, depthWrite: false }));
   mesh.frustumCulled = false; mesh.renderOrder = o.ro ?? 10;
   hooks.push(() => {
-    u.uB.value.copy(PAL[o.b || 'accent']); u.uF.value.copy(PAL[o.f || 'surface']); u.uH.value.copy(PAL.accent);
+    u.uB.value.copy(PAL[o.b || 'accent']); u.uF.value.copy(PAL[o.f || 'surface']); u.uH.value.copy(PAL[halo ? 'accent' : o.b || 'accent']);
     u.uHA.value = C.dark ? 0.22 : 0.13; u.uSoft.value = C.dark ? 1 : 0;
   });
   (o.parent || scene).add(mesh);
@@ -247,6 +250,14 @@ const CSS = `
 .hm-clock{font-size:19px;line-height:1;letter-spacing:-.01em;color:var(--fg);padding:4px 5px;border-radius:6px;background:var(--hm-plate);}
 .hm-clock i{font-style:normal;color:var(--hm-ink);}
 .hm-lead{width:1px;background:color-mix(in oklab,var(--accent) 60%,var(--line-2));}
+.hm-card{display:flex;align-items:center;gap:13px;padding:9px 18px 9px 9px;border:1px solid var(--line-2);border-radius:16px;background:var(--surface);
+  box-shadow:0 1px 2px color-mix(in oklab,var(--fg) 5%,transparent),0 22px 44px -22px color-mix(in oklab,var(--fg) 42%,transparent);}
+:root[data-variant="eclipse"] .hm-card{background:var(--surface-2);box-shadow:0 24px 48px -20px #000;}
+.hm-ic{display:grid;place-items:center;width:50px;height:50px;border-radius:10px;background:var(--fg);color:var(--surface);}
+.hm-l .hm-ic svg{width:28px;height:28px;stroke-width:1.15;}
+.hm-cb{display:grid;gap:6px;}
+.hm-cn{font-size:11.5px;font-weight:500;line-height:1;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-2);}
+.hm-ct{font-size:27px;line-height:1;letter-spacing:-.03em;color:var(--fg);}
 .hm-ev{padding:4px 6px;border-radius:6px;background:var(--hm-plate);display:grid;gap:4px;}
 .hm-n{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;line-height:1;letter-spacing:.04em;text-transform:uppercase;color:var(--fg);}
 .hm-n b{font-weight:500;color:var(--hm-ink);}
@@ -262,6 +273,16 @@ const CSS = `
 .hm-md .hm-t{font-size:12px;}
 .hm-md .hm-clock{font-size:17px;}
 .hm-md .hm-tag{font-size:11px;padding:6px 9px 6px 8px;}
+.hm-md .hm-card{gap:10px;padding:7px 14px 7px 7px;}
+.hm-md .hm-ic{width:42px;height:42px;}
+.hm-md .hm-ct{font-size:22px;}
+.hm-sm .hm-card{gap:8px;padding:6px 10px 6px 6px;border-radius:12px;}
+.hm-sm .hm-ic{width:34px;height:34px;border-radius:7px;}
+.hm-l.hm-card .hm-ic svg{flex:none;}
+.hm-sm .hm-ic svg{width:20px;height:20px;}
+.hm-sm .hm-cn{font-size:9px;}
+.hm-sm .hm-cb{gap:4px;}
+.hm-sm .hm-ct{font-size:17px;}
 .hm-sm .hm-gap{font-size:11px;}
 .hm-sm .hm-tag{font-size:9px;letter-spacing:.03em;padding:5px 5px;border-radius:6px;gap:4px;}
 .hm-sm .hm-tag svg{display:none;}
@@ -278,6 +299,56 @@ const CSS = `
    BUILD
    ===================================================================================== */
 const P = [];          /* every system: the four named ones, then the ones that join */
+const PAST = 46;       /* how far back a timeline is drawn */
+
+/* disorder: where each system drifts before Clockchain. p: its place around the present; turn: which way its timeline
+   runs (yaw, pitch, roll in degrees). ask: the two poses of the question, side by side and nearly level */
+const DRIFT = {
+  wide: [
+    { p: [-4.5, 1.05, -0.6], turn: [-52, 13, 20] },
+    { p: [-1.75, -0.55, 1.5], turn: [-118, -9, 50] },
+    { p: [1.5, 1.95, -2.6], turn: [38, -16, -30] },
+    { p: [4.3, -0.75, 0.4], turn: [98, 12, 10] } ],
+  phone: [
+    { p: [-1.05, 1.95, -0.8], turn: [-52, 13, 20] },
+    { p: [0.95, 1.4, 0.4], turn: [-118, -9, 50] },
+    { p: [-0.95, 0.05, -0.6], turn: [38, -16, -30] },
+    { p: [1.0, -2.1, 0.6], turn: [98, 12, 10] } ],
+};
+const ASK = {
+  wide: [{ p: [2.0, 1.0, -0.2], turn: [-80, 3, 40] }, { p: [2.35, -1.05, 0.3], turn: [-101, -3, 55] }],
+  phone: [{ p: [1.15, 1.2, -0.2], turn: [-80, 3, 40] }, { p: [1.15, -1.2, 0.3], turn: [-100, -3, 55] }],
+};
+/* the systems that join later are already out there, far off and faint */
+const FAR = [
+  { p: [-7.6, 2.9, -8], turn: [70, 24, 0] }, { p: [-2.6, -3.3, -7], turn: [-64, -8, 0] }, { p: [0.2, 3.9, -12], turn: [-100, 20, 0] },
+  { p: [2.9, -2.7, -9], turn: [118, -14, 0] }, { p: [7.8, 2.7, -10], turn: [-40, -20, 0] }, { p: [8.6, -2.4, -6], turn: [62, 15, 0] } ];
+const eul = new THREE.Euler(0, 0, 0, 'YXZ'), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(), ONE = new THREE.Quaternion();
+const quat = (q, y, x, z) => q.setFromEuler(eul.set(RAD(x), RAD(y), RAD(z)));
+const lockT = (i) => ST.line.s + 0.62 + [0.22, 0.05, 0.12, 0.3, 0.36, 0.32, 0.4, 0.34, 0.42, 0.38][i];              /* the wave reaches the near ones first */
+const locked = (i) => ramp(F.T, lockT(i), lockT(i) + 1.15);
+/* place and turn system i for this moment: adrift, then (two of them) side by side for the question, then in line */
+function placeSystem(e) {
+  const { i, g } = e, T = F.T, k = locked(i);
+  if (k >= 1) { g.scale.z = 1; g.position.set(e.x, 0, F.z); g.quaternion.copy(ONE); return; }
+  const D = i > 3 ? FAR[i - 4] : (SM ? DRIFT.phone : DRIFT.wide)[i], A = (SM ? ASK.phone : ASK.wide)[i], fit = SM ? (i > 3 ? 0.42 : 1) : clamp(W / H / 2.55, 0.62, 1);
+  const a = A ? eio(ramp(T, ST.question.s - 0.35, ST.question.s + 1.2)) : 0, c = 1 - 0.75 * a;
+  const x = D.p[0] * fit + 0.12 * c * Math.sin(T * 0.6 + i * 1.9), y = D.p[1] + 0.13 * c * Math.sin(T * 0.85 + i * 2.3);
+  const z = D.p[2] - 7 * (1 - (e.named ? eout(ramp(T, e.at - 0.1, e.at + 1)) : 1));             /* each comes in from the distance */
+  quat(qA, D.turn[0] + 5 * Math.sin(T * 0.42 + i), D.turn[1] + 3 * Math.sin(T * 0.55 + i * 2), D.turn[2] + T * 4);
+  g.position.set(x, y, z);
+  if (a > 0) { g.position.lerp(pv.set(A.p[0] * fit, A.p[1] + 0.05 * Math.sin(T * 0.8 + i * 3), A.p[2]), a); qA.slerp(quat(qB, ...A.turn), a); }
+  else if (i === 2 || i === 3) { const o = eio(ramp(T, ST.question.s - 0.35, ST.question.s + 1.2)); g.position.x += o * (i === 2 ? 0.4 : 2.8) * fit; g.position.y += o * (i === 2 ? 0.9 : -0.6); g.position.z -= o * 3.5; }
+  /* into line: the turn runs a touch past and settles, so it lands with a click. (A phone is narrow: the two lines of the
+     question are drawn shorter there, so both events stay in view) */
+  const m = eio(k); g.scale.z = lerp(lerp(1, SM ? 0.56 : W < 760 ? 0.72 : 1, a), 1, m);
+  const q = 1 - Math.pow(1 - k, 3) * Math.cos(k * 5.2);
+  g.position.lerp(pv.set(e.x, 0, 0), m); g.position.z += F.z;
+  g.quaternion.copy(qA).slerp(ONE, clamp(q, 0, 1.06));
+}
+/* a point on a system's own timeline, t seconds of the story, in scene space */
+const onLane = (e, t, out) => out.set(0, 0, (F.T - t) * e.g.scale.z).applyQuaternion(e.g.quaternion).add(e.g.position);
+
 function buildSystems() {
   const all = SYS.map((s) => ({ ...s, named: true })).concat(MORE.map((x, i) => ({ x, at: ST.world.s + 0.5 + i * 0.16 })));
   all.forEach((s, i) => {
@@ -286,85 +357,103 @@ function buildSystems() {
     const e = { ...s, i, g };
     e.stem = mkLine([[0, 0, 0], [0, HEAD, 0]], lr, 1, { parent: g, ro: 5 });
     e.head = mkMark({ shape: 1, px: s.named ? 17 : 13, border: 2, b: role, core: 0.42, parent: g, ro: 12 });
-    e.lane = mkLine([[s.x, 0, zT(TA0)], [s.x, 0, zT(TA1)]], lr, s.named ? 1.35 : 1.1, { reveal: true });
+    e.lane = mkLine([[0, 0, 0], [0, 0, PAST]], lr, s.named ? 1.35 : 1.1, { reveal: true, parent: g });
     e.fut = mkLine([[0, 0, 0], [0, 0, -14]], 'laneFut', 1, { parent: g });
     P.push(e);
     if (s.named) {
-      /* its own clock: ticks out of step with everyone else's */
-      const arr = [], f = ((s.off % 1) + 1) % 1;
-      for (let k = Math.ceil(TA0); k < 16; k++) arr.push(s.x - 0.09, 0, zT(k - f), s.x + 0.09, 0, zT(k - f));
-      e.ticks = mkSegs(arr, 'tickMajor', 1.1);
+      /* its own clock: ticks out of step with everyone else's, crossed so they show from any side. And its own traffic */
+      const f = ((s.off % 1) + 1) % 1, tk = [], ev = []; let t = -30 + i * 0.37, n = i * 7;
+      for (let k = -30; k < 15; k++) { const z = zT(k - f); tk.push(-0.09, 0, z, 0.09, 0, z, 0, -0.09, z, 0, 0.09, z); }
+      e.evT = [];
+      while (t < 14) { ev.push(0, 0, zT(t), 0, 0, zT(t + 0.002)); e.evT.push(t); t += [0.34, 0.9, 0.22, 0.61, 1.25, 0.28, 0.47, 0.75][n++ % 8]; }
+      e.own = new THREE.Group(); g.add(e.own);
+      e.ticks = mkSegs(tk, 'tickMajor', 1.1, { parent: e.own }); e.dots = mkSegs(ev, 'ink', 6.5, { parent: e.own, ro: 4 });
       e.tag = mkLabel(svg(s.icon) + s.name, 'hm-tag');
-      e.clock = mkLabel('', 'hm-clock');
+      e.card = mkLabel('<span class="hm-ic">' + svg(s.icon) + '</span><span class="hm-cb"><span class="hm-cn">' + s.name + '</span><span class="hm-ct"></span></span>', 'hm-card');
+      e.ct = e.card.el.querySelector('.hm-ct'); e.card.k = 0; e.card.keepIn = true;
       e.f = f;
     }
     ACT.push(() => {
-      const T = F.T, a = ramp(T, s.at, s.at + 0.4), quiet = named(i);
-      g.position.set(s.x, 0, F.z);
-      e.head.mesh.position.y = HEAD * F.m; e.stem.scale.y = Math.max(1e-3, F.m);
+      const T = F.T, far = !s.named && T < ST.log.s, quiet = named(i), k = locked(i), up = HEAD * F.m * eio(k);
+      const a = far ? 0.55 * ramp(T, 0, 0.9) * (1 - 0.6 * win(T, ST.question.s, ST.line.s + 1, 0.7, 0.5)) * (1 - ramp(T, ST.line.s + 1.7, SETTLE() - 0.1)) : ramp(T, s.at, s.at + 0.4);
+      placeSystem(e);
+      e.head.mesh.position.y = up; e.stem.scale.y = Math.max(1e-3, up / HEAD);
       const vis = a * quiet * (s.named ? 1 : 0.9);
-      mark(e.head, vis, 0.4 + 0.6 * backOut(ramp(T, s.at, s.at + 0.45)));
-      show(e.stem, vis * F.m);
-      /* the lane sweeps in from the past up to now */
-      const L = T - TA0;
-      reveal(e.lane, s.named ? L * eout(ramp(T, s.at - 0.15, s.at + 0.6)) : L);
-      show(e.lane, (s.named ? ramp(T, s.at - 0.15, s.at) : a) * lerp(quiet, 1, 0.35));
+      mark(e.head, vis, far ? 0.8 : 0.4 + 0.6 * backOut(ramp(T, s.at, s.at + 0.45)));
+      show(e.stem, vis * F.m * k);
+      reveal(e.lane, s.named ? PAST * ramp(T, s.at - 0.1, s.at + 1.3) : PAST);
+      show(e.lane, (s.named ? ramp(T, s.at - 0.15, s.at + 0.1) : a) * lerp(quiet, 1, 0.35));
       show(e.fut, vis * F.m * 0.9);
       if (!s.named) return;
-      const tk = Math.min(ramp(T, s.at + 0.2, s.at + 0.7), 1 - ramp(T, ST.line.s - 0.1, ST.line.s + 0.5)) * quiet;
-      e.ticks.geometry.instanceCount = clamp(Math.floor(T + e.f) - Math.ceil(TA0) + 1, 0, 16 - Math.ceil(TA0)); show(e.ticks, tk);
-      /* as the line says "clocks nobody can verify", the four times stand out */
-      const spot = win(T, 4.8, ST.question.s + 0.2, 0.5, 0.4);
-      e.tag.p.set(s.x, HEAD * F.m, F.z); e.clock.p.copy(e.tag.p);
-      e.tag.a = ramp(T, s.at + 0.15, s.at + 0.5) * quiet * (1 - 0.3 * spot) * tip() * (1 - F.end);
-      e.clock.flat[4] = 1 + (SM ? 0 : W < 900 ? 0.14 : 0.34) * eio(spot);
-      e.clock.a = ramp(T, s.at + 0.3, s.at + 0.65) * quiet * (1 - ramp(T, ST.line.s - 0.1, ST.line.s + 0.4));
-      txt(e.clock.el, hms(CLOCK0 + T + s.off));
+      const own = ramp(T, s.at + 0.2, s.at + 0.9) * (1 - ramp(k, 0.1, 0.8)) * quiet;
+      e.own.position.z = T;
+      e.ticks.geometry.instanceCount = 2 * clamp(Math.floor(T + e.f) + 31, 0, 45); show(e.ticks, own);
+      let n = 0; while (n < e.evT.length && e.evT[n] <= T) n++;
+      e.dots.geometry.instanceCount = n; show(e.dots, own * 0.8);
+      /* the card: name and clock. It gives way to the small tag as the system falls into line */
+      const spot = eio(win(T, 4.8, ST.question.s + 0.1, 0.5, 0.4)), side = i < 2 ? eio(ramp(T, ST.question.s, ST.question.s + 1.2)) : 0;
+      onLane(e, T, e.card.p);
+      pv.copy(e.card.p); pv.x *= sx(); pv.z *= sz(); const d = pv.distanceTo(cam.position);
+      const size = clamp(Math.pow((SM ? 14 : 11) / d, 0.9), 0.66, 1.2) * (1 + 0.1 * spot) * lerp(1, 0.7, ramp(k, 0, 0.5)), S = SM ? 0 : side;
+      const under = i === 1 || i === 2;                       /* on the side its own line does not run through */
+      e.card.flat = [lerp(0.5, 0, S), lerp(under ? 0 : 1, 0.5, S), lerp(0, 20, S), lerp(under ? 16 : -16, 0, S), size];
+      e.card.a = ramp(T, s.at + 0.1, s.at + 0.5) * (i > 1 ? 1 - ramp(T, ST.question.s - 0.1, ST.question.s + 0.4) : 1 - ramp(k, 0.05, 0.45));
+      const zi = String(100 - Math.round(d * 2)); if (e.card._z !== zi) { e.card._z = zi; e.card.el.style.zIndex = zi; }
+      txt(e.ct, hms(CLOCK0 + T + s.off));
+      e.tag.p.set(e.x, up, F.z);
+      e.tag.a = ramp(k, 0.75, 1) * tip() * (1 - F.end);
     });
   });
 }
-/* labels step out while the camera tips over, and come back in their new places */
-const tip = () => 1 - win(F.T, ST.world.s + 0.1, ST.world.s + 2.35, 0.4, 0.45);
+/* fine dust, so the space around the drifting systems has depth */
+function buildDust() {
+  const arr = []; let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 420; i++) { const x = (rnd() - 0.5) * 30, y = (rnd() - 0.5) * 11, z = 8 - rnd() * 48; arr.push(x, y, z, x, y, z - 0.01); }
+  const d = mkSegs(arr, 'dust', 2.2, { ro: 0 });
+  ACT.push(() => show(d, ramp(F.T, 0, 0.8) * (1 - ramp(F.T, ST.line.s + 0.6, ST.line.s + 2.2)) * 0.75));
+}
+/* labels step out while the camera changes its point of view, and come back in their new places */
+const SETTLE = () => ST.line.s + 2.75;
+const tip = () => 1 - Math.max(win(F.T, ST.world.s + 0.1, ST.world.s + 2.35, 0.4, 0.45), win(F.T, SETTLE() + 0.05, SETTLE() + 1.95, 0.35, 0.35));
 /* while the question is asked, the two systems it is not about step back */
 function named(i) {
   if (i !== 2 && i !== 3) return 1;
-  return 1 - 0.86 * win(F.T, ST.question.s, ST.line.s + 0.6, 0.6, 0.7);
+  return 1 - 0.8 * win(F.T, ST.question.s, ST.line.s + 1.1, 0.7, 0.5);
 }
 
-const QA = {};
 /* the question: two events, each stamped by its own clock, and no way to put them in order */
 function buildQuestion() {
   const q = ST.question.s, out = ST.line.s;
   const ev = [{ p: 0, T: q + 0.7, noun: 'Payment', d: 1 }, { p: 1, T: q + 1.35, noun: 'Agreement', d: -1 }].map((o) => {
-    const x = SYS[o.p].x;
-    const m = mkMark({ px: 15, border: 2.5, b: 'ink', ro: 13 });
-    const span = mkLine([[0, 0, -1], [0, 0, 1]], 'ink', 1.5, { dash: [0.09, 0.09], ro: 3 });
-    const caps = mkSegs([-0.13, 0, -1, 0.13, 0, -1, -0.13, 0, 1, 0.13, 0, 1], 'ink', 1.5, { ro: 3 });
+    const g = P[o.p].g;
+    const m = mkMark({ px: 19, border: 3, b: 'ink', ro: 13, parent: g });
+    const span = mkLine([[0, 0, -1], [0, 0, 1]], 'ink', 2, { dash: [0.09, 0.09], ro: 3, parent: g });
+    const c = 0.13, caps = mkSegs([-1, 1].flatMap((z) => [-c, 0, z, c, 0, z, 0, -c, z, 0, c, z]), 'ink', 2, { ro: 3, parent: g });
     const l = mkLabel('<span class="hm-n">' + o.noun + '</span><span class="hm-t"></span>', 'hm-ev own');
-    l.tEl = l.el.querySelector('.hm-t'); l.keepIn = true;
-    return { ...o, x, m, span, caps, l };
+    l.tEl = l.el.querySelector('.hm-t'); l.keepIn = true; l.k = 0; l.el.style.zIndex = 101;
+    return { ...o, m, span, caps, l };
   });
   const mid = ((ev[0].T + ev[1].T) / 2) - 0.15, ask = q + 1.9;
-  const pill = mkLabel('Which came first?', 'hm-q'); pill.keepIn = true;
-  const gap = mkLabel(Math.round(SYS[0].off - SYS[1].off) + ' s apart', 'hm-gap'); QA.gap = gap;
+  const pill = mkLabel('Which came first?', 'hm-q'); pill.keepIn = true; pill.k = 0; pill.el.style.zIndex = 102;
+  const gap = mkLabel(Math.round(SYS[0].off - SYS[1].off) + ' s apart', 'hm-gap'); gap.k = 0; gap.keepIn = true;
   ACT.push(() => {
-    const T = F.T, off = 1 - ramp(T, out - 0.25, out + 0.3);
+    const T = F.T, off = 1 - ramp(T, out - 0.1, out + 0.45);
     /* each could sit anywhere in its span, so the two keep trading places */
-    const amp = eio(ramp(T, ask - 0.1, ask + 0.7)) * 0.78, ph = (T - ask) * 2.5;
+    const amp = eio(ramp(T, ask - 0.1, ask + 0.7)) * 0.95, ph = (T - ask) * 2.5;
     ev.forEach((e) => {
-      const on = ramp(T, e.T, e.T + 0.35), base = lerp(e.T, mid, amp / 0.78);
-      const z = zT(base + e.d * amp * Math.sin(ph));
-      e.m.mesh.position.set(e.x, 0, z); mark(e.m, on * off, 0.35 + 0.65 * backOut(on));
-      const sp = ramp(T, ask, ask + 0.5) * off * 0.7;
-      [e.span, e.caps].forEach((s) => { s.position.set(e.x, 0, zT(mid)); s.scale.z = Math.max(0.01, amp + 0.14); show(s, sp); });
-      e.l.p.set(e.x, 0, z); e.l.a = ramp(T, e.T + 0.1, e.T + 0.4) * off;
-      if (SM) e.l.flat = [0.5, 0, 0, 12, 1]; else e.l.flat = e.p === 0 ? [0.5, 1, 0, -14, 1] : [0.5, 0, 0, 14, 1];
+      const on = ramp(T, e.T, e.T + 0.35), base = lerp(e.T, mid, amp / 0.95), t = base + e.d * amp * Math.sin(ph);
+      e.m.mesh.position.set(0, 0, T - t); mark(e.m, on * off, 0.35 + 0.65 * backOut(on));
+      const sp = ramp(T, ask, ask + 0.5) * off * 0.8;
+      [e.span, e.caps].forEach((s) => { s.position.z = T - mid; s.scale.z = Math.max(0.01, amp + 0.16); show(s, sp); });
+      onLane(P[e.p], t, e.l.p); e.l.a = ramp(T, e.T + 0.1, e.T + 0.4) * off;
+      e.l.flat = (e.p === 0) !== SM ? [0.5, 1, 0, -17, 1] : [0.5, 0, 0, 17, 1];      /* on a phone, on the inside: the cards sit outside */
       txt(e.l.tEl, hms(CLOCK0 + e.T + SYS[e.p].off));
     });
-    pill.p.set((SYS[0].x + SYS[1].x) / 2, 0, zT(mid));
-    pill.flat = SM ? [0.5, 0, 0, 0.92 * (W / WIDE / 0.9) * sz() + 50, 1] : [0.5, 0.5, 0, 0, 1];
+    onLane(P[0], mid, pill.p); onLane(P[1], mid, gap.p); pill.p.lerp(gap.p, 0.5);
+    pill.flat = [0.5, 0.5, 0, SM ? -9 : 0, SM ? 1 : 1.2];
     pill.a = ramp(T, ask + 0.1, ask + 0.5) * off;
-    gap.p.set((SYS[0].x + SYS[1].x) / 2, 0, F.z); gap.a = ramp(T, ask - 0.5, ask - 0.1) * (1 - ramp(T, out - 0.3, out + 0.1));
+    if (SM) gap.p.copy(pill.p); else gap.p.copy(P[0].g.position).lerp(P[1].g.position, 0.5);
+    gap.flat = SM ? [0.5, 0.5, 0, 18, 1] : [0, 0.5, 34, 0, 1]; gap.a = ramp(T, ask - 0.5, ask - 0.1) * off;
   });
 }
 
@@ -388,14 +477,15 @@ function buildLine() {
   const cur = mkMark({ px: 20, border: 2.8, halo: 6, ro: 15, minS: 0.7 }), pulse = mkMark({ px: 20, border: 1.5, fA: 0, ro: 11, minS: 0.7 });
   const tag = mkLabel('<i></i>Clockchain', 'hm-tag g'), clk = mkLabel('<span></span><i></i>', 'hm-clock g');
   const cs = clk.el.querySelector('span'), cm = clk.el.querySelector('i');
+  const waves = [0, 1].map(() => mkLine(Array.from({ length: 97 }, (_, i) => { const b = (i / 96) * Math.PI * 2; return [Math.cos(b), 0, Math.sin(b)]; }), 'accent', 3, { ro: 3 }));
   const lead = mkLabel('', 'hm-lead');
   LINE.tag = tag; LINE.clk = clk;
   ACT.push(() => {
-    const T = F.T, u = eio(ramp(T, t0, t0 + 1.1)), now = CLOCK0 + T, fr = ((CLOCK0 % 1) + 1) % 1;
+    const T = F.T, u = eout(ramp(T, t0, t0 + 0.75)), now = CLOCK0 + T, fr = ((CLOCK0 % 1) + 1) % 1;
     const len = (T - TA0) * u;
     beat.position.z = fr;                                 /* whole seconds land on whole seconds */
     reveal(trail, len); show(trail, u > 0 ? 1 : 0);
-    reveal(axis, len + 60 * ramp(T, t0 + 0.9, t0 + 1.8)); show(axis, u > 0 ? 1 : 0);
+    reveal(axis, len + 60 * ramp(T, t0 + 0.55, t0 + 1.5)); show(axis, u > 0 ? 1 : 0);
     const ta = ramp(T, t0 + 0.5, t0 + 1.2);
     show(ticks, ta); show(minor, ta * 0.9);
     /* the ledger: blocks up to the last whole second. A new one lights up as it closes */
@@ -405,13 +495,20 @@ function buildLine() {
     const L = Math.max(0.01, sealed - (TA0 - fr));
     fill.scale.set(2 * X, L, 1); fill.position.set(0, 0, zT(sealed - L / 2)); fill.visible = la > 0; fill.material.opacity = la * (C.dark ? 0.1 : 0.08);
     flash.scale.set(2 * X, 1, 1); flash.position.set(0, 0, zT(sealed - 0.5)); flash.material.opacity = la * 0.42 * Math.pow(1 - since, 2); flash.visible = la > 0;
-    const a = ramp(T, t0 + 0.75, t0 + 1.1);
+    /* the wave that runs out from the line and puts everything in order */
+    waves.forEach((v, j) => {
+      const w = ramp(T, t0 + 0.42 + j * 0.2, t0 + 2.1 + j * 0.2); v.visible = w > 0 && w < 1; if (!v.visible) return;
+      const r = lerp(0.2, 11, eout(w)); v.position.set(0, 0, zT(t0 + 0.42)); v.scale.set(r / sx(), 1, r / sz());
+      v.material.color.copy(PAL.surface).lerp(PAL.accent, Math.pow(1 - w, 1.4) * (j ? 0.45 : 0.9));      /* by colour, not opacity: see-through joints show as beads */
+      v.material.linewidth = lerp(4, 1.2, w);
+    });
+    const a = ramp(T, t0 + 0.4, t0 + 0.7);
     cur.mesh.position.set(0, 0, F.z); pulse.mesh.position.copy(cur.mesh.position);
-    mark(cur, a, 0.4 + 0.6 * backOut(ramp(T, t0 + 0.75, t0 + 1.25)));
+    mark(cur, a, 0.4 + 0.6 * backOut(ramp(T, t0 + 0.4, t0 + 0.9)));
     const f = ((now % 1) + 1) % 1;
     mark(pulse, a * Math.pow(1 - f, 2) * 0.6, 1 + 1.5 * eout(f));
     tag.p.set(0, 0, F.z); clk.p.copy(tag.p);
-    tag.a = clk.a = ramp(T, t0 + 1.0, t0 + 1.4) * tip();
+    tag.a = clk.a = ramp(T, t0 + 0.9, t0 + 1.3) * tip();
     /* once the view has depth the name stands over the present on a thin lead, taller for the closing view */
     const h = Math.round(lerp(SM ? 92 : 128, SM ? 58 : W < 900 ? 62 : 92, F.end));
     lead.p.copy(tag.p); lead.a = tag.a * ramp(F.m, 0.6, 0.9);
@@ -490,23 +587,23 @@ function pose(name) {
   const asp = W / H;
   if (SM) {
     const d = need(WIDE), up = 0.13 * WIDE * H / W;   /* the present sits a little above the middle, its past below it */
-    if (name === 'wide') return flat({ x: 0, zo: up, dist: d });
-    if (name === 'ask') return flat({ x: -0.5, zo: up, dist: d * 0.9 });
+    if (name === 'open') return { x: 0, y: 0.35, zo: 0, dist: need(4.7), el: 7, az: lerp(-13, 9, ramp(F.T, 0, ST.line.s)), fn: 0.85, ff: 2.6 };
+    if (name === 'ask') return { x: 0, y: 0, zo: 0, dist: need(4.3), el: 6, az: -5, fn: 0.85, ff: 2.4 };
     if (name === 'line') return flat({ x: 0, zo: up, dist: d });
     if (name === 'world') return { x: 0, y: 0.35, zo: -1.2, dist: Math.max(12, need(6)), el: 25, az: 8, fn: 0.9, ff: 3 };
     return { x: 0.6, y: 0, zo: 4.6, dist: Math.max(25, need(12)), el: 44, az: 22, fn: 1.35, ff: 2.3 };
   }
   /* the present sits right of the middle, with room for its labels; narrower stages keep it a little further left */
   const d = flatD(TALL), zo = (nowAt() - 0.5) * TALL * asp;
-  if (name === 'wide') return flat({ x: 0, zo, dist: d });
-  if (name === 'ask') return flat({ x: -0.62, zo: zo * 0.86, dist: d * 0.86 });
+  if (name === 'open') return { x: 0, y: 0.1, zo: 0, dist: 11.4, el: 9, az: lerp(-20, 8, ramp(F.T, 0, ST.line.s)), fn: 0.85, ff: 2.7 };
+  if (name === 'ask') return { x: W < 760 ? 0.85 : 0.75 * clamp(asp / 2.55, 0.62, 1), y: 0, zo: 0, dist: 8.6, el: 7, az: -9, fn: 0.85, ff: 2.6 };
   if (name === 'line') return flat({ x: 0, zo, dist: d });
   if (name === 'world') return { x: 0, y: 0.45, zo: -0.6, dist: Math.max(10.5, need(11)), el: 17, az: 14, fn: 0.95, ff: 2.9 };
   return { x: 0, y: 0, zo: 7.2, dist: Math.max(20, need(25)), el: 33, az: 56, fn: 1.5, ff: 2.6 };
 }
 function camera() {
-  const T = F.T, keys = [['ask', ST.question.s - 0.1, 1.5], ['line', ST.line.s - 0.4, 1.5], ['world', ST.world.s, 2.6], ['end', ST.end.s - 0.4, 2.8]];
-  let p = pose('wide');
+  const T = F.T, keys = [['ask', ST.question.s - 0.35, 1.7], ['world', ST.line.s - 0.15, 1.6], ['line', SETTLE(), 2.0], ['world', ST.world.s, 2.6], ['end', ST.end.s - 0.4, 2.8]];
+  let p = pose('open');
   for (const [n, t, d] of keys) {
     const u = ramp(T, t, t + d); if (u <= 0) break;
     const q = pose(n), e = eio(u); for (const k in p) p[k] = lerp(p[k], q[k], e);
@@ -523,10 +620,8 @@ function layout() {
   const w = Math.max(LINE.tag.el.offsetWidth, ...tags.map((e) => e.tag.el.offsetWidth));
   tags.forEach((e) => {
     e.tag.flat = SM ? [0.5, 1, 0, -14, 1] : [0, 0.5, 20, 0, 1];
-    e.clock.flat = SM ? [0.5, 1, 0, -38, 1] : [0, 0.5, 20 + w + 12, 0, 1];
-    e.tag.deep = [0.5, 1, 0, !SM && W < 900 && Math.abs(e.x) > 2 ? -44 : -15, SM ? 1 : 0.94]; e.clock.deep = e.tag.deep;
+    e.tag.deep = [0.5, 1, 0, !SM && W < 900 && Math.abs(e.x) > 2 ? -44 : -15, SM ? 1 : 0.94];
   });
-  QA.gap.flat = SM ? [0.5, 1, 0, -60, 1] : [0, 0.5, 20 + w + 12, 0, 1];
   LINE.tag.flat = SM ? [0.5, 1, 0, -58, 1] : [0, 0.5, 20, 0, 1];
   LINE.clk.flat = SM ? [0.5, 1, 0, -38, 1] : [0, 0.5, 20 + w + 12, 0, 1];
 }
@@ -548,7 +643,7 @@ export default {
     scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xffffff, 100, 200);
     cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 400);
     if (document.fonts && document.fonts.ready) { await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]); }
-    buildSystems(); buildQuestion(); buildLine(); buildLogs();
+    buildDust(); buildSystems(); buildQuestion(); buildLine(); buildLogs();
     this.theme(C); this.resize(W, H);
   },
   frame(s) {
@@ -563,7 +658,7 @@ export default {
       CLOCK0 = Math.floor(wall() - T) + 0.8; stampRev++;
     }
     F.T = T; F.z = zT(T);
-    F.m = eio(ramp(T, ST.world.s, ST.world.s + 2.4)); F.end = eio(ramp(T, ST.end.s - 0.4, ST.end.s + 1.8));
+    F.m = T < ST.log.s + 1 ? 1 - eio(ramp(T, SETTLE(), SETTLE() + 2)) : eio(ramp(T, ST.world.s, ST.world.s + 2.4)); F.end = eio(ramp(T, ST.end.s - 0.4, ST.end.s + 1.8));
     camera();
     for (const f of ACT) f();
     placeLabels();

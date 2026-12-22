@@ -164,13 +164,14 @@ Alex's brief: at a glance, make it easy to understand what Clockchain does. Conc
 
 What it shows, about 35 seconds, looping:
 
-1. Four systems (bank, law firm, AI agent, drone), each on its own clock. No two clocks agree.
-2. A payment and an agreement happen. "Which came first?" Their own clocks cannot say.
-3. The Clockchain line arrives. A block closes on it every second.
+1. Disorder: four systems (bank, law firm, AI agent, drone) adrift in space, each on its own timeline at its own angle, with its own clock and its own stream of events. Nothing lines up. More timelines run far off behind them. No green yet.
+2. The camera moves in on two of them. A payment and an agreement slide past each other. "Which came first?" Their own clocks cannot say.
+3. The Clockchain line shoots through. A wave runs out from it, and every timeline swings round and locks in parallel to it. Then the view settles flat. A block closes on the line every second.
 4. Each system logs onto the line: green ring, timestamp, a check when the next block closes. The order is plain: 1, 2, 3, 4. "Payment came first" answers the question.
 5. The camera tips over: the flat line becomes a road through time, and more systems join.
 6. The whole record from above, still running, with the closing line.
 
+- The opening was first flat lines. Alex found that part plain and liked the later tilt, so it now starts in depth and out of order, and Clockchain puts it in line (12-22).
 - Captions are the two lines from the 12-15 feedback, word for word. Each part lights up as the picture reaches it.
 - Words added on screen: the four system names, Payment, Agreement, AI interaction, Decision, "Which came first?", "12 s apart" (the gap between the two clocks) and "Payment came first".
 - No company names (see Animation spaces above: unrelated brands would read as customers).
