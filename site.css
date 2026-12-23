@@ -633,3 +633,46 @@ body.has-notice main{position:relative;}
 .services.split .svc-acc-list{max-width:none;}
 /* closing card runs the page width; its text stays centred at its own width */
 .has-earth .cta-card,.agents.ai-page ~ .cta .cta-card{max-width:none;}
+
+/* ===== Top: two messages of equal weight take turns in one space (12-22 feedback, note 1; hero-slides.js) =====
+   The problem statement, and "Be remembered". Each stays 12 seconds. The two short lines under them show which is up and
+   how long it has left, and switch on a press; the round button holds it. It also holds while the pointer is on it.
+   Both are laid in the same cell, so nothing below moves, and the buttons sit at the same height. */
+.hero-slides .hs-slide + .hs-slide{margin-top:44px;}
+.hero-slides.is-js .hs-track{display:grid;touch-action:pan-y;}
+.hero-slides.is-js .hs-slide{
+  grid-area:1/1;display:flex;flex-direction:column;align-items:flex-start;margin:0;
+  opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s .35s;
+}
+.hero-slides.is-js .hs-slide.is-on{opacity:1;visibility:visible;transition:opacity .55s ease .3s,visibility 0s;}
+.hero-slides.is-js .hero-q-actions{margin-top:auto;padding-top:28px;}
+.hero-remember{
+  font-family:var(--f-display);font-size:clamp(40px,5vw,68px);line-height:1.02;letter-spacing:-0.03em;
+  color:var(--fg);margin:0;
+}
+.hero-remember-k{
+  font-family:var(--f-display);font-size:clamp(20px,2.2vw,29px);line-height:1.25;letter-spacing:-0.02em;
+  color:var(--accent);margin:14px 0 0;
+}
+.hero-remember-p{font-size:clamp(16px,1.3vw,18px);line-height:1.6;color:var(--fg-2);margin:16px 0 0;max-width:44ch;text-wrap:pretty;}
+.hs-nav{display:flex;align-items:center;gap:8px;margin-top:22px;}
+.hs-seg{width:44px;height:28px;padding:0;display:grid;align-items:center;background:none;border:0;cursor:pointer;}
+.hs-seg span{display:block;height:3px;border-radius:2px;background:var(--line-2);overflow:hidden;transition:background .2s;}
+.hs-seg:hover span{background:var(--fg-3);}
+.hs-seg i{display:block;height:100%;width:0;background:var(--accent);}
+.hs-seg.is-done i{width:100%;}
+.hs-seg.is-on i{animation:hs-fill var(--hs-dur,12s) linear forwards;}
+.hero-slides.is-held .hs-seg.is-on i{animation-play-state:paused;}
+.hero-slides.is-manual .hs-seg.is-on i{animation:none;width:100%;}
+@keyframes hs-fill{from{width:0;}to{width:100%;}}
+.hs-pause{
+  width:28px;height:28px;margin-left:4px;padding:0;border-radius:50%;display:grid;place-items:center;
+  color:var(--fg-2);background:none;border:1px solid var(--line-2);cursor:pointer;transition:color .2s,border-color .2s;
+}
+.hs-pause:hover{color:var(--fg);border-color:var(--accent-line);}
+.hs-pause svg{pointer-events:none;width:11px;height:11px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.hero-slides.is-paused .hs-pause svg{fill:currentColor;stroke-width:1.5;}
+.hero-slides.is-manual .hs-pause{display:none;}
+.hs-seg:focus-visible,.hs-pause:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+@media(max-width:560px){.hero-remember-k{font-size:clamp(15px,4.5vw,18px);}}      /* one line on a phone */
+@media(prefers-reduced-motion:reduce){.hero-slides.is-js .hs-slide,.hero-slides.is-js .hs-slide.is-on{transition:none;}}

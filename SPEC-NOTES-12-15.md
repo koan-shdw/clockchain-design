@@ -167,9 +167,9 @@ Rebuilt from scratch on 12-23 after Alex's review. The first build had grown pie
 What it shows, 37.6 seconds, looping:
 
 1. Four systems arrive, one on each of the four things Jeff's first sentence names: bank, law firm, AI agent, drone. Each runs its own way (the four lines drift apart) by its own clock. Each does its one thing as its words light up: payment, agreement, AI interaction, decision. You watch them happen, in that order. The law firm's clock is badly out and turns red on "clocks nobody can verify". The camera stands still for this whole part, so every event stays where it happened.
-2. "Which came first?" Then "Their clocks say: the agreement", and a number appears on each event: the order by their own clocks. 1 Agreement, 2 Decision, 3 Payment, 4 AI interaction. Scrambled.
+2. "Which came first?" Then "Their clocks say: the contract", and a number appears on each event: the order by their own clocks. 1 Contract, 2 Decision, 3 Payment, 4 AI interaction. Scrambled.
 3. The Clockchain line comes through the middle of the four, from the left edge to the present, and says what it is right where it lands: "Clockchain: one clock everyone can verify". One pulse goes out from it. Every line straightens up and runs parallel to it, every clock winds to the right time, and the red is wiped off the law firm's line.
-4. The same four events cross onto the green line one after another, in the order they happened. Each number turns green and becomes the true one, in a row on the line: 1 Payment, 2 Agreement, 3 AI interaction, 4 Decision. Each takes its time from the line. When the next block closes they are sealed: the ring fills in and a check appears. Then the answer, on the line beside them: "Payment came first".
+4. The same four events cross onto the green line one after another, in the order they happened. Each number turns green and becomes the true one, in a row on the line: 1 Payment, 2 Contract, 3 AI interaction, 4 Decision. Each takes its time from the line. When the next block closes they are sealed: the ring fills in and a check appears. Then the answer, on the line beside them: "Payment came first".
 5. Only now the camera lets go. It follows the green line forward to the present and rises; the cards shrink to name tags. The four systems log onto the line, a steady run.
 6. The camera swings in low behind the line: a road through time. Eight more systems join, each with a name tag: Healthcare, Energy, Supply chain, Telecom, Government, Media, Aerospace, Identity (the Industry Solutions list on the site). All twelve log, about twice as often as in the first build: green arcs hopping onto the line from both sides.
 7. The whole record from above, still running, with the closing line. A pulse of light runs along the line and reaches the clock as "The verifiable time layer" appears.
@@ -188,7 +188,7 @@ Notes:
 
 - Red marks the one clock that is badly out. It is the only place the animation uses red.
 - Captions are Jeff's lines from the 12-15 feedback, word for word. Each part lights up as the picture reaches it.
-- Words on screen: the four system names; Payment, Agreement, AI interaction, Decision; "Which came first?"; "Their clocks say: the agreement"; "Clockchain: one clock everyone can verify" (new 12-23, Alex agreed the wording; for the team to see); "Payment came first"; and the eight industry names on the systems that join (new 12-23). Gone: "12 s apart".
+- Words on screen: the four system names; Payment, Contract, AI interaction, Decision; "Which came first?"; "Their clocks say: the contract"; "Clockchain: one clock everyone can verify" (new 12-23, Alex agreed the wording; for the team to see); "Payment came first"; and the eight industry names on the systems that join (new 12-23). Gone: "12 s apart".
 - To check with Jeff: the four events happen a few seconds before the Clockchain line arrives, and are then shown on the line with Clockchain times. It is meant as a picture of the true order, not a claim that Clockchain can stamp records after the fact.
 - No company names (see Animation spaces above: unrelated brands would read as customers). The eight added names are industries, not customers.
 - It runs on the time of the live clock above it. The events are examples.
@@ -206,10 +206,25 @@ Tried and dropped:
 
 Files: `agents/story-home.js` (words and timing), `agents/scene-home.js` (picture), `agents/home.css`, and a plain mode in `agents/player.js` (no chapter buttons, ruler or step titles). The Clockchain for AI page does not use plain mode. Checked on 12-23 on desktop, tablet and phone widths, light and dark, with motion off, across the loop, and after a pause and a tab switch.
 
+## Feedback from Jeff and Ken on the rebuilt hero (dated 12-22, built 12-23)
+
+Six notes. They like the hero animation.
+
+1. **"Be remembered" beside the problem statement, with equal weight.** Ken's text: "Be remembered / Your ideas. Your creations. Your data… / Log a timestamped digital fingerprint of whatever you create on Clockchain's public blockchain. Give others and yourself an anonymous record that anyone can independently verify. / [here →] / Leave your mark". Their idea: a slide show in that space, 10 to 15 seconds each, that can be paused and switched. Built that way (`hero-slides.js`, styles at the end of `site.css`): the two messages share the space left of the clock and take turns, 12 seconds each. Under them one short line per message (it fills as its time runs; a press shows that message) and a round button that holds it. It also holds while the pointer is on it. A sideways swipe switches on a phone. Both sit in the same cell, so nothing below moves and the two buttons are at the same height. Motion off: no turn-taking. No script: both show, one after the other.
+   - Chosen: "Leave your mark" is the label of the button (the text had "here" on the button and "Leave your mark" as a line of its own). It goes where Log Now goes.
+   - Chosen: no arrows. With two messages the two lines do the switching.
+   - To watch: while "Be remembered" is up, the animation under it is still explaining the other message. If that reads wrong, the other way is a band of its own for "Be remembered" directly under the top.
+2. **A progress bar on the hero animation**, shown on hover, to slide forward and back, start again, or pause. Built in `agents/player.js`: a bar over the foot of the picture with a start-again button, a line with a handle to drag, and the time. It shows while the pointer is on the picture, while the animation is held or dragged, and for a few seconds after a touch; on a touch screen a thin line along the foot always shows how far it has run. Arrow keys move the handle. Alex: the other animations too. On the Clockchain for AI page and the Shadow page the ruler under the picture was already the progress; it now has the same handle and can be dragged, and a start-again button sits beside pause (it restarts the animation that is playing, of the two).
+3. **Hyphen:** "cryptographically-verifiable" in the animation's sentence (and its no-script copy).
+4. **Press release date:** the Blackbox feature in the newsroom block shows no date. OPEN: the date has to come from the team.
+5. **Date format in the live clock:** no change. 2026-12-22 is year-month-day, the international standard (ISO 8601); it is the same for every visitor and does not follow the locale, and no country writes year-day-month. If they still want it spelled out: "22 Dec 2026".
+6. **"Agreement" read as clocks agreeing.** The law firm's event is now "Contract": "Their clocks say: the contract". Jeff's sentence under the picture still says "legal agreement", as written.
+
 ## Open
 
 - Agent Contract is listed under the suite in the outline and is not in the release. Kept on the Clockchain for AI page as "In development".
 - "Flight recorder" describes the whole suite in the release and Shadow alone on the Shadow page.
 - The release lists four testnet services; the MCP docs and the Clockchain for AI closing card say five.
 - Press images for the release, one to three.
+- The date of the Blackbox press release, for the newsroom feature (12-22 feedback, note 4).
 - Animations still to make: one per service, and the Blackbox news feature.

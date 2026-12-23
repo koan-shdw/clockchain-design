@@ -10,7 +10,10 @@
      resize(w, h)
      theme(colors)    colors = { accent, fg, fg2, fg3, line, line2, bg, bgAlt, surface, surface2 } as '#rrggbb'
    The scene module (and Three.js with it) loads only when the section comes near the viewport.
-   Visitors who have turned motion off get the steps as a still list instead. */
+   Visitors who have turned motion off get the steps as a still list instead.
+
+   The place in the animation is a handle on the ruler that can be dragged (12-23 feedback), and beside pause there is
+   a button to start the animation that is playing again. */
 
 const STILL = matchMedia('(prefers-reduced-motion: reduce)');
 const Q = new URLSearchParams(location.search);
@@ -26,6 +29,7 @@ function clock(t) {
   const m = Math.floor(t / 60), s = t - m * 60;
   return String(m).padStart(2, '0') + ':' + s.toFixed(3).padStart(6, '0');
 }
+const mmss = (t) => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
 /* CSS colour (any syntax, oklch included) -> '#rrggbb', through a 1px canvas */
 const cv = document.createElement('canvas'); cv.width = cv.height = 1;
@@ -80,7 +84,14 @@ export function mount(root, opts) {
   const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
   const pauseBtn = el('button', 'ag-pause'); pauseBtn.type = 'button';
   pauseBtn.addEventListener('click', () => { userPaused = !userPaused; sync(); });
-  stage.append(host, chips, pauseBtn);
+  const againBtn = el('button', 'ag-again', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4.6h4.6"/></svg>');
+  againBtn.type = 'button'; againBtn.setAttribute('aria-label', 'Start this animation again');
+  againBtn.addEventListener('click', () => again());
+  /* the place in the animation: a handle, read out as a slider */
+  const thumb = el('div', 'ag-thumb'); thumb.tabIndex = 0;
+  thumb.setAttribute('role', 'slider'); thumb.setAttribute('aria-label', 'Place in the animation');
+  thumb.setAttribute('aria-valuemin', '0'); thumb.setAttribute('aria-valuemax', String(Math.round(total)));
+  stage.append(host, chips, pauseBtn, againBtn);
 
   /* round 2: the two animations as two clear buttons, each with its sentence and its own progress.
      opts.ui: 'chips' (round 1, in the stage) | 'tabs' (above the stage) | 'timeline' (under the ruler, sized to each part) | 'cards' (under the caption) */
@@ -128,9 +139,11 @@ export function mount(root, opts) {
     d.style.left = (starts[i] / total * 100) + '%';
     d.setAttribute('aria-label', 'Play from ' + (s.title || 'the end'));
     d.addEventListener('click', () => seek(starts[i] + 0.001));
+    d.dataset.i = i;
     ruler.appendChild(d);
     return d;
   });
+  ruler.appendChild(thumb); scrub(ruler);
   const cap = el('div', 'ag-cap'); cap.setAttribute('aria-hidden', 'true');
   const capK = el('span', 'ag-cap-k'); const capT = el('p', 'ag-cap-t');
   cap.append(capK, capT);
@@ -159,6 +172,7 @@ export function mount(root, opts) {
   let t = Q.has('t') ? Math.min(total - 0.001, Math.max(0, +Q.get('t') || 0)) : 0;
   let userPaused = Q.has('t');            /* ?t= freezes on that moment (for review captures) */
   let inView = false, speed = 1, scene = null, loading = null, raf = 0, last = 0;
+  let scrubbing = false, grab = null, shownSec = -1, shownP = '';
   let colors = readColors(root);
   let shownKey = '';
 
@@ -171,7 +185,17 @@ export function mount(root, opts) {
     return { t: tt, total, step: i, stepId: s.id, stepT, line, lineT: Math.min(1, stepT * n - line), ch: s.ch };
   }
 
+  function paintBar(tt) {
+    const p = (tt / total).toFixed(4);
+    if (p !== shownP) { shownP = p; ruler.style.setProperty('--ag-p', p); }
+    const sec = Math.floor(tt);
+    if (sec !== shownSec) {
+      shownSec = sec;
+      thumb.setAttribute('aria-valuenow', String(sec)); thumb.setAttribute('aria-valuetext', mmss(tt) + ' of ' + mmss(total));
+    }
+  }
   function paintUI(st) {
+    paintBar(st.t);
     const s = steps[st.step];
     const key = st.step + ':' + st.line;
     if (key !== shownKey) {
@@ -201,7 +225,7 @@ export function mount(root, opts) {
     paintUI(st);
     if (scene) scene.frame(st);
   }
-  function isPlaying() { return inView && !userPaused && !!scene; }
+  function isPlaying() { return inView && !userPaused && !scrubbing && !!scene; }
   function loop(now) {
     raf = 0;
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now;
@@ -216,6 +240,42 @@ export function mount(root, opts) {
     if (!playing) render(0);
   }
   function seek(tt) { t = Math.max(0, Math.min(total - 0.001, tt)); render(0); }
+  /* from the start of the animation that is playing */
+  function again() {
+    const c = stateAt(t).ch;
+    seek(c < 0 ? 0 : chStart[c] + 0.001);
+    userPaused = false; sync();
+  }
+  /* drag along the ruler to move through the animation. It holds while it is dragged, and carries on from where it is let go.
+     A press on a step mark that does not move is still a jump to that step */
+  function scrub(track) {
+    const at = (e) => { const r = track.getBoundingClientRect(); seek(Math.min(1, Math.max(0, (e.clientX - r.left) / Math.max(1, r.width))) * total); };
+    track.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      grab = { x: e.clientX, dot: e.target.closest ? e.target.closest('.ag-dot') : null, moved: false };
+      try { track.setPointerCapture(e.pointerId); } catch (err) { /* the pointer has already gone */ }
+      scrubbing = true; root.classList.add('is-scrub');
+      if (!grab.dot) at(e);
+      sync();
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!scrubbing) return;
+      if (!grab.moved && grab.dot && Math.abs(e.clientX - grab.x) < 4) return;
+      grab.moved = true; at(e);
+    });
+    const end = (e) => {
+      if (!scrubbing) return;
+      if (e.type === 'pointerup' && grab.dot && !grab.moved) seek(starts[+grab.dot.dataset.i] + 0.001);
+      scrubbing = false; root.classList.remove('is-scrub');
+      sync();
+    };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => track.addEventListener(n, end));
+    thumb.addEventListener('keydown', (e) => {
+      const d = { ArrowLeft: -2, ArrowDown: -2, ArrowRight: 2, ArrowUp: 2, PageDown: -10, PageUp: 10 }[e.key];
+      if (d) seek(t + d); else if (e.key === 'Home') seek(0); else if (e.key === 'End') seek(total - 0.05); else return;
+      e.preventDefault();
+    });
+  }
 
   /* ---------- scene loading ---------- */
   function size() { const r = host.getBoundingClientRect(); return { w: Math.max(1, Math.round(r.width)), h: Math.max(1, Math.round(r.height)) }; }

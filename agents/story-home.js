@@ -22,7 +22,7 @@ window.CC_HOME_STORY = {
       { at: 5.0, text: 'yet the internet runs on clocks nobody can verify.' } ] },
     { parts: [
       { at: 9.95, text: 'Clockchain is a decentralized,' },
-      { at: 12.4, text: 'cryptographically verifiable time standard,' },
+      { at: 12.4, text: 'cryptographically-verifiable time standard,' },
       { at: 15.3, text: 'anchored to an immutable ledger every second.' } ] },
     { big: true, parts: [
       { at: 27.2, text: 'Clockchain:' },

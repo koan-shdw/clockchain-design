@@ -33,10 +33,35 @@
 .ag-player.is-plain .ag-still p.is-big{font-size:clamp(22px,2.4vw,30px);line-height:1.25;letter-spacing:-0.02em;}
 .hero-anim noscript p{margin:0;padding:24px 32px;font-size:18px;line-height:1.5;font-weight:300;}
 
+/* the scrub bar (12-23 feedback): over the foot of the picture while the pointer is on it, while it is held or dragged, and
+   for a few seconds after a touch. On a touch screen a thin line along the foot always shows how far it has run. */
+.ag-player.is-plain .ag-bar{
+  position:absolute;z-index:200;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:30px 18px 10px;
+  background:linear-gradient(to top, var(--surface) 60%, transparent);      /* solid behind the controls, so nothing in the picture shows through them */
+  opacity:0;pointer-events:none;transition:opacity .25s ease;user-select:none;-webkit-user-select:none;
+}
+@media(hover:hover){.ag-player.is-plain .ag-stage:hover .ag-bar{opacity:1;pointer-events:auto;}}
+.ag-player.is-plain:is(.is-paused,.is-scrub,.is-up) .ag-bar{opacity:1;pointer-events:auto;}
+.ag-player.is-plain .ag-bar:has(:focus-visible){opacity:1;pointer-events:auto;}      /* the keyboard is in it */
+.ag-player.is-plain .ag-again{position:static;flex:none;width:32px;height:32px;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface);}
+.ag-player.is-plain .ag-again svg{width:14px;height:14px;}
+.ag-track{position:relative;flex:1;height:24px;cursor:pointer;touch-action:pan-y;}
+.ag-track::before,.ag-track > i{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;}
+.ag-track::before{background:color-mix(in srgb, var(--fg) 15%, transparent);}
+.ag-track > i{background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--ag-p,0));}
+.ag-player.is-plain .ag-thumb{width:14px;height:14px;margin:-7px 0 0 -7px;border-color:var(--surface);}
+.ag-time{flex:none;font:400 11px/1 var(--f-mono);color:var(--fg-2);font-variant-numeric:tabular-nums;}
+.ag-line{display:none;position:absolute;z-index:199;left:0;right:0;bottom:0;height:2px;background:var(--line);pointer-events:none;transition:opacity .25s ease;}
+.ag-line i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--ag-p,0));}
+@media(hover:none){.ag-player.is-plain.is-ready .ag-line{display:block;}}
+.ag-player.is-plain:is(.is-paused,.is-scrub,.is-up) .ag-line{opacity:0;}
+.ag-player.is-plain:not(.is-ready) .ag-bar,.ag-player.is-plain:is(.is-still,.is-failed) :is(.ag-bar,.ag-line){display:none;}
+
 @media(max-width:760px){
   .hero-anim{--ha-stage:clamp(380px, 108vw, 440px);border-radius:14px;min-height:calc(var(--ha-stage) + 168px);}
   .ag-player.is-plain .ag-foot{min-height:168px;padding:16px 18px 20px;}
   .ag-say{font-size:17px;}
+  .ag-player.is-plain .ag-bar{padding:26px 12px 8px;gap:10px;}
   .ag-player.is-plain:is(.is-still,.is-failed) .ag-still{padding:20px 18px 22px;}
   .ag-player.is-plain .ag-still p{font-size:16.5px;}
 }

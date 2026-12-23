@@ -4,7 +4,7 @@
    One unbroken shot. One thing happens at a time, words appear where the eye already is, and the question that is asked
    is answered by the same four events:
      clocks    four systems arrive on the four things Jeff's sentence names, each running its own way by its own clock, and each
-               does its one thing: a payment, an agreement, an AI interaction, a decision. You watch them happen, in that order.
+               does its one thing: a payment, a contract, an AI interaction, a decision. You watch them happen, in that order.
                One clock is badly out: it turns red. The camera stands still, so what has happened stays where it happened
      question  which came first? Each is stamped by its own clock, so by their clocks the order comes out scrambled: big numbers
      line      the Clockchain line comes through the middle of the four, and says what it is. One pulse, and every system
@@ -51,7 +51,7 @@ const X = 0.25;                         /* half width of the ledger */
 const BAD = 1;
 const SYS = [
   { x: -1.15, at: 0.3, ev: 0.65, off: 2.6,  name: 'Bank',     icon: 'bank',  does: 'Payment' },
-  { x: 1.15,  at: 1.3, ev: 0.58, off: -9.7, name: 'Law firm', icon: 'deal',  does: 'Agreement' },
+  { x: 1.15,  at: 1.3, ev: 0.58, off: -9.7, name: 'Law firm', icon: 'deal',  does: 'Contract' },
   { x: 2.3,   at: 2.3, ev: 0.74, off: 3.4,  name: 'AI agent', icon: 'chip',  does: 'AI interaction' },
   { x: -2.3,  at: 3.3, ev: 0.61, off: -2.9, name: 'Drone',    icon: 'drone', does: 'Decision' },
 ];
