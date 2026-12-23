@@ -216,7 +216,7 @@ Six notes. They like the hero animation.
    - To watch: while "Be remembered" is up, the animation under it is still explaining the other message. If that reads wrong, the other way is a band of its own for "Be remembered" directly under the top.
 2. **A progress bar on the hero animation**, to slide forward and back, start again, or pause. First built as a bar that showed on hover. Alex rejected that the same day: the agent animations already have a progress ruler, and the hero is to use it. Now (see the next section): the agent ruler under the card, always there, with a handle to drag, step marks to jump to, arrow keys, and a start-again button beside pause. The Clockchain for AI and Shadow rulers have the same handle and start-again button (start again restarts the animation that is playing, of the two).
 3. **Hyphen:** "cryptographically-verifiable" in the animation's sentence (and its no-script copy).
-4. **Press release date:** the Blackbox feature in the newsroom block shows no date. OPEN: the date has to come from the team.
+4. **Press release date:** the Blackbox feature in the newsroom block showed no date. Done 12-23: it shows the date of the press release's entry in the CMS, Dec 17, 2026 (see "News feature" below).
 5. **Date format in the live clock:** no change. 2026-12-22 is year-month-day, the international standard (ISO 8601); it is the same for every visitor and does not follow the locale, and no country writes year-day-month. If they still want it spelled out: "22 Dec 2026".
 6. **"Agreement" read as clocks agreeing.** The law firm's event is now "Contract": "Their clocks say: the contract". Jeff's sentence under the picture still says "legal agreement", as written.
 
@@ -250,11 +250,22 @@ Checked 12-23: from 1920 wide down to a phone, light and dark; a full run at 60 
 
 Files: `anim/kit.js`, `anim/player.js`, `anim/player.css` (shared); `agents/scene-a.js` (Clockchain for AI); `shadow-page/scene.js` and `shadow-page/story.js` (Shadow); `agents/scene-home.js`, `agents/story-home.js`, `agents/home.css` (homepage). Gone: `agents/section.css`, `agents/r2.css`, `agents/player.js`, `shadow-page/player.js`, `shadow-page/player.css` (their content is in `anim/`).
 
+## News feature: the press image from the CMS (Alex, 12-23)
+
+The feature slot of the newsroom block on the homepage still said "Animation: Clockchain Blackbox, animation coming after approval". Alex: it should just show the image of that news item from the CMS.
+
+- The slot now shows the cover image of the press release, with the words the CMS gives for it ("The flight recorder for autonomous AI."), and the date beside "Press Release": Dec 17, 2026.
+- All three are read from the release's entry in the CMS when the page loads (`.../api/admin/cms/pages/f963c605-e269-4ac6-8af6-f0b8cbb6de63`, the `publication` fields: `coverImage`, `coverAlt`, `publishedOn`). A new image or date in the CMS shows on the site with no change to the page.
+- The CMS refuses requests from the preview address (as the time API does), so the page also carries a copy: `assets/press/blackbox-cover.jpg` and the date written in the page. The preview shows the copy; so does any visitor the CMS cannot answer.
+- The image in the CMS is small, 180 by 101 pixels, so it is soft at this size. Alex: fine for now.
+- The headline and the opening line are as before (they match the CMS entry). "Read more" still goes to the Clockchain for AI page.
+
+Files: `index.html` (the slot, and a short script at the foot of the page), `site.css` (`.nt-feature-img`), `assets/press/blackbox-cover.jpg`.
+
 ## Open
 
 - Agent Contract is listed under the suite in the outline and is not in the release. Kept on the Clockchain for AI page as "In development".
 - "Flight recorder" describes the whole suite in the release and Shadow alone on the Shadow page.
 - The release lists four testnet services; the MCP docs and the Clockchain for AI closing card say five.
-- Press images for the release, one to three.
-- The date of the Blackbox press release, for the newsroom feature (12-22 feedback, note 4).
-- Animations still to make: one per service, and the Blackbox news feature.
+- Press images for the release, one to three. The cover image in the CMS is 180 pixels wide; a larger one would be sharper in the news feature (Alex, 12-23: low resolution is fine for now).
+- Animations still to make: one per service.

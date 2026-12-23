@@ -30,7 +30,7 @@
     href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@100;200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=5" />
-  <link rel="stylesheet" href="site.css?v=31" />
+  <link rel="stylesheet" href="site.css?v=32" />
   <link rel="stylesheet" href="anim/player.css?v=1" />
   <link rel="stylesheet" href="agents/home.css?v=4" />
   <script type="importmap">{ "imports": {
@@ -601,15 +601,15 @@
           <h2 class="h2">News, press &amp; <em>media.</em></h2>
         </div>
 
-        <!-- Feature slot. The announcement bar (NOTICE in components.js) links here. -->
+        <!-- Feature slot. The announcement bar (NOTICE in components.js) links here.
+             Its picture, the words for the picture and its date are the press release's own, from its entry in the CMS
+             (the script at the foot of the page). The copies written here show until the CMS answers, and where it cannot. -->
         <article class="nt-feature" id="feature">
-          <div class="anim-slot" role="img" aria-label="Space for an animation about Clockchain Blackbox">
-            <span class="anim-slot-k">Animation</span>
-            <span class="anim-slot-t">Clockchain Blackbox</span>
-            <span class="anim-slot-n">Animation coming after approval</span>
-          </div>
+          <div class="nt-feature-img"><img id="feature-cover" src="assets/press/blackbox-cover.jpg"
+              alt="The flight recorder for autonomous AI." width="180" height="101" /></div>
           <div class="nt-feature-body">
-            <div class="nt-top"><span class="nt-kicker">Press Release</span></div>
+            <div class="nt-top"><span class="nt-kicker">Press Release</span><span class="nt-date"
+                id="feature-date">Dec 17, 2026</span></div>
             <h3>Clockchain Unveils Blackbox, a Blockchain-Powered Flight Recorder for Autonomous AI.</h3>
             <p>Clockchain's Agent Handshake and Agent Shadow are new products designed to help AI agents verify identities and create independently verifiable records of AI interactions.</p>
             <a class="nt-link" href="clockchain-for-ai.html#blackbox">Read more<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -704,6 +704,26 @@
   <script type="module">
     import { mount } from './anim/player.js?v=4';
     mount(document.querySelector('[data-home-anim]'), { scene: '../agents/scene-home.js?v=13', story: window.CC_HOME_STORY, ui: 'none', solo: true });
+  </script>
+  <script>
+    /* News feature: the press release's cover image, the words for it and its date, from its entry in the CMS */
+    (function () {
+      var img = document.getElementById('feature-cover'), date = document.getElementById('feature-date');
+      if (!img || !window.fetch) return;
+      fetch('https://stagingapi.clockchain.network/api/admin/cms/pages/f963c605-e269-4ac6-8af6-f0b8cbb6de63')
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (json) {
+          var f = json && json.data && json.data.additionalFields, p = f && f.publication;
+          if (!p) return;
+          if (typeof p.coverImage === 'string' && /^(data:image\/(jpeg|png|webp|avif);|https:\/\/)/.test(p.coverImage)) {
+            img.removeAttribute('width'); img.removeAttribute('height'); img.src = p.coverImage;
+          }
+          if (p.coverAlt) img.alt = String(p.coverAlt);
+          var d = /^\d{4}-\d{2}-\d{2}$/.test(p.publishedOn || '') ? new Date(p.publishedOn + 'T00:00:00Z') : null;
+          if (date && d && !isNaN(d)) date.textContent = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(d);
+        })
+        .catch(function () { /* the copies in the page stay */ });
+    })();
   </script>
   <script src="hero-earth.js?v=8"></script>
   <script src="consent.js?v=1"></script>
