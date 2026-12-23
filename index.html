@@ -31,8 +31,8 @@
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=5" />
   <link rel="stylesheet" href="site.css?v=31" />
-  <link rel="stylesheet" href="agents/section.css?v=2" />
-  <link rel="stylesheet" href="agents/home.css?v=2" />
+  <link rel="stylesheet" href="anim/player.css?v=1" />
+  <link rel="stylesheet" href="agents/home.css?v=4" />
   <script type="importmap">{ "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
@@ -109,7 +109,7 @@
         </div>
       </div>
 
-      <!-- The Clockchain timeline animation (agents/): clocks that disagree, then one line that settles the order.
+      <!-- The Clockchain timeline animation (agents/scene-home.js on the shared player and kit in anim/): clocks that disagree, then one line that settles the order.
            It opens and closes on the two lines of the former "verifiable time layer" section (12-15 feedback). -->
       <div class="hero-anim" data-home-anim role="group" aria-label="How Clockchain works">
         <noscript>
@@ -700,10 +700,10 @@
   <script src="contact.js?v=1"></script>
   <script src="widget.js?v=5"></script>
   <script src="hero-slides.js?v=1"></script>
-  <script src="agents/story-home.js?v=9"></script>
+  <script src="agents/story-home.js?v=10"></script>
   <script type="module">
-    import { mount } from './agents/player.js?v=3';
-    mount(document.querySelector('[data-home-anim]'), { scene: './scene-home.js?v=11', story: window.CC_HOME_STORY, plain: true });
+    import { mount } from './anim/player.js?v=4';
+    mount(document.querySelector('[data-home-anim]'), { scene: '../agents/scene-home.js?v=13', story: window.CC_HOME_STORY, ui: 'none', solo: true });
   </script>
   <script src="hero-earth.js?v=8"></script>
   <script src="consent.js?v=1"></script>

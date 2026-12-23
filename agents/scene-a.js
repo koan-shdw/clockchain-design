@@ -5,16 +5,11 @@
    on the axis as a green ring node with its timestamp. The camera glides along the axis with the story;
    at the end card it cranes back so the whole trail is visible.
    Everything is a pure function of story time, so seeks, pauses and ?t= freezes always look right. */
-import * as THREE from 'three';
-import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { Line2 } from 'three/addons/lines/Line2.js';
-import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
-import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
-import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
-import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { THREE, CSS2DObject, V3, RAD, clamp, ramp, lerp, eio, eout, sine, backOut, win, r2, sty, clockParts as dayParts, timeHTML, IC, QUAD, css, createKit } from '../anim/kit.js?v=1';
 
-THREE.ColorManagement.enabled = false;   /* site hex colours in, the same hex out (CSS-like blending) */
-const V3 = THREE.Vector3;
+/* the stage, the lines, the marks, the distance fade and the label styles are the shared kit's (anim/kit.js) */
+const K = createKit();
+const { hooks, fogU, mkLine, mkSegs, mkMark, markA, show, lineLen, dfade, edgeK } = K;
 
 /* ---------- world ---------- */
 const V = 0.8;                 /* world units per story second along the axis */
@@ -28,171 +23,30 @@ const TA0 = -1.6, TA1 = 74;    /* axis extent, story seconds */
 const zT = (T) => -V * T;
 const EP = { B: [-L, HEAD], P: [L, HEAD], A: [0, 0], C: [XC, HC], V: [XV, HC], S: [XS, YS], P2: [XP2, HEAD], P3: [XP3, HEAD] };
 
-/* ---------- maths ---------- */
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const ramp = (t, a, b) => clamp((t - a) / (b - a));
-const lerp = (a, b, k) => a + (b - a) * k;
-const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-const eout = (x) => 1 - Math.pow(1 - x, 3);
-const sine = (x) => 0.5 - 0.5 * Math.cos(Math.PI * x);
-const backOut = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-/* on between a and b, fading in over fi and out over fo */
-const win = (t, a, b, fi = 0.4, fo = 0.4) => Math.min(ramp(t, a, a + fi), 1 - ramp(t, b - fo, b));
-const r2 = (x) => String(Math.round(x * 100) / 100);
-
 /* ---------- state ---------- */
 let R, LR, scene, cam, root, W = 1, H = 1, SM = false, C = null, PAL = {};
 let ST = {}, TOTAL = 71.5, TF = 66.4, TEND = 68;
-const hooks = [], lineMats = [], ACT = [], POST = [], KEYS = [], LABELS = [];
+const ACT = [], POST = [], KEYS = [], LABELS = [];
 const SQ = () => (SM ? 0.68 : 1);   /* phone: the lanes draw in toward the axis so every party fits the narrow stage */
-const fogU = { value: new THREE.Vector2(8, 30) };
-const viewHU = { value: 400 };
-const tmp = new V3();
 const F = { T: 0, nT: 0, zN: 0, endK: 0, lab: 1, sm: false, dt: 0, cont: false };
 
 const at = (id, line = 0, f = 0) => { const s = ST[id]; return s.s + (line + f) * s.d / s.n; };
 
-function clockParts(T) {
-  const msT = Math.round((CLOCK0 + T) * 1000);
-  const s = Math.floor(msT / 1000), ms = msT - s * 1000;
-  const p = (n) => String(n).padStart(2, '0');
-  return [p(Math.floor(s / 3600)) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60), String(ms).padStart(3, '0')];
-}
-const stamp = (T) => { const [h, m] = clockParts(T); return '<span class="ag-a-t">' + h + '<i>.' + m + '</i></span>'; };
-
-/* ---------- palette (from the site tokens only) ---------- */
-function derive(c) {
-  const col = (x) => new THREE.Color(x);
-  const mix = (a, b, k) => col(a).lerp(col(b), k);
-  return {
-    accent: col(c.accent), ink: col(c.fg), fg2: col(c.fg2), fg3: col(c.fg3), surface: col(c.surface),
-    line: col(c.line), line2: col(c.line2),
-    axis: mix(c.line2, c.fg3, c.dark ? 0.35 : 0.42),
-    tick: mix(c.line2, c.line, 0.15),
-    tickMajor: mix(c.line2, c.fg3, c.dark ? 0.4 : 0.48),
-    lane: mix(c.fg3, c.surface, c.dark ? 0.32 : 0.28),
-    laneFut: mix(c.line, c.line2, 0.6),
-    ledger: mix(c.line2, c.accent, c.dark ? 0.26 : 0.3),
-    accentRec: mix(c.accent, c.surface, c.dark ? 0.5 : 0.48),
-    inkRec: mix(c.line2, c.fg3, c.dark ? 0.35 : 0.3),
-    session: mix(c.fg3, c.surface, c.dark ? 0.15 : 0.1),
-  };
-}
-
-/* ---------- lines (screen-space widths, fogged into the surface) ---------- */
-function mkLine(pts, role, w, o = {}) {
-  const g = new LineGeometry();
-  let flat = pts.flatMap((p) => (p.isVector3 ? [p.x, p.y, p.z] : p));
-  if (flat.length === 6) {
-    /* long straight lines get short segments: a segment that crosses the camera plane is trimmed on the GPU
-       and its dash distance would drift, so a reveal (the trail, a lane) would overshoot the present */
-    const [ax, ay, az, bx, by, bz] = flat, len = Math.hypot(bx - ax, by - ay, bz - az), n = Math.max(1, Math.ceil(len / 0.4));
-    if (n > 1) { flat = []; for (let i = 0; i <= n; i++) { const k = i / n; flat.push(ax + (bx - ax) * k, ay + (by - ay) * k, az + (bz - az) * k); } }
-  }
-  g.setPositions(flat);
-  const m = new LineMaterial({ linewidth: w, transparent: true, depthTest: false, depthWrite: false, fog: o.fog !== false, dashed: !!(o.reveal || o.dash) });
-  if (o.reveal) { m.dashSize = 1e6; m.gapSize = 1e7; }
-  if (o.dash) { m.dashSize = o.dash[0]; m.gapSize = o.dash[1]; }
-  m.opacity = o.op ?? 1;
-  m.resolution.set(W, H);
-  const l = new Line2(g, m);
-  if (o.reveal || o.dash) l.computeLineDistances();
-  l.frustumCulled = false; l.renderOrder = o.ro ?? 1;
-  lineMats.push(m);
-  if (role) hooks.push(() => m.color.copy(PAL[role]));
-  (o.parent || scene).add(l);
-  return l;
-}
-function mkSegs(arr, role, w, o = {}) {
-  const g = new LineSegmentsGeometry(); g.setPositions(arr);
-  const m = new LineMaterial({ linewidth: w, transparent: true, depthTest: false, depthWrite: false, fog: o.fog !== false });
-  m.opacity = o.op ?? 1; m.resolution.set(W, H);
-  const l = new LineSegments2(g, m); l.frustumCulled = false; l.renderOrder = o.ro ?? 1;
-  lineMats.push(m);
-  if (role) hooks.push(() => m.color.copy(PAL[role]));
-  (o.parent || scene).add(l);
-  return l;
-}
-function lineLen(l) { const d = l.geometry.attributes.instanceDistanceEnd; return d ? d.array[d.array.length - 1] : 0; }
-function show(obj, a) { obj.visible = a > 0.004; if (obj.material) obj.material.opacity = a; }
-
-/* ---------- marks: the site's ring nodes and square agent markers, as crisp camera-facing SDF quads ---------- */
-const MVS = `
-uniform float uPx, uViewH, uRef, uMinS, uMaxS, uPad;
-varying vec2 vP; varying float vR; varying float vD;
-void main(){
-  vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-  float d = max(0.001, -mv.z);
-  float px = uPx * clamp(uRef / d, uMinS, uMaxS);
-  float q = px + 2.0 * uPad;
-  float wpp = 2.0 * d / (projectionMatrix[1][1] * uViewH);
-  mv.xy += position.xy * q * wpp;
-  vP = position.xy * q; vR = px * 0.5; vD = d;
-  gl_Position = projectionMatrix * mv;
-}`;
-const MFS = `
-uniform vec3 uB, uF, uH, uC;
-uniform float uBW, uHalo, uHA, uFA, uOp, uShape, uRad, uCore, uSoft;
-uniform vec2 uFog;
-varying vec2 vP; varying float vR; varying float vD;
-float sd(vec2 p, float r){
-  if (uShape < 0.5) return length(p) - r;
-  float rr = min(r, uRad); vec2 q = abs(p) - vec2(r) + rr;
-  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - rr;
-}
-void main(){
-  float d = sd(vP, vR);
-  float aa = max(fwidth(d), 0.0001) * 0.7;
-  float inS = 1.0 - smoothstep(-aa, aa, d);
-  float bw = min(uBW, vR * 0.55);
-  float inF = 1.0 - smoothstep(-aa, aa, d + bw);
-  float hm = uSoft > 0.5 ? exp(-max(d, 0.0) / max(uHalo * 0.45, 0.01)) : 1.0 - smoothstep(uHalo - aa, uHalo + aa, d);
-  if (uHalo <= 0.0) hm = 0.0;
-  vec3 c = uH; float a = hm * uHA;
-  c = mix(c, uB, inS); a = mix(a, 1.0, inS);
-  c = mix(c, uF, inF); a = mix(a, uFA, inF);
-  if (uCore > 0.0) { float cm = 1.0 - smoothstep(-aa, aa, sd(vP, vR * uCore)); c = mix(c, uC, cm); a = mix(a, 1.0, cm); }
-  a *= uOp * (1.0 - smoothstep(uFog.x, uFog.y, vD));
-  if (a < 0.002) discard;
-  gl_FragColor = vec4(c, a);
-}`;
-const QUAD = new THREE.PlaneGeometry(1, 1);
-function mkMark(o) {
-  const halo = o.halo || 0;
-  const u = {
-    uPx: { value: o.px }, uViewH: viewHU, uRef: { value: o.ref ?? 9 }, uMinS: { value: o.minS ?? 0.45 }, uMaxS: { value: o.maxS ?? 1.18 },
-    uPad: { value: halo * (o.soft ? 2.6 : 1) + 2 },
-    uB: { value: new THREE.Color() }, uF: { value: new THREE.Color() }, uH: { value: new THREE.Color() }, uC: { value: new THREE.Color() },
-    uBW: { value: o.border ?? 2.5 }, uHalo: { value: halo }, uHA: { value: 0.12 }, uFA: { value: o.fA ?? 1 },
-    uOp: { value: 1 }, uShape: { value: o.shape || 0 }, uRad: { value: o.radius ?? 3 }, uCore: { value: o.core ?? 0 }, uSoft: { value: 0 },
-    uFog: fogU,
-  };
-  const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: MVS, fragmentShader: MFS, transparent: true, depthTest: false, depthWrite: false });
-  const mesh = new THREE.Mesh(QUAD, mat); mesh.frustumCulled = false; mesh.renderOrder = o.ro ?? 10;
-  const mk = { mesh, u, px: o.px, roles: { b: o.b || 'accent', f: o.f || 'surface', h: o.h || 'accent', c: o.c || o.b || 'accent' } };
-  hooks.push(() => {
-    u.uB.value.copy(PAL[mk.roles.b]); u.uF.value.copy(PAL[mk.roles.f]); u.uH.value.copy(PAL[mk.roles.h]); u.uC.value.copy(PAL[mk.roles.c]);
-    const ha = o.haloA || [0.12, 0.17]; u.uHA.value = C.dark ? ha[1] : ha[0];
-    u.uSoft.value = (o.soft === true || (o.soft === 'dark' && C.dark)) ? 1 : 0;
-  });
-  if (o.pos) mesh.position.copy(o.pos);
-  (o.parent || scene).add(mesh);
-  return mk;
-}
-function markA(mk, a, pxK = 1) { mk.mesh.visible = a > 0.004; mk.u.uOp.value = a; mk.u.uPx.value = mk.px * pxK; }
+const clockParts = (T) => dayParts(CLOCK0 + T);
+const stamp = (T) => timeHTML(CLOCK0 + T);
 
 /* ---------- labels (HTML in the site fonts, styled by the site variables) ---------- */
 function mkLabel(html, cls, parent, pos) {
-  const el = document.createElement('div'); el.className = 'ag-a-o';
+  const el = document.createElement('div'); el.className = 'ck-o';
   const inner = document.createElement('div'); inner.className = cls; inner.innerHTML = html; el.appendChild(inner);
   const obj = new CSS2DObject(el);
   if (pos) obj.position.copy(pos);
   (parent || scene).add(obj);
   obj.visible = false; el.style.opacity = '0'; el.style.display = 'none';
   LR.domElement.appendChild(el);   /* in the layer from the start, so it can be measured before its first render */
-  const k = (cls.match(/ag-a-(rr|r|lf|u2|u3|ur|u|d|c)\b/) || [])[1] || 'c';
+  const k = (cls.match(/\bck-(rr|r|lf|u2|u3|ur|u|d|c)\b/) || [])[1] || 'c';
   const kp = /\bsd\b/.test(cls) ? 'sd' : /\bsu\b/.test(cls) ? 'su' : /\blo-l\b/.test(cls) ? 'lf' : /\blo-r\b/.test(cls) ? 'r' : /\bhi3\b/.test(cls) ? 'u3' : /\bpc\b/.test(cls) ? 'c' : /\bhi2\b/.test(cls) ? 'hi2' : /\bhi\b/.test(cls) ? 'u' : /\bdn\b/.test(cls) ? 'lfd' : /\bpr\b/.test(cls) ? 'r' : /\bpl\b/.test(cls) ? 'lf' : /\bsd2\b/.test(cls) ? 'sd2' : k;
-  const lb = { obj, el, inner, a: -1, k, kp, card: /ag-a-card/.test(html), w: 0, h: 0, tr: '' };
+  const lb = { obj, el, inner, a: -1, k, kp, card: /ck-card/.test(html), w: 0, h: 0, tr: '' };
   LABELS.push(lb);
   return lb;
 }
@@ -302,134 +156,58 @@ function setA(lb, a) {
   a = a < 0.01 ? 0 : a > 0.995 ? 1 : Math.round(a * 200) / 200;
   if (a !== lb.a) { lb.a = a; lb.obj.visible = a > 0; }
 }
-function dfade(obj, k = 1) {
-  obj.getWorldPosition(tmp);
-  const d = tmp.distanceTo(cam.position);
-  return 1 - ramp(d, fogU.value.x * 1.05 * k, fogU.value.y * 0.72 * k);
-}
 const ndc = new V3();
-/* labels fade before they reach the bottom or side edge of the stage */
-function edgeK(obj, both) {
-  obj.getWorldPosition(ndc); ndc.project(cam);
-  if (ndc.z > 1) return 0;
-  const k = Math.min(ramp(ndc.y, -0.97, -0.8), ramp(1 - Math.abs(ndc.x), 0.02, 0.14));
-  return both ? Math.min(k, ramp(ndc.y, 0.86, 0.72)) : k;
-}
 /* records that slide past the camera thin out, so the near field stays quiet (the end card shows them all) */
 function nearK(z) {
   const d = fogU.value.x / 0.8;
   return Math.max(F.endK, ramp(cam.position.z - z, d * 0.5, d * 0.86));
 }
-function sty(el, prop, v) { if (el['_' + prop] !== v) { el['_' + prop] = v; el.style[prop] = v; } }
 
-const IC = {
-  check: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.6l3 3 6.6-7.2"/></svg>',
-  key: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.9" cy="8" r="2.7"/><path d="M7.6 8h6.2M11.6 8v2.3M13.8 8v1.7"/></svg>',
-  lock: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7.2" width="10" height="6.8" rx="1.6"/><path class="sh" d="M5.3 7.2V5.3a2.7 2.7 0 0 1 5.4 0v1.9"/></svg>',
-  doc: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5.4L12.4 4.8v9.4H4z"/><path d="M9.2 1.8v3.2h3.2M6 8.4h4.4M6 10.8h3"/></svg>',
-};
+
 const pat = (bits) => '<span class="ag-a-pat">' + bits.map((b) => '<i' + (b ? ' class="on"' : '') + '></i>').join('') + '</span>';
 const FP = [3, 1, 4, 2, 2, 4, 1, 3, 4, 2, 1, 3, 2, 4];
 const fp = () => '<span class="ag-a-fp">' + FP.map((h) => '<i style="height:' + (3 + h * 2.2) + 'px"></i>').join('') + '</span>';
 
+/* this scene's own label styles; the shared ones (.ck-) are the kit's */
 const CSS = `
-.ag-a-root{position:absolute;inset:0;pointer-events:none;overflow:hidden;
-  --ag-ink:color-mix(in oklab,var(--accent) 64%,black);
-  --ag-chip:color-mix(in oklab,var(--accent) 11%,var(--surface));
-  --ag-plate:color-mix(in srgb,var(--surface) 94%,transparent);}
-:root[data-variant="eclipse"] .ag-a-root{--ag-ink:var(--accent);--ag-chip:color-mix(in oklab,var(--accent) 16%,var(--surface));}
-.ag-a-root>canvas{position:absolute;inset:0;}
-.ag-a-lay{position:absolute;top:0;left:0;pointer-events:none;}
-.ag-a-o{position:absolute;top:0;left:0;}
-.ag-a-o svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-.ag-a-r{transform:translate(calc(50% + 14px),0);}
-.ag-a-lf{transform:translate(calc(-50% - 14px),0);text-align:right;}
-.ag-a-u{transform:translate(0,calc(-50% - 17px));}
-.ag-a-u2{transform:translate(var(--sx,0px),calc(-50% - 50px));}
-.ag-a-u3{transform:translate(var(--sx,0px),calc(-50% - 72px));}
-.ag-a-rr{transform:translate(calc(50% + 78px),calc(50% - 60px));}
-.ag-a-d{transform:translate(0,calc(50% + 15px));}
-.ag-a-c{transform:none;}
-.ag-a-ur{transform:translate(calc(50% + 6px),calc(-50% - 50px));}
-
-.ag-a-n{display:block;font:500 9.5px/1.2 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--fg-2);white-space:nowrap;}
-.ag-a-t{display:block;font:400 11px/1.2 var(--f-mono);letter-spacing:.01em;color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums;}
-.ag-a-t i{font-style:normal;color:var(--ag-ink);}
-.ag-a-node{display:flex;flex-direction:column;gap:3px;padding:3px 6px;border-radius:6px;background:var(--ag-plate);}
-.ag-a-node .ag-a-n{color:var(--ag-ink);}
-.ag-a-node.big{background:var(--surface);}
-.ag-a-node.big .ag-a-n{font-weight:600;}
-.ag-a-cur{display:flex;flex-direction:column;gap:3px;align-items:flex-end;padding:3px 6px;border-radius:6px;background:var(--ag-plate);}
-.ag-a-cur .ag-a-n{color:var(--fg);}
-.ag-a-tk{font:400 10px/1 var(--f-mono);color:var(--fg-3);letter-spacing:.02em;white-space:nowrap;font-variant-numeric:tabular-nums;}
-.ag-a-ch{font:500 9.5px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3);white-space:nowrap;padding:3px 5px;border-radius:5px;background:var(--ag-plate);}
-.ag-a-ch b{color:var(--ag-ink);font-weight:500;margin-right:7px;}
-.ag-a-lab{font:500 9.5px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3);white-space:nowrap;padding:3px 5px;border-radius:5px;background:var(--ag-plate);}
-.ag-a-lab.g{color:var(--ag-ink);}
-
-.ag-a-tag{display:flex;align-items:center;gap:7px;padding:6px 10px 6px 8px;border-radius:9px;background:var(--surface);
-  border:1px solid var(--line-2);font:500 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg);white-space:nowrap;}
-.ag-a-tag>b{width:8px;height:8px;border-radius:2px;background:var(--fg);flex:none;}
-.ag-a-tag.g{color:var(--ag-ink);border-color:color-mix(in oklab,var(--accent) 40%,var(--line-2));}
-.ag-a-tag.g>b{background:var(--accent);}
-.ag-a-o .ag-a-tag svg{width:13px;height:13px;}
-.ag-a-o .ag-a-tag svg.ag-a-lk{width:18px;height:18px;margin:-4px -1px -3px -2px;overflow:visible;stroke-width:1.7;}
-.ag-a-tag.lk{color:var(--fg);border-color:color-mix(in oklab,var(--accent) 60%,var(--line-2));}
-.ag-a-tag.lk svg.ag-a-lk{color:var(--ag-ink);}
+.ck-o .ck-tag svg.ag-a-lk{width:18px;height:18px;margin:-4px -1px -3px -2px;overflow:visible;stroke-width:1.7;}
+.ck-tag.lk{color:var(--fg);border-color:color-mix(in oklab,var(--accent) 60%,var(--line-2));}
+.ck-tag.lk svg.ag-a-lk{color:var(--ck-ink);}
 .ag-a-ld{position:relative;}
-.ag-a-u3.ag-a-ld{--ld:62px;}
-.ag-a-sm .ag-a-u3 .ag-a-card{transform-origin:50% 100%;}
+.ck-u3.ag-a-ld{--ld:62px;}
+.ck-sm .ck-u3 .ck-card{transform-origin:50% 100%;}
 .ag-a-ld::after{content:"";position:absolute;left:calc(50% - var(--sx,0px));top:100%;height:var(--ld,41px);border-left:1px solid color-mix(in oklab,var(--accent) 55%,var(--line-2));}
-.ag-a-ck{display:inline-flex;overflow:hidden;max-width:0;margin-left:-7px;color:var(--ag-ink);}
+.ag-a-ck{display:inline-flex;overflow:hidden;max-width:0;margin-left:-7px;color:var(--ck-ink);}
 .ag-a-ck svg{stroke-width:2.2;}
 
-.ag-a-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;background:var(--ag-chip);color:var(--ag-ink);
-  font:500 9.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;}
-.ag-a-chip.ink{background:var(--fg);color:var(--surface);}
-.ag-a-chip.out{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line-2);}
-.ag-a-chip svg{stroke-width:2;}
-.ag-a-o .ag-a-sig{width:46px;height:14px;display:block;margin-top:5px;}
+.ck-o .ag-a-sig{width:46px;height:14px;display:block;margin-top:5px;}
 .ag-a-sig path{fill:none;stroke:var(--fg);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
 .ag-a-sigw{display:flex;flex-direction:column;align-items:flex-start;}
-.ag-a-lf .ag-a-sigw{align-items:flex-end;}
+.ck-lf .ag-a-sigw{align-items:flex-end;}
 
-.ag-a-card{background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:10px 12px 11px;
-  box-shadow:0 1px 2px color-mix(in oklab,var(--fg) 4%,transparent),0 14px 34px -22px color-mix(in oklab,var(--fg) 35%,transparent);font:400 12px/1.35 var(--f-body);color:var(--fg);white-space:nowrap;}
-:root[data-variant="eclipse"] .ag-a-card{box-shadow:0 18px 40px -24px color-mix(in oklab,var(--bg) 90%,transparent);}
-.ag-a-k{display:flex;align-items:center;gap:6px;font:500 9.5px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3);}
-.ag-a-k b{color:var(--ag-ink);font-weight:500;}
-.ag-a-k .ag-a-ok{margin-left:auto;color:var(--ag-ink);display:inline-flex;}
 .ag-a-fp{display:flex;align-items:flex-end;gap:2px;height:13px;margin:9px 0 8px;}
 .ag-a-fp i{width:3px;border-radius:1px;background:var(--fg);}
-.ag-a-row{display:flex;align-items:center;gap:6px;font:500 9.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3);margin-top:6px;}
-.ag-a-row.g{color:var(--ag-ink);}
-.ag-a-o .ag-a-row svg{width:11px;height:11px;stroke-width:2.2;}
 .ag-a-cert{min-width:128px;}
-.ag-a-eq{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);
-  font:500 13px/1 var(--f-mono);color:var(--ag-ink);}
 
 .ag-a-pat{display:inline-flex;gap:3px;}
 .ag-a-pat i{width:7px;height:7px;border-radius:2px;box-shadow:inset 0 0 0 1.3px currentColor;}
 .ag-a-pat i.on{background:currentColor;}
-.ag-a-cap{display:inline-flex;align-items:center;gap:6px;padding:5px 7px;border-radius:7px;background:var(--surface);color:var(--fg-3);
-  box-shadow:inset 0 0 0 1px var(--line-2);font:500 9.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;}
-.ag-a-cap.m{color:var(--ag-ink);background:var(--ag-chip);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--accent) 45%,transparent);}
 
 .ag-a-props{display:flex;gap:8px;}
 .ag-a-prop{width:96px;padding:9px 10px 10px;border-radius:10px;}
-.ag-a-prop .ag-a-k{font-size:9px;}
+.ag-a-prop .ck-k{font-size:9px;}
 .ag-a-prop>i{display:block;height:4px;border-radius:2px;background:var(--line-2);margin-top:7px;}
 .ag-a-prop>i:first-of-type{margin-top:10px;}
 .ag-a-prop.m{border-color:color-mix(in oklab,var(--accent) 55%,var(--line-2));}
 .ag-a-prop.m>i{background:color-mix(in oklab,var(--accent) 35%,var(--line-2));}
 
 .ag-a-terms{width:214px;white-space:normal;padding:9px 10px 10px;}
-.ag-a-terms .ag-a-k{margin-bottom:8px;}
+.ag-a-terms .ck-k{margin-bottom:8px;}
 .ag-a-tl{display:flex;flex-wrap:wrap;gap:5px;}
-.ag-a-terms .ag-a-chip{background:var(--surface);color:var(--fg-3);box-shadow:inset 0 0 0 1px var(--line-2);}
-.ag-a-terms .ag-a-chip svg{display:none;}
-.ag-a-terms .ag-a-chip.on{background:var(--ag-chip);color:var(--ag-ink);box-shadow:none;}
-.ag-a-terms .ag-a-chip.on svg{display:block;}
+.ag-a-terms .ck-chip{background:var(--surface);color:var(--fg-3);box-shadow:inset 0 0 0 1px var(--line-2);}
+.ag-a-terms .ck-chip svg{display:none;}
+.ag-a-terms .ck-chip.on{background:var(--ck-chip);color:var(--ck-ink);box-shadow:none;}
+.ag-a-terms .ck-chip.on svg{display:block;}
 
 .ag-a-con{padding:11px 13px 12px;}
 .ag-a-cols{display:grid;grid-template-columns:auto auto;gap:0 14px;margin-top:9px;}
@@ -438,13 +216,13 @@ const CSS = `
 .ag-a-colh{font:500 8.5px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);margin-bottom:2px;}
 .ag-a-tx{font:400 11.5px/1.15 var(--f-body);color:var(--fg);}
 .ag-a-cd{font:400 10px/1.15 var(--f-mono);color:var(--fg-2);}
-.ag-a-cd b{font-weight:400;color:var(--ag-ink);}
+.ag-a-cd b{font-weight:400;color:var(--ck-ink);}
 .ag-a-hash{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);display:flex;align-items:center;gap:6px;
   font:400 10px/1 var(--f-mono);color:var(--fg-3);}
-.ag-a-hash b{font-weight:500;color:var(--ag-ink);margin-left:auto;display:inline-flex;align-items:center;gap:5px;letter-spacing:.12em;}
-.ag-a-rules .ag-a-row{font-size:10px;margin-top:7px;}
-.ag-a-rules .ag-a-row.no{color:var(--fg-3);}
-.ag-a-rules .ag-a-row.no span{text-decoration:line-through;}
+.ag-a-hash b{font-weight:500;color:var(--ck-ink);margin-left:auto;display:inline-flex;align-items:center;gap:5px;letter-spacing:.12em;}
+.ag-a-rules .ck-row{font-size:10px;margin-top:7px;}
+.ag-a-rules .ck-row.no{color:var(--fg-3);}
+.ag-a-rules .ck-row.no span{text-decoration:line-through;}
 
 .ag-a-set{display:flex;align-items:center;gap:6px;}
 .ag-a-ev{min-width:132px;}
@@ -455,39 +233,34 @@ const CSS = `
 .ag-a-bars i u{position:absolute;left:0;right:0;bottom:0;background:var(--accent);}
 .ag-a-bars em{font:500 8.5px/1 var(--f-mono);font-style:normal;letter-spacing:.1em;color:var(--fg-3);}
 
-.ag-a-sm .ag-a-tag{font-size:8.5px;letter-spacing:.1em;padding:4px 7px 4px 6px;gap:5px;border-radius:7px;}
-.ag-a-sm .ag-a-tag>b{width:6px;height:6px;}
-.ag-a-sm .ag-a-chip,.ag-a-sm .ag-a-cap{font-size:8.5px;letter-spacing:.1em;padding:4px 6px;}
-.ag-a-sm .sd{transform:translate(0,calc(50% + 14px));}
-.ag-a-sm .sd .ag-a-sigw,.ag-a-sm .su .ag-a-sigw{align-items:center;}
-.ag-a-sm .su{transform:translate(0,calc(-50% - 44px));}
-.ag-a-sm .ag-a-lf.dn{transform:translate(calc(-50% - 14px),11px);}
-.ag-a-sm .ag-a-lf.pr{transform:translate(calc(50% + 14px),0);}
-.ag-a-sm .ag-a-r.pl{transform:translate(calc(-50% - 14px),0);}
-.ag-a-sm .ag-a-node.pl{align-items:flex-end;}
-.ag-a-sm .sd2{transform:translate(0,calc(50% + 34px));}
-.ag-a-sm .ag-a-u.lo-l{transform:translate(calc(-50% - 14px),0);}
-.ag-a-sm .ag-a-u.lo-r{transform:translate(calc(50% + 14px),0);}
-.ag-a-sm .ag-a-u2.hi3{transform:translate(var(--sx,0px),calc(-50% - 72px));--ld:62px;}
-.ag-a-sm .ag-a-rr.pc{transform:none;}
-.ag-a-sm .ag-a-o .ag-a-tag svg.ag-a-lk{width:15px;height:15px;}
-.ag-a-sm .ag-a-r.hi{transform:translate(0,calc(-50% - 17px));}
-.ag-a-sm .ag-a-u2.hi2{transform:translate(0,calc(-50% - 66px));}
-.ag-a-sm .ag-a-ur .ag-a-card{transform-origin:0 100%;}
-.ag-a-sm .ag-a-con{padding:9px 10px 10px;position:relative;}
-.ag-a-sm .ag-a-hash{position:absolute;top:9px;right:10px;margin:0;padding:0;border:0;font-size:0;}
-.ag-a-sm .ag-a-hash b{font-size:8.5px;}
-.ag-a-sm .ag-a-cols{gap:0 10px;margin-top:7px;}
-.ag-a-sm .ag-a-col{gap:3px;}
-.ag-a-sm .ag-a-col+.ag-a-col{padding-left:10px;}
-.ag-a-sm .ag-a-tx{font-size:10.5px;}
-.ag-a-sm .ag-a-cd{font-size:9px;}
-.ag-a-sm .ag-a-card{transform:scale(.84);}
-.ag-a-sm .ag-a-u2 .ag-a-card{transform-origin:50% 100%;}
-.ag-a-sm .ag-a-t{font-size:10.5px;}
-.ag-a-sm .ag-a-n{font-size:9px;}
-.ag-a-sm .ag-a-prop{width:78px;}
-.ag-a-sm .ag-a-props{gap:5px;}
+.ck-sm .sd{transform:translate(0,calc(50% + 14px));}
+.ck-sm .sd .ag-a-sigw,.ck-sm .su .ag-a-sigw{align-items:center;}
+.ck-sm .su{transform:translate(0,calc(-50% - 44px));}
+.ck-sm .ck-lf.dn{transform:translate(calc(-50% - 14px),11px);}
+.ck-sm .ck-lf.pr{transform:translate(calc(50% + 14px),0);}
+.ck-sm .ck-r.pl{transform:translate(calc(-50% - 14px),0);}
+.ck-sm .ck-node.pl{align-items:flex-end;}
+.ck-sm .sd2{transform:translate(0,calc(50% + 34px));}
+.ck-sm .ck-u.lo-l{transform:translate(calc(-50% - 14px),0);}
+.ck-sm .ck-u.lo-r{transform:translate(calc(50% + 14px),0);}
+.ck-sm .ck-u2.hi3{transform:translate(var(--sx,0px),calc(-50% - 72px));--ld:62px;}
+.ck-sm .ck-rr.pc{transform:none;}
+.ck-sm .ck-o .ck-tag svg.ag-a-lk{width:15px;height:15px;}
+.ck-sm .ck-r.hi{transform:translate(0,calc(-50% - 17px));}
+.ck-sm .ck-u2.hi2{transform:translate(0,calc(-50% - 66px));}
+.ck-sm .ck-ur .ck-card{transform-origin:0 100%;}
+.ck-sm .ag-a-con{padding:9px 10px 10px;position:relative;}
+.ck-sm .ag-a-hash{position:absolute;top:9px;right:10px;margin:0;padding:0;border:0;font-size:0;}
+.ck-sm .ag-a-hash b{font-size:8.5px;}
+.ck-sm .ag-a-cols{gap:0 10px;margin-top:7px;}
+.ck-sm .ag-a-col{gap:3px;}
+.ck-sm .ag-a-col+.ag-a-col{padding-left:10px;}
+.ck-sm .ag-a-tx{font-size:10.5px;}
+.ck-sm .ag-a-cd{font-size:9px;}
+.ck-sm .ck-card{transform:scale(.84);}
+.ck-sm .ck-u2 .ck-card{transform-origin:50% 100%;}
+.ck-sm .ag-a-prop{width:78px;}
+.ck-sm .ag-a-props{gap:5px;}
 `;
 
 /* =====================================================================================
@@ -509,7 +282,7 @@ function buildGround() {
   mkSegs(ma, 'tickMajor', 1, { ro: 1 });
   mkSegs([-0.2, 0, zT(TA0), 0.2, 0, zT(TA0), -0.2, 0, zT(TA1), 0.2, 0, zT(TA1)], 'tickMajor', 1.2, { ro: 1 });
   for (const T of labs) {
-    const lb = mkLabel(clockParts(T)[0], 'ag-a-lf ag-a-tk', scene, new V3(-0.22, 0, zT(T)));
+    const lb = mkLabel(clockParts(T)[0], 'ck-lf ck-tk', scene, new V3(-0.22, 0, zT(T)));
     ACT.push(() => {
       const near = zT(T) - F.zN;                    /* > 0: behind the present */
       const a = (near > 0 ? ramp(near, 1.5, 2.6) : ramp(-near, 2.6, 3.6)) * dfade(lb.obj, 0.9) * edgeK(lb.obj, true);
@@ -548,7 +321,7 @@ function buildGround() {
     fills.forEach((m) => { m.visible = a > 0; });
   });
   /* LEDGER name rides just ahead of the present while it matters */
-  const ledL = mkLabel('Ledger', 'ag-a-r ag-a-lab g', scene);
+  const ledL = mkLabel('Ledger', 'ck-r ck-lab g', scene);
   ledL.avoid = true;   /* it slides clear of a card instead of hiding under it */
   ACT.push(() => {
     ledL.obj.position.set(X, 0, F.zN - (F.sm ? 2.2 : 3.0));
@@ -573,9 +346,9 @@ function mkEntity(key, o) {
   if (!o.air) e.stem = mkLine([[0, 0, 0], [0, y, 0]], o.stemRole || 'lane', 1, { parent: g, ro: 5 });
   e.head = mkMark({ shape: 1, px: o.px || 15, border: o.bw || 2, radius: o.rad ?? 3.5, b: o.role, f: 'surface', core: o.core ?? 0.42, c: o.role, halo: o.halo || 0, haloA: [0.12, 0.2], soft: o.halo ? 'dark' : false, parent: g, pos: new V3(0, y, 0), ro: 12, ref: 9 });
   if (!o.air) e.foot = mkMark({ shape: 0, px: 5, border: 2.5, b: o.laneRole || 'lane', f: o.laneRole || 'lane', parent: g, ro: 6 });
-  if (o.tag) { e.tag = mkLabel(o.tag, o.tagCls || 'ag-a-u', g, new V3(0, y, 0)); e.tag.solid = true; e.tag.phoneHide = !!o.phoneHide; }
+  if (o.tag) { e.tag = mkLabel(o.tag, o.tagCls || 'ck-u', g, new V3(0, y, 0)); e.tag.solid = true; e.tag.phoneHide = !!o.phoneHide; }
   /* the end card names the two agents once, at the start of their lanes (nearest the camera) */
-  if (o.endTag) { e.name = mkLabel(o.tag, 'ag-a-lf' + (o.endTag === 'r' ? ' pr' : ''), scene, new V3(x, 0, zT(o.t0))); e.name.keep = true; }
+  if (o.endTag) { e.name = mkLabel(o.tag, 'ck-lf' + (o.endTag === 'r' ? ' pr' : ''), scene, new V3(x, 0, zT(o.t0))); e.name.keep = true; }
   e.lane = mkLine([[x, ly, zT(o.t0)], [x, ly, zT(o.t1)]], o.laneRole || 'lane', o.laneW || 1.25, { reveal: true, ro: 1 });
   e.fut = mkLine([[0, ly, 0], [0, ly, -15]], 'laneFut', 1, { parent: g, ro: 1 });
   e.caps = mkSegs([x - 0.13, ly, zT(o.t0), x + 0.13, ly, zT(o.t0)], o.laneRole || 'lane', 1.25, { ro: 1 });
@@ -626,7 +399,7 @@ function mkArc(k0, t0, k1, t1, kind, o = {}) {
   const drops = [[k0, x0, y0], [k1, x1, y1]].filter(([k, , y]) => k !== 'A' && k !== 'S' && y > 0).flatMap(([, x, y]) => [x, 0, 0, x, y, 0]);
   if (drops.length) A.drop = mkSegs(drops, null, 1, { parent: grp, ro: 3 });
   /* the chip rides the message: under it when it leaves an agent (clear of the tag above), over it when it leaves the axis */
-  if (o.chip) { A.chip = mkLabel(o.chip, k0 === 'A' ? 'ag-a-u' : 'ag-a-d', grp); A.chip.arc = true; A.chip.t0 = t0; }
+  if (o.chip) { A.chip = mkLabel(o.chip, k0 === 'A' ? 'ck-u' : 'ck-d', grp); A.chip.arc = true; A.chip.t0 = t0; }
   ARCS.push(A);
   return A;
 }
@@ -662,7 +435,7 @@ const RING = Array.from({ length: 65 }, (_, i) => { const a = (i / 64) * Math.PI
 function mkNode(T, noun, o = {}) {
   const z = zT(T);
   const m = mkMark({ shape: 0, px: o.big ? 19 : 15, border: 2.5, b: 'accent', f: 'surface', halo: o.big ? 6 : 4.5, haloA: [0.13, 0.2], soft: 'dark', pos: new V3(0, 0, z), ro: 13, ref: 9, minS: 0.5 });
-  const lb = mkLabel('<span class="ag-a-n">' + noun + '</span>' + stamp(T), 'ag-a-r ag-a-node' + (o.big ? ' big' : '') + (o.pl ? ' pl' : ''), scene, new V3(0, 0, z));
+  const lb = mkLabel('<span class="ck-n">' + noun + '</span>' + stamp(T), 'ck-r ck-node' + (o.big ? ' big' : '') + (o.pl ? ' pl' : ''), scene, new V3(0, 0, z));
   const rip = mkLine(RING, 'accent', 1.25, { ro: 3 });
   rip.position.set(0, 0, z);
   lb.keep = !!o.keep;
@@ -693,7 +466,7 @@ function buildStory() {
   const hs = (l, f) => at('handshake', l, f), al = (l, f) => at('align', l, f), ag = (l, f) => at('agree', l, f);
   const lk = (l, f) => at('lock', l, f), rn = (l, f) => at('run', l, f);
   const sc0 = ST.scale.s;
-  const tagAg = (name) => '<div class="ag-a-tag"><b></b>' + name + '<em class="ag-a-ck">' + IC.check + '</em></div>';
+  const tagAg = (name) => '<div class="ck-tag"><b></b>' + name + '<em class="ag-a-ck">' + IC.check + '</em></div>';
 
   /* ---- parties ---- */
   const B = mkEntity('B', { t0: -0.6, t1: TF, ap: 0.08, role: 'ink', tag: tagAg('Buyer agent'), endTag: true });
@@ -711,15 +484,15 @@ function buildStory() {
   mkEntity('P2', { t0: al(0, 0.1), t1: al(2, 0.05), role: 'fg3', laneRole: 'line2', stemRole: 'line2', px: 13, alpha: (T) => win(T, al(0, 0.1), al(2, 0.12), 0.5, 0.45), laneA: candLane });
   mkEntity('P3', { t0: al(0, 0.16), t1: al(2, 0.05), role: 'fg3', laneRole: 'line2', stemRole: 'line2', px: 13, alpha: (T) => win(T, al(0, 0.16), al(2, 0.12), 0.5, 0.45), laneA: candLane });
   const tCon = ag(0, 0.15), tSet = lk(0, 0.08), tVer = rn(0, 0.08);
-  mkEntity('C', { t0: tCon, t1: TF, role: 'accent', laneRole: 'accentRec', stemRole: 'accentRec', px: 13, halo: 4, tagCls: 'ag-a-u lo-l', phoneHide: true, tag: '<div class="ag-a-tag g"><b></b>Agent contract</div>' });
-  mkEntity('S', { t0: tSet, t1: TF, role: 'ink', air: true, px: 16, core: 0, bw: 2, rad: 4, laneRole: 'lane', tagCls: 'ag-a-r hi', phoneHide: true, tag: '<div class="ag-a-set"><div class="ag-a-tag">' + IC.lock.replace('<svg ', '<svg class="ag-a-lk" ') + 'Settlement provider</div><span class="ag-a-chip ink sf">Funds</span></div>' });
-  mkEntity('V', { t0: tVer, t1: TF, role: 'accent', laneRole: 'accentRec', stemRole: 'accentRec', px: 13, halo: 4, tagCls: 'ag-a-u lo-r', phoneHide: true, tag: '<div class="ag-a-tag g"><b></b>Verification</div>' });
+  mkEntity('C', { t0: tCon, t1: TF, role: 'accent', laneRole: 'accentRec', stemRole: 'accentRec', px: 13, halo: 4, tagCls: 'ck-u lo-l', phoneHide: true, tag: '<div class="ck-tag g"><b></b>Agent contract</div>' });
+  mkEntity('S', { t0: tSet, t1: TF, role: 'ink', air: true, px: 16, core: 0, bw: 2, rad: 4, laneRole: 'lane', tagCls: 'ck-r hi', phoneHide: true, tag: '<div class="ag-a-set"><div class="ck-tag">' + IC.lock.replace('<svg ', '<svg class="ag-a-lk" ') + 'Settlement provider</div><span class="ck-chip ink sf">Funds</span></div>' });
+  mkEntity('V', { t0: tVer, t1: TF, role: 'accent', laneRole: 'accentRec', stemRole: 'accentRec', px: 13, halo: 4, tagCls: 'ck-u lo-r', phoneHide: true, tag: '<div class="ck-tag g"><b></b>Verification</div>' });
 
   /* ---- the present on the axis: Clockchain's clock ---- */
   const nowG = new THREE.Group(); scene.add(nowG);
   const cur = mkMark({ shape: 0, px: 18, border: 2.5, b: 'accent', f: 'surface', halo: 6, haloA: [0.14, 0.24], soft: 'dark', parent: nowG, ro: 15, ref: 9, minS: 0.6 });
   const pulse = mkMark({ shape: 0, px: 18, border: 1.5, b: 'accent', f: 'surface', fA: 0, parent: nowG, ro: 11, ref: 9, minS: 0.6 });
-  const curL = mkLabel('<span class="ag-a-n">Clockchain</span><span class="ag-a-t"><b style="font-weight:400"></b><i></i></span>', 'ag-a-lf ag-a-cur dn', nowG);
+  const curL = mkLabel('<span class="ck-n">Clockchain</span><span class="ck-t"><b style="font-weight:400"></b><i></i></span>', 'ck-lf ck-cur dn', nowG);
   curL.solid = true;
   const curH = curL.inner.querySelector('b'), curM = curL.inner.querySelector('i');
   ACT.push(() => {
@@ -739,9 +512,9 @@ function buildStory() {
   });
 
   /* ---- 02 Invite: buyer -> Clockchain -> provider ---- */
-  mkArc('B', at('invite', 0, 0.06), 'A', at('invite', 0, 0.3), 'i', { chip: '<span class="ag-a-chip out">Invite</span>' });
+  mkArc('B', at('invite', 0, 0.06), 'A', at('invite', 0, 0.3), 'i', { chip: '<span class="ck-chip out">Invite</span>' });
   mkNode(at('invite', 0, 0.3), 'Invite');
-  mkArc('A', at('invite', 0, 0.38), 'P', at('invite', 0, 0.66), 'g', { chip: '<span class="ag-a-chip">Invite</span>' });
+  mkArc('A', at('invite', 0, 0.38), 'P', at('invite', 0, 0.66), 'g', { chip: '<span class="ck-chip">Invite</span>' });
 
   /* ---- 03 Join: one private session (a bounded space), a scope around each agent ---- */
   const tS = at('join', 0, 0.1), tSE = al(0, 0), SX = L + 0.78, SR = 0.38, zs = zT(tS);
@@ -756,7 +529,7 @@ function buildStory() {
   const sfm = new THREE.MeshBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, fog: true });
   hooks.push(() => sfm.color.copy(PAL.ink));
   const sfill = new THREE.Mesh(QUAD, sfm); sfill.rotation.x = -Math.PI / 2; sfill.renderOrder = 0; scene.add(sfill);
-  const sesL = mkLabel('Private session', 'ag-a-r ag-a-lab', scene);
+  const sesL = mkLabel('Private session', 'ck-r ck-lab', scene);
   ACT.push(() => {
     const T = F.T, on = ramp(T, tS, tS + 0.7);
     const rec = T < tSE ? 1 : lerp(1, 0.5, ramp(T, tSE, tSE + 0.8));
@@ -775,7 +548,7 @@ function buildStory() {
   const br = []; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sz]) => { br.push(sx * sq, 0, sz * sq, sx * (sq - arm), 0, sz * sq, sx * sq, 0, sz * sq, sx * sq, 0, sz * (sq - arm)); });
   [B, P].forEach((e, i) => {
     const s = mkSegs(br, 'ink', 1.4, { parent: e.g, ro: 5 });
-    const lb = mkLabel('Scope', (i ? 'ag-a-r' : 'ag-a-lf') + ' ag-a-lab', e.g, new V3((i ? 1 : -1) * sq, 0, sq));
+    const lb = mkLabel('Scope', (i ? 'ck-r' : 'ck-lf') + ' ck-lab', e.g, new V3((i ? 1 : -1) * sq, 0, sq));
     ACT.push(() => {
       const T = F.T;
       const a = win(T, at('join', 0, 0.42), al(0, 0.1), 0.45, 0.45);
@@ -792,7 +565,7 @@ function buildStory() {
   mkArc('P', at('verify', 0, 0.26), 'A', at('verify', 0, 0.5), 'g');
   mkNode(at('verify', 0, 0.5), 'ERC-8004');
   [B, P].forEach((e, i) => {
-    const lb = mkLabel('<span class="ag-a-chip">' + IC.check + 'Identity</span>', (i ? 'ag-a-r' : 'ag-a-lf') + ' su', e.g, new V3(0, HEAD, 0));
+    const lb = mkLabel('<span class="ck-chip">' + IC.check + 'Identity</span>', (i ? 'ck-r' : 'ck-lf') + ' su', e.g, new V3(0, HEAD, 0));
     ACT.push(() => setA(lb, win(F.T, at('verify', 0, 0.55), hs(0, 0.04), 0.35, 0.3)));
   });
 
@@ -800,7 +573,7 @@ function buildStory() {
   /* line 0: each agent signs on its own machine; nothing travels to Clockchain */
   const SIG = '<svg class="ag-a-sig" viewBox="0 0 46 14" aria-hidden="true"><path pathLength="1" stroke-dasharray="1" d="M2 10.5c3-7 6-8 6.5-3s2.4 5 5-1.2 4.6-5 5.2.4 3 4.4 5.6-1.6 4-3.8 5.6.6 3.6 3 5.8-.8 4.4-2.6 8.3-.4"/></svg>';
   [B, P].forEach((e, i) => {
-    const lb = mkLabel('<div class="ag-a-sigw"><span class="ag-a-chip out">' + IC.key + 'Signature</span>' + SIG + '</div>', (i ? 'ag-a-r' : 'ag-a-lf') + ' su', e.g, new V3(0, HEAD - 0.06, 0));
+    const lb = mkLabel('<div class="ag-a-sigw"><span class="ck-chip out">' + IC.key + 'Signature</span>' + SIG + '</div>', (i ? 'ck-r' : 'ck-lf') + ' su', e.g, new V3(0, HEAD - 0.06, 0));
     const path = lb.inner.querySelector('path');
     ACT.push(() => {
       const T = F.T;
@@ -815,10 +588,10 @@ function buildStory() {
   mkArc('A', hs(1, 0.22), 'P', hs(1, 0.39), 'i');
   mkArc('A', hs(1, 0.22), 'B', hs(1, 0.39), 'i');
   if (MORE) mkNode(hs(1, 0.2), 'Certificate');   /* both signed messages reach Clockchain */
-  const certHTML = '<div class="ag-a-card ag-a-cert"><div class="ag-a-k">Certificate<span class="ag-a-ok">' + IC.check + '</span></div>' + fp() +
-    '<div class="ag-a-row">' + IC.key + 'Signed</div><div class="ag-a-row g anc">' + IC.check + 'Anchored</div></div>';
+  const certHTML = '<div class="ck-card ag-a-cert"><div class="ck-k">Certificate<span class="ck-ok">' + IC.check + '</span></div>' + fp() +
+    '<div class="ck-row">' + IC.key + 'Signed</div><div class="ck-row g anc">' + IC.check + 'Anchored</div></div>';
   [B, P].forEach((e) => {
-    const lb = mkLabel(certHTML, 'ag-a-u2', e.g, new V3(0, HEAD, 0));
+    const lb = mkLabel(certHTML, 'ck-u2', e.g, new V3(0, HEAD, 0));
     const anc = lb.inner.querySelector('.anc');
     ACT.push(() => {
       const T = F.T;
@@ -826,7 +599,7 @@ function buildStory() {
       sty(anc, 'opacity', r2(ramp(T, hs(2, 0.5), hs(2, 0.62))));
     });
   });
-  const eq = mkLabel('<span class="ag-a-eq">=</span>', 'ag-a-c', scene);
+  const eq = mkLabel('<span class="ck-eq">=</span>', 'ck-c', scene);
   eq.inner.style.transform = 'translate(0,-92px)';   /* level with the twin cards */
   eq.nofit = true;
   ACT.push(() => {
@@ -845,8 +618,8 @@ function buildStory() {
   const chCaps = mkSegs([-cx, HEAD - cw * 2.2, 0, -cx, HEAD + cw * 2.2, 0, cx, HEAD - cw * 2.2, 0, cx, HEAD + cw * 2.2, 0], 'accent', 2, { parent: chG, ro: 6 });
   const witness = mkLine([[0, 0.12, 0], [0, HEAD - cw - 0.02, 0]], 'accent', 1.25, { parent: chG, ro: 6, dash: [0.06, 0.05] });
   const chDots = Array.from({ length: 6 }, () => mkMark({ shape: 0, px: 5, border: 2.5, b: 'accent', f: 'accent', parent: chG, ro: 14, ref: 9, minS: 0.7 }));
-  const chL = mkLabel('Channel', 'ag-a-u ag-a-lab g', chG, new V3(0, HEAD + cw, 0));
-  const wiL = mkLabel('Witness', 'ag-a-r ag-a-lab g', chG, new V3(0, HEAD * 0.42, 0));
+  const chL = mkLabel('Channel', 'ck-u ck-lab g', chG, new V3(0, HEAD + cw, 0));
+  const wiL = mkLabel('Witness', 'ck-r ck-lab g', chG, new V3(0, HEAD * 0.42, 0));
   const tCh = hs(3, 0.08);
   mkNode(hs(3, 0.2), 'Channel');
   ACT.push(() => {
@@ -870,11 +643,11 @@ function buildStory() {
   /* ---- 06 Initial alignment ---- */
   /* line 0: discovery, needs matched to capabilities; one provider agent matches */
   const NEED = [1, 0, 1, 1, 0];
-  const needL = mkLabel('<span class="ag-a-cap m">Needs ' + pat(NEED) + '</span>', 'ag-a-lf su', B.g, new V3(0, HEAD, 0));
+  const needL = mkLabel('<span class="ck-cap m">Needs ' + pat(NEED) + '</span>', 'ck-lf su', B.g, new V3(0, HEAD, 0));
   ACT.push(() => setA(needL, win(F.T, al(0, 0.08), al(1, 0.15), 0.35, 0.35)));
   const tMatch = al(0, 0.62);
-  [['P', NEED, 'ag-a-r su'], ['P2', [1, 1, 0, 1, 0], 'ag-a-u sd'], ['P3', [0, 0, 1, 1, 1], 'ag-a-u sd2']].forEach(([k, bits, cls], i) => {
-    const lb = mkLabel('<span class="ag-a-cap">' + pat(bits) + (i === 0 ? '<span class="mt" style="display:inline-flex;overflow:hidden;max-width:0">' + IC.check + '</span>' : '') + '</span>', cls, ENT[k].g, new V3(0, HEAD, 0));
+  [['P', NEED, 'ck-r su'], ['P2', [1, 1, 0, 1, 0], 'ck-u sd'], ['P3', [0, 0, 1, 1, 1], 'ck-u sd2']].forEach(([k, bits, cls], i) => {
+    const lb = mkLabel('<span class="ck-cap">' + pat(bits) + (i === 0 ? '<span class="mt" style="display:inline-flex;overflow:hidden;max-width:0">' + IC.check + '</span>' : '') + '</span>', cls, ENT[k].g, new V3(0, HEAD, 0));
     const cap = lb.inner.firstChild, mt = lb.inner.querySelector('.mt');
     ACT.push(() => {
       const T = F.T, m = T >= tMatch;
@@ -891,8 +664,8 @@ function buildStory() {
   mkArc('P', al(1, 0) - 0.05, 'B', pIn(0), 'i', { lift: 0.3, rec: 0.7 });
   mkArc('P2', al(1, 0) + 0.05, 'B', pIn(1), 'i', { lift: 0.36, rec: 0.6 });
   mkArc('P3', al(1, 0) + 0.15, 'B', pIn(2), 'i', { lift: 0.42, rec: 0.6 });
-  const prop = (m) => '<div class="ag-a-card ag-a-prop' + (m ? ' m' : '') + '"><div class="ag-a-k">Proposal' + (m ? '<span class="ag-a-ok mk">' + IC.check + '</span>' : '') + '</div><i style="width:84%"></i><i style="width:58%"></i><i style="width:70%"></i></div>';
-  const props = mkLabel('<div class="ag-a-props">' + prop(true) + prop(false) + prop(false) + '</div>', 'ag-a-u2', scene);
+  const prop = (m) => '<div class="ck-card ag-a-prop' + (m ? ' m' : '') + '"><div class="ck-k">Proposal' + (m ? '<span class="ck-ok mk">' + IC.check + '</span>' : '') + '</div><i style="width:84%"></i><i style="width:58%"></i><i style="width:70%"></i></div>';
+  const props = mkLabel('<div class="ag-a-props">' + prop(true) + prop(false) + prop(false) + '</div>', 'ck-u2', scene);
   const pCards = props.inner.querySelectorAll('.ag-a-prop'), pMk = props.inner.querySelector('.mk');
   mkNode(pIn(2), 'Proposals');
   ACT.push(() => {
@@ -907,11 +680,11 @@ function buildStory() {
   const tArr = [];
   TERMS.forEach((t, i) => {
     const b2p = i % 2 === 0, t0 = al(2, 0.06 + i * 0.13), t1 = t0 + 0.72;
-    mkArc(b2p ? 'B' : 'P', t0, b2p ? 'P' : 'B', t1, 'i', { lift: b2p ? 0.62 : 0.2, chip: '<span class="ag-a-chip out">' + t + '</span>', rec: 0.8 });
+    mkArc(b2p ? 'B' : 'P', t0, b2p ? 'P' : 'B', t1, 'i', { lift: b2p ? 0.62 : 0.2, chip: '<span class="ck-chip out">' + t + '</span>', rec: 0.8 });
     tArr.push(t1);
   });
-  const terms = mkLabel('<div class="ag-a-card ag-a-terms"><div class="ag-a-k">Terms</div><div class="ag-a-tl">' + TERMS.map((t) => '<span class="ag-a-chip">' + IC.check + t + '</span>').join('') + '</div></div>', 'ag-a-u2', B.g, new V3(0, HEAD, 0));
-  const tRows = terms.inner.querySelectorAll('.ag-a-chip');
+  const terms = mkLabel('<div class="ck-card ag-a-terms"><div class="ck-k">Terms</div><div class="ag-a-tl">' + TERMS.map((t) => '<span class="ck-chip">' + IC.check + t + '</span>').join('') + '</div></div>', 'ck-u2', B.g, new V3(0, HEAD, 0));
+  const tRows = terms.inner.querySelectorAll('.ck-chip');
   mkNode(al(2, 0.9), 'Terms');
   ACT.push(() => {
     const T = F.T;
@@ -920,10 +693,10 @@ function buildStory() {
   });
 
   /* ---- 07 Agreement: one contract, text and code; anchored; acceptance certificates both sides ---- */
-  const con = mkLabel('<div class="ag-a-card ag-a-con"><div class="ag-a-k"><b>Agent contract</b></div><div class="ag-a-cols">' +
+  const con = mkLabel('<div class="ck-card ag-a-con"><div class="ck-k"><b>Agent contract</b></div><div class="ag-a-cols">' +
     '<div class="ag-a-col tx"><span class="ag-a-colh">People</span>' + TERMS.map((t) => '<span class="ag-a-tx">' + t + '</span>').join('') + '</div>' +
     '<div class="ag-a-col cd"><span class="ag-a-colh">Machines</span>' + ['scope', 'milestones', 'evidence', 'pricing', 'payment_gates'].map((k) => '<span class="ag-a-cd"><b>' + k + '</b>: {…}</span>').join('') + '</div></div>' +
-    '<div class="ag-a-hash">#9f3a…c27e<b class="anc">' + IC.check + 'ANCHORED</b></div></div>', 'ag-a-u2 hi2', ENT.C.g, new V3(1.25, HC, 0));
+    '<div class="ag-a-hash">#9f3a…c27e<b class="anc">' + IC.check + 'ANCHORED</b></div></div>', 'ck-u2 hi2', ENT.C.g, new V3(1.25, HC, 0));
   const conTx = con.inner.querySelector('.tx'), conCd = con.inner.querySelector('.cd'), conAnc = con.inner.querySelector('.anc');
   ACT.push(() => {
     const T = F.T;
@@ -934,23 +707,23 @@ function buildStory() {
   });
   mkArc('C', ag(1, 0.04), 'A', ag(1, 0.3), 'g');
   mkNode(ag(1, 0.3), 'Agent contract', { big: true });
-  mkArc('C', ag(1, 0.42), 'B', ag(1, 0.72), 'g', { chip: '<span class="ag-a-chip">' + IC.key + 'Acceptance</span>' });
-  mkArc('C', ag(1, 0.42), 'P', ag(1, 0.72), 'g', { chip: '<span class="ag-a-chip">' + IC.key + 'Acceptance</span>' });
+  mkArc('C', ag(1, 0.42), 'B', ag(1, 0.72), 'g', { chip: '<span class="ck-chip">' + IC.key + 'Acceptance</span>' });
+  mkArc('C', ag(1, 0.42), 'P', ag(1, 0.72), 'g', { chip: '<span class="ck-chip">' + IC.key + 'Acceptance</span>' });
   [B, P].forEach((e, i) => {
-    const lb = mkLabel('<span class="ag-a-chip">' + IC.check + 'Acceptance</span>', (i ? 'ag-a-r' : 'ag-a-lf') + ' sd', e.g, new V3(0, HEAD, 0));
+    const lb = mkLabel('<span class="ck-chip">' + IC.check + 'Acceptance</span>', (i ? 'ck-r' : 'ck-lf') + ' sd', e.g, new V3(0, HEAD, 0));
     /* fitted like a message chip: on the phone the contract's tag sits beside its marker, so the chip takes a clear side */
     lb.arc = true; lb.t0 = ag(1, 0.74); lb.alt = [[i ? 'r' : 'lf', 'd', 'u'], ['sd', i ? 'r' : 'lf', i ? 'lf' : 'r', 'u']];
     ACT.push(() => setA(lb, win(F.T, ag(1, 0.74), lk(0, 0.1), 0.3, 0.35)));
   });
 
   /* ---- 08 Conditional lock: the buyer authorizes; the funds go to the settlement provider, never the contract ---- */
-  mkArc('B', lk(0, 0.1), 'C', lk(0, 0.3), 'g', { chip: '<span class="ag-a-chip">Authorization</span>', lift: 0.25 });
+  mkArc('B', lk(0, 0.1), 'C', lk(0, 0.3), 'g', { chip: '<span class="ck-chip">Authorization</span>', lift: 0.25 });
   mkArc('C', lk(0, 0.32), 'A', lk(0, 0.5), 'g', { lift: 0.2 });
   mkNode(lk(0, 0.5), 'Authorization');
-  mkArc('B', lk(0, 0.42), 'S', lk(0, 0.76), 'i', { lift: 0.55, chip: '<span class="ag-a-chip ink">' + IC.lock + 'Funds</span>', w: 2 });
+  mkArc('B', lk(0, 0.42), 'S', lk(0, 0.76), 'i', { lift: 0.55, chip: '<span class="ck-chip ink">' + IC.lock + 'Funds</span>', w: 2 });
   /* the lock holds the funds for every milestone: it opens at each release, pays that milestone, and closes again on the rest.
      After the last milestone it stays open (nothing left to hold) */
-  const SE = ENT.S, setTag = SE.tag.inner, setBox = setTag.querySelector('.ag-a-tag'), setLock = setTag.querySelector('.sh'), setFunds = setTag.querySelector('.sf');
+  const SE = ENT.S, setTag = SE.tag.inner, setBox = setTag.querySelector('.ck-tag'), setLock = setTag.querySelector('.sh'), setFunds = setTag.querySelector('.sf');
   const tLockOn = lk(0, 0.8);
   if (MORE) { mkArc('S', lk(0, 0.8), 'A', lk(0, 0.97), 'g', { lift: 0.2 }); mkNode(lk(0, 0.97), 'Lock'); }   /* the lock closing is logged */
   const REL = [rn(2, 0.3), sc0 + 1.37, sc0 + 1.55 + 1.37], CLOSE = [tLockOn, rn(2, 0.72) + 0.2, sc0 + 1.95];
@@ -967,9 +740,9 @@ function buildStory() {
     sty(setFunds, 'opacity', r2(win(T, tLockOn - 0.05, REL[2] + 0.1, 0.2, 0.2)));
   });
   /* line 1: the contract runs the rules, never holds the money. Its card stands on the contract's own node */
-  mkArc('C', lk(1, 0.08), 'S', lk(1, 0.38), 'g', { lift: 0.25, chip: '<span class="ag-a-chip">Rules</span>' });
-  const rules = mkLabel('<div class="ag-a-card ag-a-rules"><div class="ag-a-k"><b>Agent contract</b></div>' +
-    '<div class="ag-a-row g">' + IC.check + 'Rules</div><div class="ag-a-row g">' + IC.check + 'Conditions</div><div class="ag-a-row no">&mdash;&nbsp;<span>Funds</span></div></div>', 'ag-a-u3 ag-a-ld', ENT.C.g, new V3(0, HC, 0));
+  mkArc('C', lk(1, 0.08), 'S', lk(1, 0.38), 'g', { lift: 0.25, chip: '<span class="ck-chip">Rules</span>' });
+  const rules = mkLabel('<div class="ck-card ag-a-rules"><div class="ck-k"><b>Agent contract</b></div>' +
+    '<div class="ck-row g">' + IC.check + 'Rules</div><div class="ck-row g">' + IC.check + 'Conditions</div><div class="ck-row no">&mdash;&nbsp;<span>Funds</span></div></div>', 'ck-u3 ag-a-ld', ENT.C.g, new V3(0, HC, 0));
   ACT.push(() => setA(rules, win(F.T, lk(1, 0.04), rn(0, 0.12), 0.35, 0.35)));
 
   /* ---- 09 Bounded transaction ---- */
@@ -978,7 +751,7 @@ function buildStory() {
   const ringBg = mkLine(ringPts, 'line2', 1, { parent: P.g, ro: 4 });
   const ring = mkLine(ringPts, 'ink', 2, { parent: P.g, ro: 5, reveal: true });
   const ringLen = lineLen(ring);
-  const mL = mkLabel('<span class="ag-a-lab">M1</span>', 'ag-a-r', P.g, new V3(0.36, 0, 0));
+  const mL = mkLabel('<span class="ck-lab">M1</span>', 'ck-r', P.g, new V3(0.36, 0, 0));
   const mTxt = mL.inner.firstChild;
   const CYC = [[rn(0, 0.1), rn(0, 0.95), 'M1'], [sc0 + 0.15, sc0 + 0.75, 'M2'], [sc0 + 1.7, sc0 + 2.3, 'M3']];
   ACT.push(() => {
@@ -995,12 +768,12 @@ function buildStory() {
   });
   if (MORE) { mkArc('P', rn(0, 0.78), 'A', rn(0, 0.96), 'i', { lift: 0.25 }); mkNode(rn(0, 0.96), 'Work · M1'); }   /* the delivered work is logged */
   /* line 1: verification against the agreed criteria; an evidence package; anchored */
-  mkArc('C', rn(1, 0.04), 'V', rn(1, 0.32), 'g', { lift: 0.3, chip: '<span class="ag-a-chip">Criteria</span>' });
+  mkArc('C', rn(1, 0.04), 'V', rn(1, 0.32), 'g', { lift: 0.3, chip: '<span class="ck-chip">Criteria</span>' });
   mkArc('P', rn(1, 0.1), 'V', rn(1, 0.38), 'i', { lift: 0.3 });
-  const ev = mkLabel('<div class="ag-a-card ag-a-ev"><div class="ag-a-k">' + IC.doc + 'Evidence</div>' +
-    '<div class="ag-a-row g">' + IC.check + 'Criteria</div><div class="ag-a-row g">' + IC.check + 'Work · M1</div><div class="ag-a-row g">' + IC.check + 'Audit trail</div></div>', 'ag-a-u2 ag-a-ld hi3', ENT.V.g, new V3(0, HC, 0));
+  const ev = mkLabel('<div class="ck-card ag-a-ev"><div class="ck-k">' + IC.doc + 'Evidence</div>' +
+    '<div class="ck-row g">' + IC.check + 'Criteria</div><div class="ck-row g">' + IC.check + 'Work · M1</div><div class="ck-row g">' + IC.check + 'Audit trail</div></div>', 'ck-u2 ag-a-ld hi3', ENT.V.g, new V3(0, HC, 0));
   ev.sx = [-44, -26];   /* px toward the axis, desktop / phone */
-  const evRows = ev.inner.querySelectorAll('.ag-a-row');
+  const evRows = ev.inner.querySelectorAll('.ck-row');
   ACT.push(() => {
     const T = F.T;
     /* the evidence package stands on Verification, which produced it; it gives way when settlement takes over */
@@ -1011,9 +784,9 @@ function buildStory() {
   mkNode(rn(1, 0.74), 'Evidence · M1');
   mkArc('V', rn(1, 0.8), 'P', rn(1, 0.98), 'g', { lift: 0.22 });
   /* line 2: settlement releases the lock and pays the provider */
-  mkArc('V', rn(2, 0.04), 'S', rn(2, 0.28), 'g', { lift: 0.25, chip: '<span class="ag-a-chip">Release</span>' });
-  mkArc('S', rn(2, 0.38), 'P', rn(2, 0.72), 'i', { lift: 0.4, chip: '<span class="ag-a-chip ink">Funds</span>', w: 2 });
-  const paid = mkLabel('<span class="ag-a-chip ink">' + IC.check + 'Funds</span>', 'ag-a-r sd', P.g, new V3(0, HEAD, 0));
+  mkArc('V', rn(2, 0.04), 'S', rn(2, 0.28), 'g', { lift: 0.25, chip: '<span class="ck-chip">Release</span>' });
+  mkArc('S', rn(2, 0.38), 'P', rn(2, 0.72), 'i', { lift: 0.4, chip: '<span class="ck-chip ink">Funds</span>', w: 2 });
+  const paid = mkLabel('<span class="ck-chip ink">' + IC.check + 'Funds</span>', 'ck-r sd', P.g, new V3(0, HEAD, 0));
   paid.arc = true; paid.t0 = rn(2, 0.74); paid.alt = [['r', 'd', 'lf'], ['sd', 'r', 'lf', 'u']];   /* clear of the verification tag on the phone */
   if (MORE) { mkArc('S', rn(2, 0.74), 'A', rn(2, 0.92), 'g', { lift: 0.2 }); mkNode(rn(2, 0.92), 'Paid · M1'); }   /* the payment is logged */
   ACT.push(() => setA(paid, win(F.T, rn(2, 0.74), rn(3, 0.95), 0.25, 0.35)));
@@ -1027,7 +800,7 @@ function buildStory() {
   const mp2 = mkLine(mpPts(XS, YS, L, HEAD, 0.25), 'ink', 2.25, { parent: mpG, ro: 7, reveal: true });
   const mpL1 = lineLen(mp1), mpL2 = lineLen(mp2);
   /* the Funds name sits on the buyer's leg of the arch, well clear of the contract below it */
-  const mpLab = mkLabel('<span class="ag-a-chip ink">Funds</span>', 'ag-a-u', mpG, new V3(-L * 0.62, HEAD + 0.62, 0));
+  const mpLab = mkLabel('<span class="ck-chip ink">Funds</span>', 'ck-u', mpG, new V3(-L * 0.62, HEAD + 0.62, 0));
   const glow = [mkLine([[XC, 0, 0], [XC, 0, 6]], 'accent', 2, { parent: mpG, ro: 2 }), mkLine([[XV, 0, 0], [XV, 0, 6]], 'accent', 2, { parent: mpG, ro: 2 })];
   const r3 = rn(3, 0.06);
   ACT.push(() => {
@@ -1052,8 +825,8 @@ function buildStory() {
   };
   cyc(0, 'M2'); cyc(1.55, 'M3');
   const repT = [rn(2, 0.75), sc0 + 1.8, sc0 + 3.35];
-  const rep = mkLabel('<div class="ag-a-card ag-a-rep"><div class="ag-a-k"><b>Reputation</b></div><div class="ag-a-bars">' +
-    ['M1', 'M2', 'M3'].map((m, i) => '<span><i style="height:' + (10 + i * 7) + 'px"><u></u></i><em>' + m + '</em></span>').join('') + '</div></div>', 'ag-a-rr pc', P.g, new V3(0, HEAD, 0));
+  const rep = mkLabel('<div class="ck-card ag-a-rep"><div class="ck-k"><b>Reputation</b></div><div class="ag-a-bars">' +
+    ['M1', 'M2', 'M3'].map((m, i) => '<span><i style="height:' + (10 + i * 7) + 'px"><u></u></i><em>' + m + '</em></span>').join('') + '</div></div>', 'ck-rr pc', P.g, new V3(0, HEAD, 0));
   rep.pin = [-0.6, 0.3];   /* phone: no room beside the provider, so the scorecard sits in the free top-left corner */
   const repU = rep.inner.querySelectorAll('u');
   ACT.push(() => {
@@ -1097,7 +870,6 @@ function buildCamera() {
   KEYS.push({ t: TEND + 0.2, p: { end: true }, dur: 1.3 });   /* the crane starts once every label is gone (TEND + 0.15) */
 }
 const vshift = () => (SM ? 0.12 : 0.05);
-const RAD = THREE.MathUtils.degToRad;
 const fitCam = new THREE.PerspectiveCamera(), fitP = new V3(), fitT = new V3(), fitD = new V3();
 /* the end card: the camera cranes up and out behind the provider's side and looks along the whole record, steeply enough
    that time climbs the stage corner to corner: the start (with the two agents named) near, PROJECT COMPLETE at the far end.
@@ -1172,13 +944,12 @@ function camAt() {
     for (const k in p) p[k] = lerp(p[k], q[k], back);
   }
   const amb = 1 - F.endK * 0.7;
-  const az = THREE.MathUtils.degToRad(p.az + 1.3 * Math.sin(F.T * 0.23) * amb);
-  const el = THREE.MathUtils.degToRad(p.el + 0.6 * Math.sin(F.T * 0.19 + 1) * amb);
+  const az = RAD(p.az + 1.3 * Math.sin(F.T * 0.23) * amb);
+  const el = RAD(p.el + 0.6 * Math.sin(F.T * 0.19 + 1) * amb);
   cam.position.set(p.x + p.dist * Math.sin(az) * Math.cos(el), p.y + p.dist * Math.sin(el), p.z + p.dist * Math.cos(az) * Math.cos(el));
   cam.lookAt(p.x, p.y, p.z);
   cam.updateMatrixWorld();   /* label fades project with this frame's camera */
-  fogU.value.set(p.dist * p.fn, p.dist * p.ff);
-  scene.fog.near = fogU.value.x; scene.fog.far = fogU.value.y;
+  K.fog(p.dist * p.fn, p.dist * p.ff);
 }
 function setView() {
   cam.aspect = W / H;
@@ -1198,26 +969,9 @@ export default {
     ctx.story.steps.forEach((s) => { ST[s.id] = { s: acc, d: s.dur, n: s.lines.length }; acc += s.dur; });
     TOTAL = acc; TEND = ST.end.s; TF = at('scale', 1, 0.5);
 
-    if (!document.getElementById('ag-a-style')) {
-      const st = document.createElement('style'); st.id = 'ag-a-style'; st.textContent = CSS; document.head.appendChild(st);
-    }
-    root = document.createElement('div'); root.className = 'ag-a-root' + (SM ? ' ag-a-sm' : '');
-    ctx.host.appendChild(root);
-
-    R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    R.outputColorSpace = THREE.LinearSRGBColorSpace;
-    R.setPixelRatio(Math.min(2, ctx.dpr || 1));
-    R.setClearColor(0x000000, 0);
-    R.setSize(W, H, false);
-    root.appendChild(R.domElement);
-    LR = new CSS2DRenderer();
-    LR.domElement.className = 'ag-a-lay';
-    LR.setSize(W, H);
-    root.appendChild(LR.domElement);
-
-    scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xffffff, 8, 30);
-    cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 400);
+    K.mount(ctx, { cls: 'ag-a-root' });
+    css('ag-a-style', CSS);
+    ({ R, LR, scene, cam, root } = K);
     setView();
 
     buildGround();
@@ -1251,20 +1005,13 @@ export default {
   },
 
   resize(w, h) {
-    W = Math.max(1, w); H = Math.max(1, h); SM = W < 560;
-    root.classList.toggle('ag-a-sm', SM);
+    K.resize(w, h); ({ W, H, SM } = K);
     scene.scale.x = SQ();
     LABELS.forEach((lb) => { lb.w = 0; });
-    R.setSize(W, H, false);
-    LR.setSize(W, H);
     setView();
-    viewHU.value = H;
-    lineMats.forEach((m) => m.resolution.set(W, H));
   },
 
   theme(colors) {
-    C = colors; PAL = derive(colors);
-    hooks.forEach((f) => f());
-    if (scene) scene.fog.color.copy(PAL.surface);
+    K.theme(colors, null, (p) => { C = colors; PAL = p; });
   }
 };

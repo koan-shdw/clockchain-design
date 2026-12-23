@@ -195,7 +195,7 @@ Notes:
 - Captions only, no sound.
 - Phone: same story. The cards sit over and under each system instead of beside it, the event names carry no time until they are on the line, the answer sits under the four instead of beside them, and only the two nearest of the added systems (Healthcare, Energy) have room for a name. From the logging on, time runs up the screen and the four systems are columns.
 - Narrow tablets: the answer sits under the four, as on a phone.
-- While the camera rises from the side view, the Clockchain clock steps aside for about two seconds and comes back beside the name (the present swings out to the right and there is no room for both). Near the right edge a system's card gets a little smaller rather than sliding over its own marker.
+- Near the right edge the four name tags get a little smaller, all four alike, rather than sliding over their own markers. On a phone the Clockchain name and time step aside while the four events are given their times, and come back above the name tags.
 - Motion off: one still picture (the four events in order on the line, sealed, with "Payment came first") and the three sentences. If the picture cannot load: the sentences alone.
 
 Tried and dropped:
@@ -204,7 +204,7 @@ Tried and dropped:
 - 12-22, endings: the dot sweeping round the ring like a second hand with "Time, verified." under the name (Alex: tried too hard); the timelines closing onto the green line, which turned faint and ran into the logo (Alex: looked like an error); a soft clear patch and a dimmed picture behind the logo (Alex: the blur looked bad); all the lines wiped off at once after the logo had gone (Alex: clanky); the green line passing beside the name instead of through the middle (Alex, 12-23: it looks good in the middle). "Time, verified." is easy to bring back.
 - 12-22, earlier versions: flat lines (plain), and timelines scattered in every direction that then went flat (time only runs one way, and going from depth to flat broke the shot).
 
-Files: `agents/story-home.js` (words and timing), `agents/scene-home.js` (picture), `agents/home.css`, and a plain mode in `agents/player.js` (no chapter buttons, ruler or step titles). The Clockchain for AI page does not use plain mode. Checked on 12-23 on desktop, tablet and phone widths, light and dark, with motion off, across the loop, and after a pause and a tab switch.
+Files: `agents/story-home.js` (words and timing), `agents/scene-home.js` (picture), `agents/home.css`, on the shared player and kit in `anim/` (see "One design for every animation" below; the plain mode this first used is gone). Checked on 12-23 on desktop, tablet and phone widths, light and dark, with motion off, across the loop, and after a pause and a tab switch.
 
 ## Feedback from Jeff and Ken on the rebuilt hero (dated 12-22, built 12-23)
 
@@ -214,11 +214,41 @@ Six notes. They like the hero animation.
    - Chosen: "Leave your mark" is the label of the button (the text had "here" on the button and "Leave your mark" as a line of its own). It goes where Log Now goes.
    - Chosen: no arrows. With two messages the two lines do the switching.
    - To watch: while "Be remembered" is up, the animation under it is still explaining the other message. If that reads wrong, the other way is a band of its own for "Be remembered" directly under the top.
-2. **A progress bar on the hero animation**, shown on hover, to slide forward and back, start again, or pause. Built in `agents/player.js`: a bar over the foot of the picture with a start-again button, a line with a handle to drag, and the time. It shows while the pointer is on the picture, while the animation is held or dragged, and for a few seconds after a touch; on a touch screen a thin line along the foot always shows how far it has run. Arrow keys move the handle. Alex: the other animations too. On the Clockchain for AI page and the Shadow page the ruler under the picture was already the progress; it now has the same handle and can be dragged, and a start-again button sits beside pause (it restarts the animation that is playing, of the two).
+2. **A progress bar on the hero animation**, to slide forward and back, start again, or pause. First built as a bar that showed on hover. Alex rejected that the same day: the agent animations already have a progress ruler, and the hero is to use it. Now (see the next section): the agent ruler under the card, always there, with a handle to drag, step marks to jump to, arrow keys, and a start-again button beside pause. The Clockchain for AI and Shadow rulers have the same handle and start-again button (start again restarts the animation that is playing, of the two).
 3. **Hyphen:** "cryptographically-verifiable" in the animation's sentence (and its no-script copy).
 4. **Press release date:** the Blackbox feature in the newsroom block shows no date. OPEN: the date has to come from the team.
 5. **Date format in the live clock:** no change. 2026-12-22 is year-month-day, the international standard (ISO 8601); it is the same for every visitor and does not follow the locale, and no country writes year-day-month. If they still want it spelled out: "22 Dec 2026".
 6. **"Agreement" read as clocks agreeing.** The law firm's event is now "Contract": "Their clocks say: the contract". Jeff's sentence under the picture still says "legal agreement", as written.
+
+## One design for every animation (Alex, 12-23)
+
+Alex, on seeing the rebuilt hero beside the Clockchain for AI page: the Agent Handshake and Agent Contract animations are the established design. Everything is to be based on them, the same across the whole site. The hero animation had drifted: its own labels, type and controls, and a hover bar where the agent animations already had a progress ruler. There was no shared file to draw from, which is how it drifted. His order: first a shared resource for all the animations, then the hero remade on it.
+
+Built:
+
+- **The shared resource, `anim/`.** `anim/kit.js` is the drawing kit and the look, taken from the agent animation: the colours, the lines and marks, the fade into the distance, and the labels (name tags, chips, cards, number circles, a name over a time, the marker for the present). `anim/player.js` and `anim/player.css` are the one player: the card the picture sits in, pause and start again, and under the card, on the page, the time scale, the ruler with its step marks and handle, the step label and the line of words. All three animations (Clockchain for AI, Shadow, homepage) are built from these. A scene file keeps its own story and the few styles nothing else uses.
+- **The agent animation moved onto the kit unchanged.** 39 pictures before and after (desktop light, desktop dark and phone, twelve moments each and one of the whole page): no pixel differs.
+- **The Shadow animation moved onto the kit.** The same look. Sizes and gaps that were a pixel or so off the agent ones now match them. Its top-right screen cards moved left: one was covering the start-again button.
+- **The homepage animation remade on it.** The story, the timing and the ending are as described above. What changed:
+  1. The fade into the distance, as in the agent animations: lines that run off into the distance go into the background before the edge of the card cuts them.
+  2. The hover bar is gone. Under the card: the agent time scale, ruler, step marks and handle.
+  3. Under the ruler: the step label on the left ("01 / Their own clocks") and Jeff's sentence beside it. Five steps: Their own clocks, Which came first?, One clock, Every second, Every system. The closing part is labelled Clockchain. Jeff's three sentences are word for word as before; each stays up across the steps it covers.
+  4. Ruler and words sit outside the card, on the page. The earth drawing of the hero is dimmed softly behind them so they stay easy to read.
+  5. Start again sits beside pause.
+  6. Every name, number and time is in the agent type: mono capitals for names, mono figures for times, milliseconds in green.
+  7. A system is an agent name tag, with its own clock in the tag while clocks are the subject. An event is the agent name over its time, with the agent number circle (dark: the order by their own clocks; green: the order on the line). The words on screen are agent chips. The present on the Clockchain line is the agent marker: "Clockchain" over the running time.
+  8. The card is the agent card: border, corners, surface.
+  9. One red everywhere: the Shadow page's.
+
+Small things settled while fitting it:
+
+- A quiet name tag (the eight that join later) gives way where one of the four main tags stands over it, and any label goes before the edge of the card cuts it.
+- Phone: once the camera is behind the line, the Clockchain name and time stand above the name tags, and the two outer tags stand higher than the inner two.
+- Motion off: one still picture and the three sentences, with the space held from the start. If the picture cannot load: the sentences alone.
+
+Checked 12-23: from 1920 wide down to a phone, light and dark; a full run at 60 pictures a second, and the loop; pause, start again, a press on the ruler, a drag, the step marks and the arrow keys on all three pages; motion off; a failed load; a hidden tab; the graphics lost and back; the page does not move as the words change.
+
+Files: `anim/kit.js`, `anim/player.js`, `anim/player.css` (shared); `agents/scene-a.js` (Clockchain for AI); `shadow-page/scene.js` and `shadow-page/story.js` (Shadow); `agents/scene-home.js`, `agents/story-home.js`, `agents/home.css` (homepage). Gone: `agents/section.css`, `agents/r2.css`, `agents/player.js`, `shadow-page/player.js`, `shadow-page/player.css` (their content is in `anim/`).
 
 ## Open
 

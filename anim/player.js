@@ -1,6 +1,8 @@
-/* AI & Agents section player.
-   Builds the chapter marks, the progress ruler, the caption and the still list from window.CC_STORY,
-   runs the clock (starts when the section is in view, loops, pauses off screen), and drives one 3D scene.
+/* THE ANIMATION PLAYER: one for every animation on the site (the homepage timeline, Agent Handshake / Agent Contract,
+   Clockchain Shadow). With anim/player.css and anim/kit.js it is the shared resource the animations are built from.
+   Builds the stage, pause and start-again, the progress ruler with its step marks and handle, the caption (step label and
+   line) and the still list from a storyboard, runs the clock (starts when the stage is in view, loops, pauses off screen),
+   and drives one 3D scene.
 
    Scene module contract (its default export):
      init(ctx)        ctx = { host, story, colors, w, h, dpr }   may return a Promise
@@ -9,11 +11,15 @@
                       t may drive ambient motion only.
      resize(w, h)
      theme(colors)    colors = { accent, fg, fg2, fg3, line, line2, bg, bgAlt, surface, surface2 } as '#rrggbb'
-   The scene module (and Three.js with it) loads only when the section comes near the viewport.
-   Visitors who have turned motion off get the steps as a still list instead.
+   The scene module (and Three.js with it) loads only when the player comes near the viewport.
 
-   The place in the animation is a handle on the ruler that can be dragged (12-23 feedback), and beside pause there is
-   a button to start the animation that is playing again. */
+   The place in the animation is a handle on the ruler that can be dragged, and beside pause there is a button to start the
+   animation that is playing again.
+
+   opts.ui     'tabs': the animations of a page as buttons above the stage | 'none': one animation, no buttons | 'chips' (in the stage)
+   opts.solo   one animation that must never leave a hole in the page (the homepage). Visitors who have turned motion off get
+               one still picture, at story.stillAt, with the story as text under it; if the scene cannot load, the text alone.
+               Without it, motion off gives the steps as a still list. */
 
 const STILL = matchMedia('(prefers-reduced-motion: reduce)');
 const Q = new URLSearchParams(location.search);
@@ -58,6 +64,7 @@ function readColors(scope) {
 export function mount(root, opts) {
   /* opts.story: another storyboard (the Shadow page); default the Agents one */
   const story = opts.story || window.CC_STORY;
+  const solo = !!opts.solo;
   /* a chapter's status dot: chapter.live when the story says, else the first is live and the second in development */
   const liveCls = (c, i) => ((c.live != null ? c.live : i === 0) ? 'is-live' : 'is-dev');
   const steps = story.steps, chapters = story.chapters;
@@ -85,7 +92,7 @@ export function mount(root, opts) {
   const pauseBtn = el('button', 'ag-pause'); pauseBtn.type = 'button';
   pauseBtn.addEventListener('click', () => { userPaused = !userPaused; sync(); });
   const againBtn = el('button', 'ag-again', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4.6h4.6"/></svg>');
-  againBtn.type = 'button'; againBtn.setAttribute('aria-label', 'Start this animation again');
+  againBtn.type = 'button'; againBtn.setAttribute('aria-label', solo ? 'Start again' : 'Start this animation again');
   againBtn.addEventListener('click', () => again());
   /* the place in the animation: a handle, read out as a slider */
   const thumb = el('div', 'ag-thumb'); thumb.tabIndex = 0;
@@ -99,7 +106,7 @@ export function mount(root, opts) {
   root.dataset.ui = ui;
   const navBtns = [];
   let nav = null;
-  if (ui !== 'chips') {
+  if (ui !== 'chips' && ui !== 'none') {
     nav = el('div', 'ag-nav ag-nav-' + ui);
     nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Two animations');
     const len = (i) => { const s = Math.round(chEnd[i] - chStart[i]); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -152,9 +159,18 @@ export function mount(root, opts) {
   foot.append(cap);
   if (ui === 'cards') foot.append(nav);
 
+  /* every line the caption will show, unseen in the same space: the caption is as tall as its longest line from the start,
+     so nothing under the player moves when the words change */
+  const said = [];
+  steps.forEach((s) => s.lines.forEach((x) => { if (x && !said.includes(x)) said.push(x); }));
+  if (solo) {
+    root.classList.add('is-solo');
+    said.forEach((x) => { const g = el('p', 'ag-cap-t ag-cap-size', esc(x)); g.setAttribute('aria-hidden', 'true'); cap.append(g); });
+  }
+
   /* the full story as text: read by screen readers always, shown to everyone when motion is off */
   const still = el('div', 'ag-still');
-  chapters.forEach((c, i) => {
+  if (!solo) chapters.forEach((c, i) => {
     const g = el('div', 'ag-still-ch');
     g.appendChild(el('h3', 'ag-still-h', '<span>' + c.n + '</span> ' + esc(c.label) + ' <em>' + esc(c.status) + '</em>'));
     const ol = el('ol');
@@ -163,7 +179,8 @@ export function mount(root, opts) {
     });
     g.appendChild(ol); still.appendChild(g);
   });
-  still.appendChild(el('p', 'ag-still-end', esc(steps[steps.length - 1].lines[0])));
+  if (solo) said.forEach((x, i) => still.appendChild(el('p', i === said.length - 1 ? 'is-big' : null, esc(x))));
+  else still.appendChild(el('p', 'ag-still-end', esc(steps[steps.length - 1].lines[0])));
   if (ui === 'tabs') root.append(nav);
   root.append(stage, foot, still);
   const nowEl = scale.querySelector('.ag-now');
@@ -171,10 +188,10 @@ export function mount(root, opts) {
   /* ---------- clock ---------- */
   let t = Q.has('t') ? Math.min(total - 0.001, Math.max(0, +Q.get('t') || 0)) : 0;
   let userPaused = Q.has('t');            /* ?t= freezes on that moment (for review captures) */
-  let inView = false, speed = 1, scene = null, loading = null, raf = 0, last = 0;
+  let inView = false, onStage = false, speed = 1, scene = null, loading = null, raf = 0, last = 0;
   let scrubbing = false, grab = null, shownSec = -1, shownP = '';
   let colors = readColors(root);
-  let shownKey = '';
+  let shownKey = '', shownLine = null;
 
   function stateAt(tt) {
     let i = 0; while (i < steps.length - 1 && tt >= starts[i + 1]) i++;
@@ -202,8 +219,12 @@ export function mount(root, opts) {
       shownKey = key;
       const nInCh = s.ch < 0 ? 0 : steps.slice(0, st.step + 1).filter((x) => x.ch === s.ch).length;
       capK.textContent = s.ch < 0 ? 'Clockchain' : String(nInCh).padStart(2, '0') + ' / ' + s.title;
-      capT.classList.remove('in'); void capT.offsetWidth;
-      capT.textContent = s.lines[st.line]; capT.classList.add('in');
+      const line = s.lines[st.line];
+      if (line !== shownLine) {      /* the same words under the next step stay where they are */
+        shownLine = line;
+        capT.classList.remove('in'); void capT.offsetWidth;
+        capT.textContent = line; capT.classList.add('in');
+      }
       cap.classList.toggle('is-end', s.ch < 0);
       chips.querySelectorAll('.ag-chip').forEach((b, i) => {
         if (i === s.ch) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
@@ -240,13 +261,13 @@ export function mount(root, opts) {
     if (!playing) render(0);
   }
   function seek(tt) { t = Math.max(0, Math.min(total - 0.001, tt)); render(0); }
-  /* from the start of the animation that is playing */
+  /* from the start of the animation that is playing (its closing card belongs to the last one) */
   function again() {
-    const c = stateAt(t).ch;
+    const c = solo ? -1 : stateAt(t).ch;
     seek(c < 0 ? 0 : chStart[c] + 0.001);
     userPaused = false; sync();
   }
-  /* drag along the ruler to move through the animation. It holds while it is dragged, and carries on from where it is let go.
+  /* drag along a track to move through the animation. It holds while it is dragged, and carries on from where it is let go.
      A press on a step mark that does not move is still a jump to that step */
   function scrub(track) {
     const at = (e) => { const r = track.getBoundingClientRect(); seek(Math.min(1, Math.max(0, (e.clientX - r.left) / Math.max(1, r.width))) * total); };
@@ -282,30 +303,41 @@ export function mount(root, opts) {
   function load() {
     if (loading) return loading;
     root.classList.add('is-loading');
+    if (solo) setTimeout(() => { if (!scene) root.classList.add('is-failed'); }, 12000);
     loading = import(opts.scene).then(async (mod) => {
       const sc = mod.default; const { w, h } = size();
       await sc.init({ host, story, colors, w, h, dpr: Math.min(2, window.devicePixelRatio || 1) });
       scene = sc;
+      if (solo) { const z = size(); sc.resize(z.w, z.h); sc.theme(colors); root.classList.remove('is-failed'); }   /* the page may have changed while it loaded */
       root.classList.remove('is-loading'); root.classList.add('is-ready');
       sync();
-    }).catch((err) => { console.error('AI & Agents scene failed to load', err); root.classList.add('is-failed'); });
+    }).catch((err) => { console.error('The animation failed to load', err); root.classList.add('is-failed'); });
     return loading;
   }
 
-  if (STILL.matches || Q.get('still') === '1') {
+  const noMotion = STILL.matches || Q.get('still') === '1';
+  if (noMotion) {
     root.classList.add('is-still');
-    return;
+    if (!solo) return;
+    t = story.stillAt; userPaused = true;
   }
   render(0); sync();
+  if (solo) {
+    /* no picture (a slow or blocked download, or the graphics context lost): the story as text stands in until it is back */
+    const lost = (on) => { root.classList.toggle('is-failed', on); if (!on) setTimeout(() => { const z = size(); if (scene) { scene.resize(z.w, z.h); render(0); } }, 50); };
+    host.addEventListener('webglcontextlost', () => lost(true), true);
+    host.addEventListener('webglcontextrestored', () => lost(false), true);
+    if (noMotion) [1500, 4000].forEach((ms) => setTimeout(() => render(0), ms));   /* the live clock answers a moment after the page */
+  }
 
   new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) load(); }, { rootMargin: '700px 0px' }).observe(root);
-  new IntersectionObserver((en) => { inView = en[0].isIntersecting; sync(); }, { threshold: 0.3 }).observe(stage);
+  new IntersectionObserver((en) => { onStage = en[en.length - 1].isIntersecting; inView = onStage && !document.hidden; sync(); }, { threshold: 0.3 }).observe(stage);
   new ResizeObserver(() => { if (scene) { const { w, h } = size(); scene.resize(w, h); render(0); } }).observe(host);
-  document.addEventListener('visibilitychange', () => { inView = !document.hidden && inView; sync(); });
+  document.addEventListener('visibilitychange', () => { inView = !document.hidden && onStage; sync(); });
   new MutationObserver(() => {
     colors = readColors(root);
     if (scene) { scene.theme(colors); render(0); }
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-variant'] });
 
-  window.__ag = { seek, total, starts, state: () => stateAt(t), pause: () => { userPaused = true; sync(); }, play: () => { userPaused = false; sync(); }, ready: () => loading };
+  window.__ag = { seek, again, total, starts, state: () => stateAt(t), pause: () => { userPaused = true; sync(); }, play: () => { userPaused = false; sync(); }, ready: () => loading };
 }

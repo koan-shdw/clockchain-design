@@ -1,6 +1,6 @@
 # Clockchain Shadow page: handoff
 
-The page is `shadow.html`, in the repo root. Everything that belongs only to this page is in this folder.
+The page is `shadow.html`, in the repo root. Everything that belongs only to this page is in this folder. The animation player and drawing kit are shared with the other animations of the site and live in `anim/`.
 
 ## Files to upload
 
@@ -10,8 +10,9 @@ The page is `shadow.html`, in the repo root. Everything that belongs only to thi
 | `shadow-page/shadow.css` | Page styles. Uses the site tokens only. |
 | `shadow-page/story.js` | Animation storyboard: steps, timings, captions |
 | `shadow-page/scene.js` | Animation scene: "the record and its shadow" (Three.js). Its action icons come from the icon sprite at the top of `shadow.html`, the same ones the hero card uses. |
-| `shadow-page/player.js` | Shared animation player: chapters, captions, pause, reduced-motion still list |
-| `shadow-page/player.css` | Player styles (agents/section.css + agents/r2.css from this repo) |
+| `anim/player.js` | Shared animation player: chapters, captions, pause, start again, the progress ruler, reduced-motion still list |
+| `anim/player.css` | Player styles |
+| `anim/kit.js` | Shared drawing kit and look (lines, marks, labels), from the Agent Handshake animation |
 
 The page also uses these site files, which the live site already has at the root:
 - `styles.css`, `site.css`, `app.js`, `components.js`, `contact.js`, `consent.js`
@@ -33,6 +34,12 @@ External resources the page loads:
    - Empty: the buttons read "Start free on testnet" (Quickstart) and "Talk to the team" (the site's contact form).
 2. **Review-only piece.** Remove `<meta name="robots" content="noindex">`.
 3. **Cache tags.** Bump the `?v=` numbers if the files change after upload.
+
+## Changed 2026-12-23 (one design for every animation)
+
+- The player and its styles moved from this folder to `anim/` (`anim/player.js`, `anim/player.css`), and the scene now draws with the shared kit, `anim/kit.js`. Upload the `anim/` folder with the page.
+- The look is unchanged; a few sizes and gaps now match the agent animations to the pixel. The top-right screen cards moved left so they no longer cover the start-again button.
+- `scene.js` is now `?v=5`.
 
 ## Changed 2026-12-03 (team notes)
 

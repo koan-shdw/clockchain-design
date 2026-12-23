@@ -17,8 +17,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@100;200;300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=5" />
   <link rel="stylesheet" href="site.css?v=30" />
-  <link rel="stylesheet" href="agents/section.css?v=2" />
-  <link rel="stylesheet" href="agents/r2.css?v=1" />
+  <link rel="stylesheet" href="anim/player.css?v=1" />
   <script type="importmap">{ "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
     "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
@@ -49,7 +48,7 @@
       </div>
     </section>
 
-    <!-- 1. Agent Handshake + Agent Contract animation (agents/) -->
+    <!-- 1. Agent Handshake + Agent Contract animation (agents/scene-a.js on the shared player and kit in anim/) -->
     <section class="agents ai-page ai-sec alt" id="demo" data-screen-label="Handshake and Contract">
       <div class="container">
         <div class="ai-head">
@@ -128,8 +127,8 @@
   <script src="agents/tools.js?v=1"></script>
   <script>CC_renderTools(document.querySelector('[data-ag-tools]'));</script>
   <script type="module">
-    import { mount } from './agents/player.js?v=3';
-    mount(document.querySelector('[data-ag-player]'), { scene: './scene-a.js', ui: 'tabs' });
+    import { mount } from './anim/player.js?v=4';
+    mount(document.querySelector('[data-ag-player]'), { scene: '../agents/scene-a.js?v=2', ui: 'tabs' });
   </script>
 </body>
 </html>

@@ -20,7 +20,7 @@
     rel="stylesheet" />
   <link rel="stylesheet" href="styles.css?v=5" />
   <link rel="stylesheet" href="site.css?v=30" />
-  <link rel="stylesheet" href="shadow-page/player.css?v=2" />
+  <link rel="stylesheet" href="anim/player.css?v=1" />
   <link rel="stylesheet" href="shadow-page/shadow.css?v=5" />
   <script type="importmap">{ "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -219,8 +219,8 @@
   <script src="consent.js?v=1"></script>
   <script src="shadow-page/story.js?v=2"></script>
   <script type="module">
-    import { mount } from './shadow-page/player.js?v=2';
-    mount(document.querySelector('[data-ag-player]'), { scene: './scene.js?v=4', ui: 'tabs', story: window.CC_STORY_SHADOW });
+    import { mount } from './anim/player.js?v=4';
+    mount(document.querySelector('[data-ag-player]'), { scene: '../shadow-page/scene.js?v=5', ui: 'tabs', story: window.CC_STORY_SHADOW });
   </script>
   <script>
     (function () {

@@ -1,71 +1,42 @@
-/* ============ HOMEPAGE TIMELINE ANIMATION (player.js in plain mode, scene-home.js) ============
-   One card: the picture, and the sentence it tells under it. Site tokens only. Loaded after section.css. */
+/* ============ HOMEPAGE TIMELINE ANIMATION (anim/player.js with opts.solo, agents/scene-home.js) ============
+   The same player as the agent animations, and the same frame: the picture in its card; under it, outside the card, on
+   the page, the progress ruler and the step's name and line. Site tokens only. Loaded after anim/player.css. */
 .hero-anim{
   --ha-stage:clamp(380px, 38vw, 470px);
-  background:var(--surface);border:1px solid var(--line-2);border-radius:18px;overflow:hidden;
-  min-height:calc(var(--ha-stage) + 128px);   /* the space is held while the scene loads, so the page does not jump */
+  min-height:calc(var(--ha-stage) + 150px);   /* the space is held before the script runs, so the page does not jump */
 }
-.ag-player.is-plain .ag-stage{height:var(--ha-stage);border:0;border-radius:0;background:none;}
-.ag-player.is-plain .ag-foot{display:grid;align-items:center;min-height:128px;padding:20px 32px 24px;border-top:1px solid var(--line);}
-.ag-say{
-  grid-area:1/1;margin:0;max-width:940px;
-  font-size:clamp(18px,1.7vw,23px);line-height:1.45;letter-spacing:-0.012em;font-weight:300;color:var(--fg);text-wrap:pretty;
-  opacity:0;transition:opacity .4s ease;
-}
-.ag-say.on{opacity:1;}
-.ag-say > *{font-style:normal;opacity:.38;transition:opacity .5s ease;}
-.ag-say > .lit,.is-paused .ag-say.on > *{opacity:1;}
-.ag-say em{color:var(--accent);}
-.ag-say.is-big{max-width:none;font-family:var(--f-display);font-size:clamp(24px,3vw,40px);line-height:1.18;letter-spacing:-0.025em;text-wrap:balance;}
-.ag-say.is-big > *{opacity:0;}
-.ag-say.is-big > .lit{opacity:1;}
+.ag-player.is-solo .ag-stage{height:var(--ha-stage);}
+@media(prefers-reduced-motion:reduce){.hero-anim{min-height:calc(var(--ha-stage) + 190px);}}   /* motion off: the words stand under the picture */
 
-/* motion off: one still picture with the sentences under it. Scene failed to load: the sentences alone */
-.ag-player.is-plain .ag-still p{margin:0;font-size:18px;line-height:1.5;font-weight:300;color:var(--fg);max-width:940px;}
-.ag-player.is-plain.is-still .ag-stage{display:block;}
-.ag-player.is-plain.is-still .ag-pause,.ag-player.is-plain.is-still .ag-foot,.ag-player.is-plain.is-failed .ag-stage,.ag-player.is-plain.is-failed .ag-foot{display:none;}
-.ag-player.is-plain:is(.is-still,.is-failed) .ag-still{
-  position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;
-  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:24px 32px 28px;border-top:1px solid var(--line);
-}
-.ag-player.is-plain.is-failed{min-height:0;}
-.ag-player.is-plain.is-failed .ag-still{border-top:0;}
-.ag-player.is-plain .ag-still p.is-big{font-size:clamp(22px,2.4vw,30px);line-height:1.25;letter-spacing:-0.02em;}
-.hero-anim noscript p{margin:0;padding:24px 32px;font-size:18px;line-height:1.5;font-weight:300;}
+/* the caption is as tall as its longest line from the start: every line lies unseen in the same space */
+.ag-player.is-solo .ag-cap{min-height:0;}
+.ag-player.is-solo .ag-cap-k{grid-area:1/1;}
+.ag-player.is-solo .ag-cap-t{grid-area:1/2;}
+.ag-cap-size{visibility:hidden;}
 
-/* the scrub bar (12-23 feedback): over the foot of the picture while the pointer is on it, while it is held or dragged, and
-   for a few seconds after a touch. On a touch screen a thin line along the foot always shows how far it has run. */
-.ag-player.is-plain .ag-bar{
-  position:absolute;z-index:200;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;padding:30px 18px 10px;
-  background:linear-gradient(to top, var(--surface) 60%, transparent);      /* solid behind the controls, so nothing in the picture shows through them */
-  opacity:0;pointer-events:none;transition:opacity .25s ease;user-select:none;-webkit-user-select:none;
+/* the hero's earth drawing lies behind the page here: it is dimmed, softly, behind the ruler and the words, so they stay easy to read */
+.ag-player.is-solo :is(.ag-foot,.ag-still){position:relative;isolation:isolate;}
+.ag-player.is-solo .ag-foot::before,.ag-player.is-solo:is(.is-still,.is-failed) .ag-still::before{
+  content:"";position:absolute;z-index:-1;inset:6px -26px -24px;background:var(--bg);opacity:.88;filter:blur(18px);pointer-events:none;
 }
-@media(hover:hover){.ag-player.is-plain .ag-stage:hover .ag-bar{opacity:1;pointer-events:auto;}}
-.ag-player.is-plain:is(.is-paused,.is-scrub,.is-up) .ag-bar{opacity:1;pointer-events:auto;}
-.ag-player.is-plain .ag-bar:has(:focus-visible){opacity:1;pointer-events:auto;}      /* the keyboard is in it */
-.ag-player.is-plain .ag-again{position:static;flex:none;width:32px;height:32px;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface);}
-.ag-player.is-plain .ag-again svg{width:14px;height:14px;}
-.ag-track{position:relative;flex:1;height:24px;cursor:pointer;touch-action:pan-y;}
-.ag-track::before,.ag-track > i{content:"";position:absolute;left:0;right:0;top:10px;height:4px;border-radius:2px;}
-.ag-track::before{background:color-mix(in srgb, var(--fg) 15%, transparent);}
-.ag-track > i{background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--ag-p,0));}
-.ag-player.is-plain .ag-thumb{width:14px;height:14px;margin:-7px 0 0 -7px;border-color:var(--surface);}
-.ag-time{flex:none;font:400 11px/1 var(--f-mono);color:var(--fg-2);font-variant-numeric:tabular-nums;}
-.ag-line{display:none;position:absolute;z-index:199;left:0;right:0;bottom:0;height:2px;background:var(--line);pointer-events:none;transition:opacity .25s ease;}
-.ag-line i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--ag-p,0));}
-@media(hover:none){.ag-player.is-plain.is-ready .ag-line{display:block;}}
-.ag-player.is-plain:is(.is-paused,.is-scrub,.is-up) .ag-line{opacity:0;}
-.ag-player.is-plain:not(.is-ready) .ag-bar,.ag-player.is-plain:is(.is-still,.is-failed) :is(.ag-bar,.ag-line){display:none;}
+
+/* motion off: one still picture with the story as text under it. The scene cannot load: the text alone */
+.ag-player.is-solo.is-still .ag-stage{display:block;}
+.ag-player.is-solo.is-still :is(.ag-pause,.ag-again,.ag-foot),.ag-player.is-solo.is-failed :is(.ag-stage,.ag-foot){display:none;}
+.ag-player.is-solo:is(.is-still,.is-failed) .ag-still{
+  position:relative;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:20px 2px 0;
+}
+.ag-player.is-solo.is-failed{min-height:0;}
+.ag-player.is-solo.is-failed .ag-still{padding-top:0;}
+.ag-player.is-solo .ag-still p,.hero-anim noscript p{margin:0 0 12px;font-size:clamp(17px,1.55vw,20px);line-height:1.45;letter-spacing:-0.01em;color:var(--fg);max-width:62ch;text-wrap:pretty;}
+.ag-player.is-solo .ag-still p{margin:0;}
+.ag-player.is-solo .ag-still p.is-big{color:var(--accent);}
 
 @media(max-width:760px){
-  .hero-anim{--ha-stage:clamp(380px, 108vw, 440px);border-radius:14px;min-height:calc(var(--ha-stage) + 168px);}
-  .ag-player.is-plain .ag-foot{min-height:168px;padding:16px 18px 20px;}
-  .ag-say{font-size:17px;}
-  .ag-player.is-plain .ag-bar{padding:26px 12px 8px;gap:10px;}
-  .ag-player.is-plain:is(.is-still,.is-failed) .ag-still{padding:20px 18px 22px;}
-  .ag-player.is-plain .ag-still p{font-size:16.5px;}
+  .hero-anim{--ha-stage:clamp(380px, 108vw, 440px);min-height:calc(var(--ha-stage) + 230px);}
+  @media(prefers-reduced-motion:reduce){.hero-anim{min-height:calc(var(--ha-stage) + 276px);}}
+  .ag-player.is-solo .ag-cap-k{grid-area:1/1;}
+  .ag-player.is-solo .ag-cap-t{grid-area:2/1;}
+  .ag-player.is-solo .ag-still p,.hero-anim noscript p{font-size:16px;}
 }
-@media(max-width:360px){.hero-anim{min-height:calc(var(--ha-stage) + 190px);}.ag-player.is-plain .ag-foot{min-height:190px;}}
-@media(prefers-reduced-motion:reduce){.hero-anim{min-height:calc(var(--ha-stage) + 225px);}}
-@media(prefers-reduced-motion:reduce) and (max-width:760px){.hero-anim{min-height:calc(var(--ha-stage) + 370px);}}
-@media(prefers-reduced-motion:reduce){.ag-say,.ag-say > *{transition:none;}}

@@ -1,4 +1,4 @@
-/* CLOCKCHAIN SHADOW · "the record and its shadow" (scene for the shared player, agents/player.js).
+/* CLOCKCHAIN SHADOW · "the record and its shadow" (scene for the shared player, anim/player.js; drawn with the shared kit, anim/kit.js).
    The agent's work is the main line: Codex gets its task from the person it works for, walks one straight path without
    stopping, and hands the result back. Beside that path sits the record: a ring of step tiles. Each step leaves the path
    on a thin line and lands in the ring while Codex keeps walking. Every tile casts its shadow onto the ledger, and that
@@ -8,24 +8,12 @@
    Each tile's notched edge is drawn from its step's hash, so "fits" and "doesn't fit" are literal.
    The action icons come from the sprite in shadow.html (#ic-tool_call, #ic-message), the same ones the hero card uses.
    Every value comes from BRIEF.md (the film and the kit page). Everything is a pure function of story time t. */
-import * as THREE from 'three';
-import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-import { Line2 } from 'three/addons/lines/Line2.js';
-import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
-import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { THREE, CSS2DObject, V3, RAD, clamp, ramp, lerp, eio, eout, backOut as back, win, sty, IC as KIC, css, createKit } from '../anim/kit.js?v=1';
 
-THREE.ColorManagement.enabled = false;
-const V3 = THREE.Vector3;
-
-/* ---------- maths ---------- */
-const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const ramp = (t, a, b) => clamp((t - a) / (b - a));
-const lerp = (a, b, k) => a + (b - a) * k;
-const eio = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-const eout = (x) => 1 - Math.pow(1 - x, 3);
-const backOut = (x) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
-const win = (t, a, b, fi = 0.4, fo = 0.4) => Math.min(ramp(t, a, a + fi), 1 - ramp(t, b - fo, b));
-const RAD = THREE.MathUtils.degToRad;
+/* the stage, the lines, the distance fade and the label styles are the shared kit's (anim/kit.js) */
+const K = createKit({ split: 0, ro: 2, dist: true });
+const { hooks, mkLine, lineLen, show } = K;
+const backOut = (x) => back(x, 1.6);
 
 /* ---------- facts (BRIEF.md) ---------- */
 /* number, name, fingerprint, glyph (an action icon from the page's sprite; a tool result hangs off its tool call) */
@@ -74,8 +62,7 @@ const outl = (v, y) => shapeOf(v).getPoints().flatMap((p) => [p.x, y, -p.y]);
 /* ---------- state ---------- */
 let R, LR, scene, cam, root, ov, W = 1, H = 1, SM = false, C, PAL = {};
 let ST = {}, TOTAL = 63.5;
-const hooks = [], lineMats = [], ACT = [];
-const fogU = { near: 10, far: 30 };
+const ACT = [];
 const at = (id, line = 0, f = 0) => { const s = ST[id]; return s.s + (line + f) * s.d / s.n; };
 const F = { T: 0, LIT: 0, AZ: 0 };
 /* when Clockchain is needed: the start mark, the checkpoint, the signed checkpoint, and each check. Quiet otherwise. */
@@ -86,11 +73,8 @@ const litAt = (T) => Math.max(
   win(T, at('check', 0, 0.3), at('change', 0, 0.1), 0.4, 0.6),
   win(T, at('recheck', 0, 0.1), at('means', 0, 0.3), 0.4, 0.6));
 
-function derive(c) {
-  const col = (x) => new THREE.Color(x), mix = (a, b, k) => col(a).lerp(col(b), k);
-  return {
-    accent: col(c.accent), ink: col(c.fg), fg3: col(c.fg3), surface: col(c.surface), line: col(c.line), line2: col(c.line2),
-    red: col('#e5484d'),
+/* this scene's own colours, on top of the kit's */
+const OWN = (mix, col, c) => ({
     grid: mix(c.surface, c.fg, c.dark ? 0.06 : 0.055),
     dial: mix(c.surface, c.fg, c.dark ? 0.22 : 0.24),
     dialMajor: mix(c.surface, c.fg, c.dark ? 0.4 : 0.42),
@@ -105,31 +89,14 @@ function derive(c) {
     fitFill: mix(c.surface, c.accent, c.dark ? 0.26 : 0.2),
     badFill: mix(c.surface, '#e5484d', c.dark ? 0.3 : 0.2),
     link: mix(c.surface, c.fg, c.dark ? 0.42 : 0.4),
-  };
-}
+});
 
-/* ---------- lines ---------- */
-function mkLine(pts, role, w, o = {}) {
-  const g = new LineGeometry(); g.setPositions(pts);
-  const m = new LineMaterial({ linewidth: w, transparent: true, depthTest: false, depthWrite: false, fog: true, dashed: !!(o.reveal || o.dash) });
-  if (o.reveal) { m.dashSize = 1e6; m.gapSize = 1e7; }
-  if (o.dash) { m.dashSize = o.dash[0]; m.gapSize = o.dash[1]; }
-  m.opacity = o.op ?? 1; m.resolution.set(W, H);
-  const l = new Line2(g, m); l.computeLineDistances();
-  l.frustumCulled = false; l.renderOrder = o.ro ?? 2;
-  lineMats.push(m);
-  if (role) hooks.push(() => m.color.copy(PAL[role]));
-  (o.parent || scene).add(l);
-  return l;
-}
-function lineLen(l) { const d = l.geometry.attributes.instanceDistanceEnd; return d ? d.array[d.array.length - 1] : 0; }
-function show(obj, a) { obj.visible = a > 0.004; if (obj.material) obj.material.opacity = a; }
 const circle = (r, y, n = 128, a0 = 0, a1 = Math.PI * 2) => Array.from({ length: n + 1 }, (_, i) => { const a = lerp(a0, a1, i / n); return [r * Math.sin(a), y, -r * Math.cos(a)]; }).flat();
 
 /* ---------- labels ---------- */
 const LABELS = [];
 function mkLabel(html, cls, parent, pos) {
-  const el = document.createElement('div'); el.className = 'sh-o';
+  const el = document.createElement('div'); el.className = 'ck-o';
   const inner = document.createElement('div'); inner.className = cls; inner.innerHTML = html; el.appendChild(inner);
   const obj = new CSS2DObject(el); if (pos) obj.position.copy(pos);
   (parent || scene).add(obj);
@@ -145,7 +112,7 @@ function setA(lb, a) {
 /* screen cards: the long reads (connector, task, verifier...) sit in a fixed corner of the stage so they never clip */
 const CARDS = [];
 function mkCard(html, pos) {
-  const d = document.createElement('div'); d.className = 'sh-card sh-' + pos; d.innerHTML = html; ov.appendChild(d);
+  const d = document.createElement('div'); d.className = 'ck-card sh-scr sh-' + pos; d.innerHTML = html; ov.appendChild(d);
   const c = { el: d, a: -1 }; CARDS.push(c); cardA(c, 0); return c;
 }
 function cardA(c, a) {
@@ -153,91 +120,56 @@ function cardA(c, a) {
   c.el.style.opacity = String(a); c.el.style.visibility = a > 0 ? 'visible' : 'hidden';
   c.el.style.transform = 'translateY(' + ((1 - a) * 8).toFixed(1) + 'px)';
 }
-function sty(el, p, v) { if (el['_' + p] !== v) { el['_' + p] = v; el.style[p] = v; } }
 function cls(el, c, on) { if (el['_c' + c] !== on) { el['_c' + c] = on; el.classList.toggle(c, on); } }
 
-const IC = {
-  check: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.6l3 3 6.6-7.2"/></svg>',
-  x: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
-  key: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="4.9" cy="8" r="2.7"/><path d="M7.6 8h6.2M11.6 8v2.3M13.8 8v1.7"/></svg>',
-  link: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M5.4 7.4L4 8.8a2.4 2.4 0 0 0 3.4 3.4l1.4-1.4M10.6 8.6L12 7.2a2.4 2.4 0 0 0-3.4-3.4L7.2 5.2"/></svg>',
-  ret: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 2.5v6.2a2 2 0 0 0 2 2h6"/></svg>',
-};
+const IC = KIC;
 /* a step's glyph: an action icon from the page's sprite (the hero card uses the same ones), or the return corner */
 const glyph = (k) => (!k ? '' : k === 'ret' ? IC.ret : '<svg class="sh-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-' + k + '"/></svg>');
 
+/* this scene's own label styles; the shared ones (.ck-) are the kit's */
 const CSS = `
-.sh-root{position:absolute;inset:0;pointer-events:none;overflow:hidden;
-  --sh-ink:color-mix(in oklab,var(--accent) 64%,black);--sh-chip:color-mix(in oklab,var(--accent) 11%,var(--surface));
-  --sh-plate:color-mix(in srgb,var(--surface) 92%,transparent);
-  --sh-red:#e5484d;--sh-red-ink:#c4363b;--sh-red-soft:color-mix(in oklab,#e5484d 12%,var(--surface));}
-:root[data-variant="eclipse"] .sh-root{--sh-ink:var(--accent);--sh-chip:color-mix(in oklab,var(--accent) 16%,var(--surface));--sh-red-ink:#ff8084;--sh-red-soft:color-mix(in oklab,#e5484d 22%,var(--surface));}
-.sh-root>canvas{position:absolute;inset:0;}
-.sh-lay{position:absolute;top:0;left:0;}
-.sh-o{position:absolute;top:0;left:0;}
-.sh-o svg,.sh-card svg{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
-.sh-o svg.sh-ic{width:13px;height:13px;stroke-width:2.3;}
-.sh-n.ic{display:flex;align-items:center;justify-content:center;gap:5px;}
-.sh-u{transform:translate(0,calc(-50% - 16px));}
-.sh-d{transform:translate(0,calc(50% + 14px));}
-.sh-r{transform:translate(calc(50% + 14px),0);}
-.sh-l{transform:translate(calc(-50% - 14px),0);text-align:right;}
-.sh-n{display:block;font:500 9.5px/1.2 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3);white-space:nowrap;}
-.sh-h{display:block;font:400 10.5px/1.2 var(--f-mono);color:var(--fg);white-space:nowrap;font-variant-numeric:tabular-nums;}
-.sh-tl{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 6px;border-radius:6px;background:var(--sh-plate);transition:none;}
-.sh-tl.g .sh-n{color:var(--sh-ink);} .sh-tl.r .sh-n,.sh-tl.r .sh-h{color:var(--sh-red-ink);}
-.sh-fl{font:400 10px/1 var(--f-mono);color:var(--fg-3);white-space:nowrap;padding:2px 4px;border-radius:4px;background:var(--sh-plate);}
-.sh-bl{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 6px;border-radius:6px;background:var(--sh-plate);}
-.sh-bl .sh-n{color:var(--sh-ink);} .sh-bl .sh-h{color:var(--fg);}
-.sh-tag{display:flex;align-items:center;gap:7px;padding:6px 10px 6px 8px;border-radius:9px;background:var(--surface);border:1px solid var(--line-2);
-  font:500 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg);white-space:nowrap;}
-.sh-tag>b{width:8px;height:8px;border-radius:2px;background:var(--fg);flex:none;}
-.sh-tag em{font-style:normal;color:var(--fg-3);letter-spacing:.02em;text-transform:none;font-weight:400;}
-.sh-tag .ck{display:inline-flex;color:var(--sh-ink);overflow:hidden;max-width:0;margin-left:-7px;}
-.sh-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:7px;background:var(--sh-chip);color:var(--sh-ink);
-  font:500 9.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;}
-.sh-chip.out{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line-2);}
-.sh-chip.ink{background:var(--fg);color:var(--surface);}
-.sh-chip.red{background:var(--sh-red-soft);color:var(--sh-red-ink);}
-.sh-clock{display:flex;flex-direction:column;gap:3px;padding:3px 6px;border-radius:6px;background:var(--sh-plate);}
-.sh-clock{align-items:center;}
-.sh-clock .sh-n{color:var(--fg);} .sh-clock .sh-h i{font-style:normal;color:var(--sh-ink);}
-.sh-clock.lit .sh-n{color:var(--sh-ink);}
+.sh-root .ck-lay{z-index:1;}
+.ck-o svg.sh-ic{width:13px;height:13px;stroke-width:2.3;}
+.ck-n.ic{display:flex;align-items:center;justify-content:center;gap:5px;}
+/* a tile's label: quiet until it is checked */
+.sh-tl{align-items:center;gap:2px;transition:none;}
+.sh-tl .ck-n{color:var(--fg-3);}
+.sh-tl.g .ck-n{color:var(--ck-ink);} .sh-tl.r .ck-n,.sh-tl.r .ck-t{color:var(--ck-red-ink);}
+.sh-fl{padding:2px 4px;border-radius:4px;background:var(--ck-plate);}
+.sh-bl,.sh-clock{align-items:center;}
+.sh-clock.lit .ck-n{color:var(--ck-ink);}
+.ck-tag em{font-style:normal;color:var(--fg-3);letter-spacing:.02em;text-transform:none;font-weight:400;}
+.ck-tag .ck{display:inline-flex;color:var(--ck-ink);overflow:hidden;max-width:0;margin-left:-7px;}
 
+/* screen cards: the long reads sit in a fixed corner of the stage */
 .sh-ov{position:absolute;inset:0;pointer-events:none;z-index:2147483000;}
-.sh-lay{z-index:1;}
-.sh-card{position:absolute;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:11px 13px 12px;
-  box-shadow:0 1px 2px color-mix(in oklab,var(--fg) 4%,transparent),0 16px 36px -22px color-mix(in oklab,var(--fg) 38%,transparent);
-  font:400 12px/1.35 var(--f-body);color:var(--fg);white-space:nowrap;visibility:hidden;}
-:root[data-variant="eclipse"] .sh-card{box-shadow:0 18px 40px -24px rgba(0,0,0,.8);}
-.sh-card.r{border-color:color-mix(in oklab,var(--sh-red) 60%,var(--line-2));box-shadow:0 0 0 4px var(--sh-red-soft);}
-.sh-tr{top:16px;right:70px;} .sh-tl2{top:16px;left:16px;} .sh-br{bottom:16px;right:16px;}
-.sh-k{display:flex;align-items:center;gap:8px;font:500 9.5px/1 var(--f-mono);letter-spacing:.13em;text-transform:uppercase;color:var(--fg-3);}
-.sh-k b{color:var(--sh-ink);font-weight:500;} .sh-card.r .sh-k b{color:var(--sh-red-ink);}
-.sh-row{display:flex;align-items:center;gap:6px;font:500 9.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sh-ink);margin-top:8px;}
-.sh-row.n{color:var(--fg-3);} .sh-row.n s{text-decoration:line-through;}
-.sh-row.x{color:var(--sh-red-ink);}
-.sh-row.big{font-size:11px;}
+.sh-scr{position:absolute;visibility:hidden;}
+.ck-card.r{border-color:color-mix(in oklab,var(--ck-red) 60%,var(--line-2));box-shadow:0 0 0 4px var(--ck-red-soft);}
+.sh-tr{top:16px;right:118px;} .sh-tl2{top:16px;left:16px;} .sh-br{bottom:16px;right:16px;}
+.ck-card.r .ck-k b{color:var(--ck-red-ink);}
+.ck-row.n{color:var(--fg-3);} .ck-row.n s{text-decoration:line-through;}
+.ck-row.x{color:var(--ck-red-ink);}
+.ck-row.big{font-size:11px;}
 .sh-url{font:400 10.5px/1.2 var(--f-mono);color:var(--fg-2);margin-top:8px;}
 .sh-p{white-space:normal;width:250px;margin-top:8px;font:400 12.5px/1.4 var(--f-body);color:var(--fg);}
 .sh-p u{text-decoration:none;border-radius:3px;padding:0 2px;}
-.sh-p u.on{background:var(--sh-red-soft);color:var(--sh-red-ink);}
+.sh-p u.on{background:var(--ck-red-soft);color:var(--ck-red-ink);}
 .sh-cmd{margin-top:9px;padding-top:8px;border-top:1px solid var(--line);font:400 10px/1 var(--f-mono);color:var(--fg-3);}
 .sh-chk{display:grid;grid-template-columns:auto auto;gap:3px 12px;margin-top:9px;}
 .sh-cr{display:flex;justify-content:space-between;gap:12px;font:400 10px/1 var(--f-mono);color:var(--fg-2);padding:3px 5px;border-radius:4px;}
-.sh-cr i{font-style:normal;color:var(--fg-3);} .sh-cr.p i{color:var(--sh-ink);}
-.sh-cr.f{background:var(--sh-red-soft);color:var(--sh-red-ink);} .sh-cr.f i{color:var(--sh-red-ink);}
-.sh-note{margin-top:9px;font:400 11px/1.3 var(--f-body);color:var(--sh-red-ink);}
-.sh-sm .sh-card{transform-origin:100% 0;scale:.78;} .sh-sm .sh-tl2{transform-origin:0 0;}
-.sh-sm .sh-tr,.sh-sm .sh-tl2{top:10px;} .sh-sm .sh-tr{right:52px;} .sh-sm .sh-tl2{left:8px;}
-.sh-sm .sh-br{transform-origin:100% 100%;bottom:8px;right:8px;}
-.sh-sm .sh-tag{font-size:8.5px;padding:4px 7px 4px 6px;gap:5px;}
-.sh-sm .sh-tag em{display:none;}
-.sh-sm .sh-tl .sh-h{display:none;}
-.sh-sm .sh-n{font-size:8.5px;}
-.sh-sm .sh-fl{display:none;}
-.sh-sm .sh-tl.un,.sh-sm .sh-hide{display:none;}
-.sh-sm .sh-clock{display:none;}
+.sh-cr i{font-style:normal;color:var(--fg-3);} .sh-cr.p i{color:var(--ck-ink);}
+.sh-cr.f{background:var(--ck-red-soft);color:var(--ck-red-ink);} .sh-cr.f i{color:var(--ck-red-ink);}
+.sh-note{margin-top:9px;font:400 11px/1.3 var(--f-body);color:var(--ck-red-ink);}
+.ck-sm .sh-scr{transform-origin:100% 0;scale:.78;} .ck-sm .sh-tl2{transform-origin:0 0;}
+.ck-sm .sh-tr,.ck-sm .sh-tl2{top:10px;} .ck-sm .sh-tr{right:112px;} .ck-sm .sh-tl2{left:8px;}
+/* a phone: the widest card draws in, so it sits beside the two buttons and is not cut */
+.ck-sm .sh-wide{scale:.74;} .ck-sm .sh-chk{gap:3px 6px;} .ck-sm .sh-cr{gap:6px;padding:3px;}
+.ck-sm .sh-br{transform-origin:100% 100%;bottom:8px;right:8px;}
+.ck-sm .ck-tag em{display:none;}
+.ck-sm .sh-tl .ck-t{display:none;}
+.ck-sm .sh-fl{display:none;}
+.ck-sm .sh-tl.un,.ck-sm .sh-hide{display:none;}
+.ck-sm .sh-clock{display:none;}
 `;
 
 /* =====================================================================================
@@ -273,7 +205,7 @@ function buildGround() {
     rails[0].material.dashSize = Math.max(1e-4, railLen * b); rails[1].material.dashSize = Math.max(1e-4, railLen2 * b);
     rails.forEach((l) => { l.visible = b > 0; });
   });
-  const ledL = mkLabel('<span class="sh-chip sh-hide">Ledger · clockchain-testnet</span>', 'sh-r', scene, new V3(RR + 1.05, 0, 0.9));
+  const ledL = mkLabel('<span class="ck-chip sh-hide">Ledger · clockchain-testnet</span>', 'ck-r', scene, new V3(RR + 1.05, 0, 0.9));
   ACT.push(() => setA(ledL, win(F.T, t0 + 0.6, at('anchor', 1, 0.95), 0.5, 0.5)));
 
   /* block marks on the rim: start, checkpoint of steps 1–7, signed checkpoint */
@@ -283,7 +215,7 @@ function buildGround() {
     const mk = mkLine([(RR - 0.7) * s, 0, (RR - 0.7) * c, (RIM + 0.34) * s, 0, (RIM + 0.34) * c], 'accent', 2.2, { reveal: true, ro: 3 });
     const len = lineLen(mk);
     const glow = mkLine([(RR - 0.7) * s, 0, (RR - 0.7) * c, (RIM + 0.34) * s, 0, (RIM + 0.34) * c], 'accent', 9, { op: 0.15, ro: 2 });
-    const lb = mkLabel('<div class="sh-bl"><span class="sh-n">' + w + '</span><span class="sh-h">Block ' + n + '</span></div>', 'sh-o2', scene, new V3((RIM + 0.75) * s, 0, (RIM + 0.75) * c));
+    const lb = mkLabel('<div class="ck-node sh-bl"><span class="ck-n">' + w + '</span><span class="ck-t">Block ' + n + '</span></div>', 'sh-o2', scene, new V3((RIM + 0.75) * s, 0, (RIM + 0.75) * c));
     ACT.push(() => {
       const T = F.T, u = eout(ramp(T, tB[i], tB[i] + 0.6));
       mk.visible = u > 0; mk.material.dashSize = Math.max(1e-4, len * u);
@@ -314,7 +246,7 @@ function buildRecord() {
     const sMesh = new THREE.Mesh(sGeo, sMat); sMesh.renderOrder = 1; sg.add(sMesh);
     const sEdge = mkLine(outl(v0, 0), null, 1, { parent: sg, ro: 2 });
     const sGlow = mkLine(outl(v0, 0), null, 8, { parent: sg, ro: 1 });
-    const sHash = STEPS[i][2] ? mkLabel('<span class="sh-fl">' + STEPS[i][2] + '</span>', 'sh-d', sg, new V3(0, 0, TD / 2)) : null;
+    const sHash = STEPS[i][2] ? mkLabel('<span class="ck-tk sh-fl">' + STEPS[i][2] + '</span>', 'ck-d', sg, new V3(0, 0, TD / 2)) : null;
 
     /* the tile */
     const tg = new THREE.Group(); tg.rotation.y = rotY; scene.add(tg);
@@ -336,7 +268,7 @@ function buildRecord() {
     const ghG = new THREE.Group(); ghG.rotation.y = rotY; ghG.position.set(base.x, H0, base.z); scene.add(ghG); ghG.add(ghost);
     const drop = mkLine([0, 0, 0, DX * H0, -H0, DZ * H0], 'accent', 1.2, { dash: [0.06, 0.05], ro: 3 });
     drop.position.set(base.x, H0, base.z);
-    const lab = mkLabel('<div class="sh-tl' + (STEPS[i][2] ? '' : ' un') + '"><span class="sh-n' + (STEPS[i][3] ? ' ic' : '') + '">' + glyph(STEPS[i][3]) + STEPS[i][0] + (STEPS[i][1] ? ' · ' + STEPS[i][1] : '') + '</span>' + (STEPS[i][2] ? '<span class="sh-h">' + STEPS[i][2] + '</span>' : '') + '</div>', 'sh-u', tg, new V3(0, TH, -TD / 2));
+    const lab = mkLabel('<div class="ck-node sh-tl' + (STEPS[i][2] ? '' : ' un') + '"><span class="ck-n' + (STEPS[i][3] ? ' ic' : '') + '">' + glyph(STEPS[i][3]) + STEPS[i][0] + (STEPS[i][1] ? ' · ' + STEPS[i][1] : '') + '</span>' + (STEPS[i][2] ? '<span class="ck-t">' + STEPS[i][2] + '</span>' : '') + '</div>', 'ck-u', tg, new V3(0, TH, -TD / 2));
     TILES.push({ i, tg, base, tDrop: tDrop[i], tCast: tCast(i), lab });
 
     hooks.push(() => {
@@ -417,7 +349,7 @@ function buildRecord() {
 /* ---------- Clockchain: the dial around the ledger, named at its side. Nothing sits above the record. ---------- */
 function buildClockName() {
   const spot = CLK.map((a) => new V3((RIM + 1.9) * Math.sin(a), 0, -(RIM + 1.9) * Math.cos(a)));
-  const lb = mkLabel('<div class="sh-clock"><span class="sh-n">Clockchain</span><span class="sh-h"><b style="font-weight:400"></b><i></i></span></div>', 'sh-o2', scene, spot[0]);
+  const lb = mkLabel('<div class="ck-cur sh-clock"><span class="ck-n">Clockchain</span><span class="ck-t"><b style="font-weight:400"></b><i></i></span></div>', 'sh-o2', scene, spot[0]);
   const hb = lb.inner.querySelector('b'), mi = lb.inner.querySelector('i');
   /* its one clock ticks on the rim: a soft pulse each second, stronger while Clockchain is needed */
   const pulse = mkLine(circle(RIM, 0), 'accent', 1.2, { ro: 1 });
@@ -443,7 +375,7 @@ function mkParty(pos, html, t0, t1) {
   const g = new THREE.Group(); g.position.copy(pos); scene.add(g);
   const stem = mkLine([0, 0, 0, 0, 0.9, 0], 'edge', 1.2, { parent: g, ro: 5 });
   const foot = mkLine(circle(0.14, 0, 32), 'edge', 1.2, { parent: g, ro: 5 });
-  const tag = mkLabel(html, 'sh-u', g, new V3(0, 0.9, 0));
+  const tag = mkLabel(html, 'ck-u', g, new V3(0, 0.9, 0));
   const P = { g, tag, a: 0 };
   ACT.push(() => {
     const a = win(F.T, t0, t1, 0.5, 0.6);
@@ -458,7 +390,7 @@ function mkArc(p0, p1, t0, t1, role, o = {}) {
   const l = mkLine(pts.flatMap((p) => [p.x, p.y, p.z]), role, o.w || 1.5, { reveal: true, ro: 6 });
   const len = lineLen(l);
   const head = mkLine(circle(0.06, 0, 16), role, 3, { ro: 9 });
-  const chip = o.chip ? mkLabel(o.chip, 'sh-u', scene) : null;
+  const chip = o.chip ? mkLabel(o.chip, 'ck-u', scene) : null;
   ACT.push(() => {
     const T = F.T, u = ramp(T, t0, t1), e = eio(u);
     const a = win(T, t0, t1 + (o.hold ?? 0.9), 0.05, 0.5);
@@ -475,8 +407,8 @@ function buildStory() {
   const ck = (l, f) => at('check', l, f), cg = (l, f) => at('change', l, f), rk = (l, f) => at('recheck', l, f), mn = (l, f) => at('means', l, f);
 
   /* ---- the work: the person who gave the job, and Codex walking one straight path past the clock. It never stops. ---- */
-  mkParty(YOU, '<div class="sh-tag"><b></b>You</div>', 0.15, ck(0, 0.3));   /* the job is done and handed back by then */
-  const codex = mkParty(new V3(PX0, 0, PZ), '<div class="sh-tag"><b></b>Codex<em class="ss">Changelog draft</em><span class="ck">' + IC.check + '</span></div>', 0.15, ST.end.s + 0.2);
+  mkParty(YOU, '<div class="ck-tag"><b></b>You</div>', 0.15, ck(0, 0.3));   /* the job is done and handed back by then */
+  const codex = mkParty(new V3(PX0, 0, PZ), '<div class="ck-tag"><b></b>Codex<em class="ss">Changelog draft</em><span class="ck">' + IC.check + '</span></div>', 0.15, ST.end.s + 0.2);
   const ckEl = codex.tag.inner.querySelector('.ck'), ssEl = codex.tag.inner.querySelector('.ss');
   const pathAll = mkLine([YOU.x, 0, PZ, PX1 + 0.7, 0, PZ], 'edge', 1, { ro: 2 });                /* the way ahead: light */
   const pathDone = mkLine([PX0, 0, PZ, PX1, 0, PZ], 'ink', 1.8, { reveal: true, ro: 3 });       /* the part walked: solid */
@@ -496,38 +428,38 @@ function buildStory() {
     dot.position.set(agX(t0), 0, PZ);
     ACT.push(() => show(dot, ramp(F.T, t0, t0 + 0.2) * win(F.T, 0.15, ST.end.s + 0.2, 0.5, 0.6)));
   });
-  const person = mkParty(PP, '<div class="sh-tag"><b></b>Second person<em>own browser</em></div>', sh(0, 0.6), ST.end.s + 0.2);
+  const person = mkParty(PP, '<div class="ck-tag"><b></b>Second person<em>own browser</em></div>', sh(0, 0.6), ST.end.s + 0.2);
 
   /* ---- 1 Connect: one connector ---- */
-  const conn = mkCard('<div class="sh-k"><b>Connector</b></div><div class="sh-url">mcp.clockchain.network/shadow/mcp</div>' +
-    '<div class="sh-row r1">' + IC.check + 'Free testnet account</div><div class="sh-row r2">' + IC.check + 'No email</div>', 'tl2');
-  const cr = conn.el.querySelectorAll('.sh-row');
+  const conn = mkCard('<div class="ck-k"><b>Connector</b></div><div class="sh-url">mcp.clockchain.network/shadow/mcp</div>' +
+    '<div class="ck-row g r1">' + IC.check + 'Free testnet account</div><div class="ck-row g r2">' + IC.check + 'No email</div>', 'tl2');
+  const cr = conn.el.querySelectorAll('.ck-row');
   ACT.push(() => {
     const T = F.T; cardA(conn, win(T, cn(0, 0.2), rc(0, 0.05), 0.4, 0.4));
     cr.forEach((r, i) => sty(r, 'opacity', String(ramp(T, cn(0, 0.45 + i * 0.12), cn(0, 0.55 + i * 0.12)))));
   });
   /* the connector joins the agent to its record */
-  mkArc(agP(0), new V3(0, H0 + 0.2, 0), cn(0, 0.3), cn(0, 0.6), 'ink', { lift: 0.8, chip: '<span class="sh-chip out">' + IC.link + 'Connector</span>', hold: 0.6 });
+  mkArc(agP(0), new V3(0, H0 + 0.2, 0), cn(0, 0.3), cn(0, 0.6), 'ink', { lift: 0.8, chip: '<span class="ck-chip out">' + IC.link + 'Connector</span>', hold: 0.6 });
 
   /* ---- 2 Record ---- */
-  const task = mkCard('<div class="sh-k"><b>Synthetic task</b>Changelog draft</div><div class="sh-p">Turn these three testnet release notes into a two-line changelog.</div><div class="sh-cmd">$ node run2.mjs</div>', 'tl2');
+  const task = mkCard('<div class="ck-k"><b>Synthetic task</b>Changelog draft</div><div class="sh-p">Turn these three testnet release notes into a two-line changelog.</div><div class="sh-cmd">$ node run2.mjs</div>', 'tl2');
   ACT.push(() => cardA(task, win(F.T, rc(0, 0.02), rc(1, 0.1), 0.35, 0.4)));
   /* the job arrives from the person Codex works for, just before it is recorded as step 04 */
-  mkArc(YOU.clone().setY(0.9), agP(rc(0, 0.9)), rc(0, 0.66), rc(0, 0.9), 'ink', { lift: 1.2, w: 1.3, hold: 0.4, park: true, chip: '<span class="sh-chip out">Task</span>' });
+  mkArc(YOU.clone().setY(0.9), agP(rc(0, 0.9)), rc(0, 0.66), rc(0, 0.9), 'ink', { lift: 1.2, w: 1.3, hold: 0.4, park: true, chip: '<span class="ck-chip out">Task</span>' });
   /* each step leaves the path where Codex is at that moment and lands in its slot: a thin line, and Codex keeps walking */
   TILES.forEach((t) => {
     if (t.i >= 7) return;
     const named = !!STEPS[t.i][1];
-    mkArc(agP(t.tDrop - 0.45), t.base.clone().setY(H0 + TH), t.tDrop - 0.45, t.tDrop, 'ink', { lift: 0.7, w: 1.1, op: 0.6, hold: 0.3, chip: named ? '<span class="sh-chip out">' + glyph(STEPS[t.i][3]) + STEPS[t.i][1] + '</span>' : null });
+    mkArc(agP(t.tDrop - 0.45), t.base.clone().setY(H0 + TH), t.tDrop - 0.45, t.tDrop, 'ink', { lift: 0.7, w: 1.1, op: 0.6, hold: 0.3, chip: named ? '<span class="ck-chip out">' + glyph(STEPS[t.i][3]) + STEPS[t.i][1] + '</span>' : null });
   });
   /* the result goes back to the person who asked: the main flow, beside the record */
-  mkArc(agP(rc(1, 0.8)), YOU.clone().setY(0.9), rc(1, 0.8), rc(2, 0.16), 'ink', { lift: 0.9, w: 1.3, hold: 0.9, park: true, chip: '<span class="sh-chip out">' + glyph('message') + 'Changelog</span>' });
-  const chainL = mkLabel('<span class="sh-chip">Numbered and chained · seq 4–7</span>', 'sh-u', scene, new V3(0, H0 + 0.7, 0.9));
+  mkArc(agP(rc(1, 0.8)), YOU.clone().setY(0.9), rc(1, 0.8), rc(2, 0.16), 'ink', { lift: 0.9, w: 1.3, hold: 0.9, park: true, chip: '<span class="ck-chip out">' + glyph('message') + 'Changelog</span>' });
+  const chainL = mkLabel('<span class="ck-chip">Numbered and chained · seq 4–7</span>', 'ck-u', scene, new V3(0, H0 + 0.7, 0.9));
   ACT.push(() => setA(chainL, win(F.T, rc(2, 0.25), an(0, 0.05), 0.35, 0.35)));
 
   /* ---- 3 Anchor: only fingerprints go to Clockchain ---- */
-  const fpL = mkLabel('<span class="sh-chip">Ledger · fingerprints only</span>', 'sh-d', scene, new V3(RR * 0.35, 0, RR + 1.2));
-  const ctL = mkLabel('<span class="sh-chip out sh-hide">Content stays on the Shadow server</span>', 'sh-u', scene, new V3(-RR * 0.3, H0 + 0.5, -RR * 0.1));
+  const fpL = mkLabel('<span class="ck-chip">Ledger · fingerprints only</span>', 'ck-d', scene, new V3(RR * 0.35, 0, RR + 1.2));
+  const ctL = mkLabel('<span class="ck-chip out sh-hide">Content stays on the Shadow server</span>', 'ck-u', scene, new V3(-RR * 0.3, H0 + 0.5, -RR * 0.1));
   ACT.push(() => {
     const T = F.T;
     setA(fpL, win(T, an(0, 0.55), an(1, 0.95), 0.35, 0.4));
@@ -535,27 +467,27 @@ function buildStory() {
   });
 
   /* ---- 4 Share: close, link, pin ---- */
-  const close = mkCard('<div class="sh-k"><b>Session closed</b>' + IC.check + '</div><div class="sh-row">' + IC.check + 'Succeeded · 10 steps</div>' +
-    '<div class="sh-url">' + VIEW_LINK + '</div><div class="sh-row n pin">' + IC.key + 'Pin · sent separately</div>', 'br');   /* bottom corner: Codex is at the end of its path in the top one */
+  const close = mkCard('<div class="ck-k"><b>Session closed</b>' + IC.check + '</div><div class="ck-row g">' + IC.check + 'Succeeded · 10 steps</div>' +
+    '<div class="sh-url">' + VIEW_LINK + '</div><div class="ck-row g n pin">' + IC.key + 'Pin · sent separately</div>', 'br');   /* bottom corner: Codex is at the end of its path in the top one */
   const pinRow = close.el.querySelector('.pin');
   ACT.push(() => { const T = F.T; cardA(close, win(T, sh(0, 0.32), ck(0, 0.1), 0.35, 0.4)); sty(pinRow, 'opacity', String(ramp(T, sh(1, 0.3), sh(1, 0.45)))); });
-  mkArc(new V3(0, H0 + 0.2, 0), PP.clone().setY(0.9), sh(1, 0.04), sh(1, 0.4), 'ink', { lift: 1.1, chip: '<span class="sh-chip ink">' + IC.link + 'Link</span>', hold: 1.2 });
-  mkArc(agP(sh(1, 0.36)), PP.clone().setY(0.9), sh(1, 0.36), sh(1, 0.86), 'accent', { lift: 2.6, chip: '<span class="sh-chip">' + IC.key + 'Pin</span>', hold: 0.9 });
+  mkArc(new V3(0, H0 + 0.2, 0), PP.clone().setY(0.9), sh(1, 0.04), sh(1, 0.4), 'ink', { lift: 1.1, chip: '<span class="ck-chip ink">' + IC.link + 'Link</span>', hold: 1.2 });
+  mkArc(agP(sh(1, 0.36)), PP.clone().setY(0.9), sh(1, 0.36), sh(1, 0.86), 'accent', { lift: 2.6, chip: '<span class="ck-chip">' + IC.key + 'Pin</span>', hold: 0.9 });
 
   /* ---- 5 Check ---- */
-  const view = mkCard('<div class="sh-k"><b>Viewer</b>Changelog draft</div><div class="sh-row n">Own browser · no account</div>' +
-    '<div class="sh-row big ok">' + IC.check + 'Result: pass</div><div class="sh-row n ok2">No check failed</div><div class="sh-row ok3">' + IC.check + 'Each step inside its time window</div>', 'tr');
+  const view = mkCard('<div class="ck-k"><b>Viewer</b>Changelog draft</div><div class="ck-row g n">Own browser · no account</div>' +
+    '<div class="ck-row g big ok">' + IC.check + 'Result: pass</div><div class="ck-row g n ok2">No check failed</div><div class="ck-row g ok3">' + IC.check + 'Each step inside its time window</div>', 'tr');
   const okR = [...view.el.querySelectorAll('.ok,.ok2,.ok3')];
   ACT.push(() => {
     const T = F.T; cardA(view, win(T, ck(0, 0.25), ST.change.s + 0.2, 0.35, 0.4));
     okR.forEach((r, i) => sty(r, 'opacity', String(ramp(T, ck(1, 0.45 + i * 0.08), ck(1, 0.55 + i * 0.08)))));
   });
-  mkArc(PP.clone().setY(0.9), new V3(0, H0 + 0.2, 0), ck(0, 0.06), ck(0, 0.32), 'ink', { lift: 0.9, chip: '<span class="sh-chip out">' + IC.link + 'Open link</span>' });
-  const fitL = mkLabel('<span class="sh-chip">' + IC.check + 'Every step fits its shadow</span>', 'sh-u', scene, new V3(DX * 0.3, 0.5, DZ * 0.3));
+  mkArc(PP.clone().setY(0.9), new V3(0, H0 + 0.2, 0), ck(0, 0.06), ck(0, 0.32), 'ink', { lift: 0.9, chip: '<span class="ck-chip out">' + IC.link + 'Open link</span>' });
+  const fitL = mkLabel('<span class="ck-chip">' + IC.check + 'Every step fits its shadow</span>', 'ck-u', scene, new V3(DX * 0.3, 0.5, DZ * 0.3));
   ACT.push(() => setA(fitL, win(F.T, ck(1, 0.62), ST.change.s + 0.15, 0.3, 0.35)));
 
   /* ---- 6 Change: Faster becomes Fastor ---- */
-  const msg = mkCard('<div class="sh-k"><b>Step 07 · Message</b>copy</div><div class="sh-p"><u>Faster</u> receipt lookups and clearer pending states. Fixed a retry loop when the network is slow.</div>', 'tr');
+  const msg = mkCard('<div class="ck-k"><b>Step 07 · Message</b>copy</div><div class="sh-p"><u>Faster</u> receipt lookups and clearer pending states. Fixed a retry loop when the network is slow.</div>', 'tr');
   msg.el.classList.add('r0');
   const word = msg.el.querySelector('u');
   ACT.push(() => {
@@ -567,8 +499,9 @@ function buildStory() {
 
   /* ---- 7 Re-check: offline, on the copy ---- */
   const ord = [0, 7, 1, 8, 2, 9, 3, 10, 4, 11, 5, 12, 6, 13];
-  const ver = mkCard('<div class="sh-k"><b>Shadow verifier</b>offline · on the copy</div><div class="sh-chk">' +
+  const ver = mkCard('<div class="ck-k"><b>Shadow verifier</b>offline · on the copy</div><div class="sh-chk">' +
     ord.map((i) => '<div class="sh-cr" data-i="' + i + '">' + CHECKS[i][0] + '<i>…</i></div>').join('') + '</div><div class="sh-note">One or more steps changed after they were recorded.</div>', 'tr');
+  ver.el.classList.add('sh-wide');
   const rows = [...ver.el.querySelectorAll('.sh-cr')], note = ver.el.querySelector('.sh-note');
   ACT.push(() => {
     const T = F.T; cardA(ver, win(T, rk(0, 0.05), mn(0, 0.12), 0.35, 0.4));
@@ -582,11 +515,11 @@ function buildStory() {
     });
     cls(ver.el, 'r', T >= failT); sty(note, 'opacity', String(ramp(T, failT + 0.2, failT + 0.5)));
   });
-  const nfL = mkLabel('<span class="sh-chip red">' + IC.x + 'Step 07 doesn’t fit its shadow</span>', 'sh-d', TILES[6].tg, new V3(0, 0, TD / 2 + 0.05));
+  const nfL = mkLabel('<span class="ck-chip red">' + IC.x + 'Step 07 doesn’t fit its shadow</span>', 'ck-d', TILES[6].tg, new V3(0, 0, TD / 2 + 0.05));
   ACT.push(() => setA(nfL, win(F.T, rk(1, 0.05), mn(0, 0.15), 0.3, 0.35)));
 
   /* ---- 8 What a pass means ---- */
-  const means = mkCard('<div class="sh-k"><b>A pass means</b></div><div class="sh-row big">' + IC.check + 'The record is intact</div><div class="sh-row n big">—&nbsp;<s>The agent was right</s></div>', 'tr');
+  const means = mkCard('<div class="ck-k"><b>A pass means</b></div><div class="ck-row g big">' + IC.check + 'The record is intact</div><div class="ck-row g n big">—&nbsp;<s>The agent was right</s></div>', 'tr');
   ACT.push(() => cardA(means, win(F.T, mn(0, 0.1), ST.end.s + 0.3, 0.4, 0.4)));
 }
 
@@ -636,7 +569,7 @@ function camAt() {
   if (p.el > 80) cam.up.set(-Math.sin(az), 0, -Math.cos(az)).lerp(new V3(0, 1, 0), ramp(90 - p.el, 0, 10));
   cam.lookAt(p.x, p.y, p.z);
   cam.updateMatrixWorld();
-  scene.fog.near = dist * 1.0; scene.fog.far = dist * 2.6;
+  K.fog(dist, dist * 2.6);
 }
 
 /* =====================================================================================
@@ -649,16 +582,10 @@ export default {
     ctx.story.steps.forEach((s) => { ST[s.id] = { s: acc, d: s.dur, n: s.lines.length }; acc += s.dur; });
     TOTAL = acc;
     W0 = at('record', 0, 0.08); W1 = at('share', 0, 0.4);
-    if (!document.getElementById('sh-style')) { const st = document.createElement('style'); st.id = 'sh-style'; st.textContent = CSS; document.head.appendChild(st); }
-    root = document.createElement('div'); root.className = 'sh-root' + (SM ? ' sh-sm' : ''); ctx.host.appendChild(root);
-    R = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    R.outputColorSpace = THREE.LinearSRGBColorSpace;
-    R.setPixelRatio(Math.min(2, ctx.dpr || 1)); R.setClearColor(0, 0); R.setSize(W, H, false);
-    root.appendChild(R.domElement);
-    LR = new CSS2DRenderer(); LR.domElement.className = 'sh-lay'; LR.setSize(W, H); root.appendChild(LR.domElement);
+    K.mount(ctx, { cls: 'sh-root', fov: SM ? 36 : 30, far: 200 });
+    css('sh-style', CSS);
+    ({ R, LR, scene, cam, root } = K);
     ov = document.createElement('div'); ov.className = 'sh-ov'; root.appendChild(ov);
-    scene = new THREE.Scene(); scene.fog = new THREE.Fog(0xffffff, 10, 30);
-    cam = new THREE.PerspectiveCamera(SM ? 36 : 30, W / H, 0.1, 200);
     buildGround(); buildRecord(); buildClockName(); buildStory(); buildCamera();
     this.theme(C); this.resize(W, H);
   },
@@ -672,15 +599,10 @@ export default {
     R.render(scene, cam); LR.render(scene, cam);
   },
   resize(w, h) {
-    W = Math.max(1, w); H = Math.max(1, h); SM = W < 560;
-    root.classList.toggle('sh-sm', SM);
-    R.setSize(W, H, false); LR.setSize(W, H);
+    K.resize(w, h); ({ W, H, SM } = K);
     cam.aspect = W / H; cam.fov = SM ? 36 : 30; cam.updateProjectionMatrix();
-    lineMats.forEach((m) => m.resolution.set(W, H));
   },
   theme(colors) {
-    C = colors; PAL = derive(colors);
-    hooks.forEach((f) => f());
-    if (scene) scene.fog.color.copy(PAL.surface);
+    K.theme(colors, OWN, (p) => { C = colors; PAL = p; });
   }
 };
